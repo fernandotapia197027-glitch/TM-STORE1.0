@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TM STORE - DTF / DTG / Sublimación</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almendra+Display&family=Audiowide&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Bruno+Ace&family=Bungee&family=Butcherman&family=Caesar+Dressing&family=Chakra+Petch:wght@400;700&family=Creepster&family=Diplomata&family=Eater&family=Ewert&family=Fascinate+Inline&family=Faster+One&family=Flavors&family=FrederickatheGreat&family=Frijole&family=Germania+One&family=Grenze+Gotisch:wght@400;700&family=Griffy&family=Henny+Penny&family=Inter:wght@300;400;600;700;800&family=Jolly+Lodger&family=Kanit:wght@400;900&family=Kirang+Haerang&family=Kranky&family=Londrina+Outline&family=Major+Mono+Display&family=MedievalSharp&family=Megrim&family=Metal&family=Metal+Mania&family=Miniver&family=Monoton&family=Montserrat:wght@400;700;900&family=Mystery+Quest&family=New+Rocker&family=Nosifer&family=Orbitron:wght@400;800&family=Oswald:wght@400;700&family=Permanent+Marker&family=Piedra&family=Pirata+One&family=Plaster&family=Poppins:wght@400;700&family=Raleway:wght@400;800&family=Risque&family=Roboto:wght@400;700&family=Rock+Salt&family=Rubik+Glitch&family=Rubik+Mono+One&family=Rye&family=Saira+Stencil+One&family=Sancreek&family=Seaweed+Script&family=Shojumaru&family=Silkscreen&family=Sirin+Stencil&family=Snowburst+One&family=Special+Elite&family=Stalemate&family=Stardos+Stencil&family=Syne:wght@400;800&family=Texturina:opsz,wght@12..72,400;12..72,900&family=Trade+Winds&family=UnifrakturCook:wght@700&family=UnifrakturMaguntia&family=Vast+Shadow&family=Wallpoet&display=swap" rel="stylesheet">
+
+  <!-- Fabric.js & FontFaceObserver -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fontfaceobserver/2.3.0/fontfaceobserver.standalone.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --c-bg-app: #f3f4f6;
+      --c-panel: #ffffff;
+      --c-panel-header: #ffffff;
+      --c-text: #111827;
+      --c-text-muted: #6b7280;
+      --c-blue-action: #2563eb;
+      --c-border: #e5e7eb;
+      --f-main: 'Inter', sans-serif;
+      --f-title: 'Bebas Neue', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--c-bg-app);
+      color: var(--c-text);
+      font-family: var(--f-main);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    #ms-app-wrapper {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .studio-sidebar {
+      width: 370px;
+      min-width: 370px;
+      background: var(--c-panel);
+      border-right: 1px solid var(--c-border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 30;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.06);
+    }
+
+    .sidebar-header-area {
+      padding: 16px 20px;
+      background: var(--c-panel-header);
+      border-bottom: 1px solid var(--c-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-header-area h1 {
+      font-family: var(--f-title);
+      font-size: 28px;
+      letter-spacing: 1.5px;
+      margin: 0;
+      color: #111827;
+    }
+
+    .sidebar-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-scroll-area::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 4px;
+    }
+
+    details.am-section {
+      border-bottom: 1px solid var(--c-border);
+    }
+
+    details.am-section[open] summary.am-summary {
+      background: rgba(37, 99, 235, 0.05);
+      color: #2563eb;
+    }
+
+    summary.am-summary {
+      padding: 14px 20px;
+      cursor: pointer;
+      list-style: none;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      color: #1f2937;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    summary.am-summary:hover {
+      background: #f9fafb;
+    }
+
+    summary.am-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary.am-summary::after {
+      content: '▼';
+      font-size: 9px;
+      transition: transform 0.2s ease;
+      color: var(--c-text-muted);
+    }
+
+    details[open] summary.am-summary::after {
+      transform: rotate(180deg);
+      color: #2563eb;
+    }
+
+    .am-content {
+      padding: 16px 20px;
+      background: #f9fafb;
+    }
+
+    .section-header {
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+      color: #4b5563;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
+
+    .btn-ui {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      color: #111827;
+      padding: 9px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 6px;
+      width: 100%;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .btn-ui:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+      color: #000000;
+    }
+
+    .btn-ui.active {
+      background: #111827 !important;
+      color: #ffffff !important;
+      border-color: #111827 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .am-select, .am-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 8px;
+      background: #ffffff;
+      color: #111827;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .am-select:focus, .am-input:focus {
+      border-color: #2563eb;
+    }
+
+    .color-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #d1d5db;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: #ffffff;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      background: none;
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+    }
+
+    .sidebar-footer-area {
+      padding: 16px 20px;
+      border-top: 1px solid var(--c-border);
+      background: var(--c-panel-header);
+    }
+
+    .btn-blue-action {
+      background: #111827;
+      color: #fff;
+      width: 100%;
+      padding: 14px;
+      font-family: var(--f-title);
+      font-size: 20px;
+      letter-spacing: 1px;
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-blue-action:hover {
+      background: #000000;
+      transform: translateY(-1px);
+    }
+
+    .btn-blue-action:active {
+      transform: translateY(0);
+    }
+
+    .studio-viewport {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #e5e7eb;
+      position: relative;
+      overflow: hidden;
+      padding: 24px;
+    }
+
+    .viewport-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-size: 24px 24px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+      pointer-events: none;
+    }
+
+    .canvas-scaler {
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.2);
+      background: #ffffff;
+      transform-origin: center center;
+      transition: transform 0.12s ease-out;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .mobile-only-header {
+      display: none;
+    }
+
+    /* Notification Toast */
+    #toast-msg {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #374151;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Range slider custom styling */
+    input[type=range] {
+      accent-color: #111827;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1100px) {
+      body {
+        overflow-y: auto !important;
+        height: auto !important;
+      }
+      #ms-app-wrapper {
+        flex-direction: column !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .mobile-only-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        order: 1 !important;
+        background: var(--c-panel-header);
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--c-border);
+      }
+      .mobile-only-header h2 {
+        font-family: var(--f-title);
+        font-size: 24px;
+        margin: 0;
+        color: #111827;
+      }
+      .studio-viewport {
+        order: 2 !important;
+        width: 100% !important;
+        height: 480px !important;
+        flex: none !important;
+        padding: 12px !important;
+      }
+      .studio-sidebar {
+        order: 3 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        border-right: none !important;
+        border-top: 1px solid var(--c-border);
+      }
+      .studio-sidebar .sidebar-header-area {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="ms-app-wrapper">
+    <!-- Header para dispositivos móviles -->
+    <div class="mobile-only-header">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-[11px] font-semibold rounded-lg hover:bg-neutral-800 transition-all shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Inicio
+        </a>
+        <h2>TM STORE</h2>
+      </div>
+      <span class="text-xs text-blue-600 font-bold uppercase tracking-wider">DTF / SUBLIMACIÓN</span>
+    </div>
+
+    <!-- Barra lateral de controles -->
+    <div class="studio-sidebar">
+      <div class="sidebar-header-area">
+        <div class="flex items-center gap-3">
+          <a href="index.html" title="Regresar al inicio" class="group flex items-center justify-center w-8 h-8 rounded-lg bg-black text-white hover:bg-neutral-800 transition-all duration-200 shadow-sm active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+          </a>
+          <div>
+            <h1>TM STORE</h1>
+          </div>
+        </div>
+        <span class="px-2 py-0.5 text-[10px] bg-blue-50 text-blue-700 rounded font-semibold border border-blue-200">PRO V2.5</span>
+      </div>
+
+      <div class="sidebar-scroll-area">
+        <!-- 01. Formato y Layout -->
+        <details class="am-section" open>
+          <summary class="am-summary">01. Formato y Layout</summary>
+          <div class="am-content">
+            <span class="section-header">Resolución de Exportación</span>
+            <div class="grid-3" id="format-buttons">
+              <button class="btn-ui active" onclick="setFormat(1080, 1080, this)">1:1 POST</button>
+              <button class="btn-ui" onclick="setFormat(1080, 1350, this)">4:5 REEL/POST</button>
+              <button class="btn-ui" onclick="setFormat(1080, 1920, this)">9:16 HISTORIA</button>
+            </div>
+
+            <span class="section-header" style="margin-top:16px;">Layout de Prendas</span>
+            <div class="grid-4" id="group-layout">
+              <button class="btn-ui active" onclick="changeLayout('row', this)">FILA</button>
+              <button class="btn-ui" onclick="changeLayout('diagonal', this)">DIAG.</button>
+              <button class="btn-ui" onclick="changeLayout('col', this)">VERT.</button>
+              <button class="btn-ui" onclick="changeLayout('free', this)">LIBRE</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- 02. Mockups y Color -->
+        <details class="am-section" open>
+          <summary class="am-summary">02. Mockups y Color</summary>
+          <div class="am-content">
+            <span class="section-header">Seleccionar Silueta</span>
+            <div class="product-grid" id="product-container"></div>
+
+            <div style="margin-top:16px;">
+              <div class="color-bar">
+                <span class="section-header" style="margin:0; color:#111827;">Color de Tela</span>
+                <div class="flex items-center gap-2">
+                  <span id="garmentColorHex" class="text-xs text-gray-500 font-mono">#ffffff</span>
+                  <input type="color" id="garmentColor" value="#ffffff" oninput="changeGarmentColor(this.value)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- 03. Textos y Stickers -->
+        <details class="am-section">
+          <summary class="am-summary">03. Textos y Stickers</summary>
+          <div class="am-content">
+            <span class="section-header">Logotipo de Marca</span>
+            <div class="grid-2" style="margin-bottom:14px;">
+              <button class="btn-ui" onclick="document.getElementById('logoUpload').click()">+ Subir Logo</button>
+              <button class="btn-ui" onclick="toggleLogoInvert()">Invertir Color</button>
+            </div>
+            <input type="file" id="logoUpload" hidden accept="image/*">
+
+            <span class="section-header">Título Superior</span>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <input type="text" id="textTop" class="am-input" style="margin:0;" placeholder="Ej: STREETWEAR DROP..." oninput="updateTexts()">
+              <input type="color" id="colorTop" value="#111111" oninput="updateTexts()">
+            </div>
+            <select id="fontTop" class="am-select scroll-enabled" onchange="updateTexts()"></select>
+
+            <span class="section-header">Subtítulo</span>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <input type="text" id="textSub" class="am-input" style="margin:0;" placeholder="Ej: HEAVYWEIGHT 280 GSM..." oninput="updateTexts()">
+              <input type="color" id="colorSub" value="#111111" oninput="updateTexts()">
+            </div>
+            <select id="fontSub" class="am-select scroll-enabled" onchange="updateTexts()"></select>
+
+            <span class="section-header">Pie / Marca</span>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <input type="text" id="textBot" class="am-input" style="margin:0;" placeholder="Ej: @TM_STORE" oninput="updateTexts()">
+              <input type="color" id="colorBot" value="#111111" oninput="updateTexts()">
+            </div>
+            <select id="fontBot" class="am-select scroll-enabled" onchange="updateTexts()"></select>
+
+            <span class="section-header" style="margin-top:14px;">Stickers y Sellos (80+)</span>
+            <select id="stickerSelect" class="am-select scroll-enabled" onchange="changeSticker(this.value)">
+              <option value="">Seleccionar Sello / Sticker...</option>
+            </select>
+          </div>
+        </details>
+
+        <!-- 04. Fondo Personalizado -->
+        <details class="am-section">
+          <summary class="am-summary">04. Fondo Personalizado</summary>
+          <div class="am-content">
+            <button class="btn-ui" style="border: 1px dashed #9ca3af; padding: 12px;" onclick="document.getElementById('bgUpload').click()">
+              + CARGAR IMAGEN DE FONDO
+            </button>
+            <input type="file" id="bgUpload" hidden accept="image/*">
+
+            <div class="color-bar" style="margin-top:14px;">
+              <span class="section-header" style="margin:0; color:#111827;">Color Plano</span>
+              <div class="flex items-center gap-2">
+                <span id="bgColorHex" class="text-xs text-gray-500 font-mono">#f4f4f4</span>
+                <input type="color" id="bgColor" value="#f4f4f4" oninput="changeBgColor(this.value)">
+              </div>
+            </div>
+
+            <div style="margin-top:14px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
+                <span class="section-header" style="margin:0;">Desenfoque (Blur)</span>
+                <span class="section-header" id="blurVal" style="margin:0; color:#2563eb;">0%</span>
+              </div>
+              <input type="range" min="0" max="1" step="0.02" value="0" style="width:100%" oninput="updateBlur(this.value)">
+            </div>
+          </div>
+        </details>
+
+        <!-- 05. Diseños Multi-Capa -->
+        <details class="am-section" open>
+          <summary class="am-summary">05. Diseños Multi-Capa</summary>
+          <div class="am-content">
+            <p class="text-xs text-gray-500 mb-3">Sube tus gráficos en PNG con transparencia. Puedes colocar múltiples estampados sobre frente y espalda.</p>
+            <button class="btn-blue-action" style="font-size:14px; padding:12px; background:#111827;" onclick="document.getElementById('designUpload').click()">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              SUBIR ESTAMPADOS
+            </button>
+            <input type="file" id="designUpload" hidden accept="image/*" multiple>
+
+            <button id="btnDelete" class="btn-ui" style="color:#dc2626; border-color:#fca5a5; margin-top:10px; opacity:0.4;" onclick="deleteSelected()" disabled>
+              ELIMINAR SELECCIONADO (SUPR)
+            </button>
+          </div>
+        </details>
+      </div>
+
+      <div class="sidebar-footer-area">
+        <button class="btn-blue-action" onclick="downloadImage()">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          DESCARGAR MOCKUP
+        </button>
+      </div>
+    </div>
+
+    <!-- Visor del Lienzo -->
+    <div class="studio-viewport">
+      <div class="viewport-grid-bg"></div>
+      <div class="canvas-scaler">
+        <canvas id="c"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-msg">Notificación</div>
+
+  <script>
+    // --- BASES DE DATOS OFICIALES DE PRODUCTOS ---
+    const PRODUCT_DB = [
+      { id: 'over_1', name: 'OVER 1', front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/1_Over_FRENTE.png?v=1768275788', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/1_Over_ESPALDA.png?v=1768275788' },
+      { id: 'over_2', name: 'OVER 2', front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/over_2_frente.png?v=1768366829', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/over_2_espalda.png?v=1768366829' },
+      { id: 'over_3', name: 'OVER 3', front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/over_3_frente.png?v=1768366913', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/over_3_espalda.png?v=1768366913' },
+      { id: 'boxy_1', name: 'BOXY 1', front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_1_frente.png?v=1768367004', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_1_espalda.png?v=1768367003' },
+      { id: 'boxy_2', name: 'BOXY 2', front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_2_frente.png?v=1768367037', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_2_espalda.png?v=1768367037' },
+      { id: 'boxy_3', name: 'BOXY 3', front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_3_frente.png?v=1768367067', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_3_espalda.png?v=1768367068' },
+      { id: 'reg_1',  name: 'REG 1',  front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/regular_1_frente.png?v=1768367110', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/regular_1_espalda.png?v=1768367110' },
+      { id: 'reg_2',  name: 'REG 2',  front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/regular_2_frente.png?v=1768367137', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/regular_2_espalda.png?v=1768367137' },
+      { id: 'reg_3',  name: 'REG 3',  front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/REGULAR_3_FRENTE.png?v=1768367172', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/REGULAR_3_ESPALDA.png?v=1768367172' },
+      { id: 'sud_1',  name: 'SUD 1',  front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_1_frente.png?v=1768367202', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_1_espalda.png?v=1768367203' },
+      { id: 'sud_2',  name: 'SUD 2',  front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_2_frente.png?v=1768367240', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_2_espalda.png?v=1768367240' },
+      { id: 'sud_3',  name: 'SUD 3',  front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_3_frente.png?v=1768367276', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_3_espalda.png?v=1768367276' }
+    ];
+
+    // PRENDAS CON TEXTURA REAL NEGRA (Optimización fotográfica)
+    const BLACK_GARMENTS = {
+      'over_1': { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/1_Over_FRENTE_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/1_Over_ESPALDA_negro.png?v=1777261669' },
+      'over_2': { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/over_2_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/over_2_espalda_negro.png?v=1777261669' },
+      'over_3': { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/over_3_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/over_3_espalda_negro.png?v=1777261669' },
+      'boxy_1': { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_1_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_1_espalda_negro.png?v=1777261669' },
+      'boxy_2': { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_2_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_2_espalda_negro.png?v=1777261669' },
+      'boxy_3': { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_3_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/boxy_3_espalda_negro.png?v=1777261669' },
+      'reg_1':  { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/regular_1_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/regular_1_espalda_negro.png?v=1777261669' },
+      'reg_2':  { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/regular_2_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/regular_2_espalda_negro.png?v=1777261669' },
+      'reg_3':  { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/REGULAR_3_FRENTE_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/REGULAR_3_ESPALDA_negro.png?v=1777261669' },
+      'sud_1':  { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_1_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_1_espalda_negro.png?v=1777261669' },
+      'sud_2':  { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_2_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_2_espalda_negro.png?v=1777261669' },
+      'sud_3':  { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_3_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_3_espalda_negro.png?v=1777261669' }
+    };
+
+    // FUENTES TIPOGRÁFICAS
+    const FONT_DB = [
+      'Inter', 'Bebas Neue', 'Oswald', 'Montserrat', 'Roboto', 'UnifrakturMaguntia', 'Pirata One', 'New Rocker', 
+      'Creepster', 'Butcherman', 'Nosifer', 'Metal Mania', 'Sancreek', 'Rye', 'Diplomata', 'Ewert', 'Flavors', 
+      'Frijole', 'Jolly Lodger', 'Kranky', 'Orbitron', 'Audiowide', 'Syne', 'Bruno Ace', 'Chakra Petch', 'Wallpoet', 
+      'Megrim', 'Plaster', 'Permanent Marker', 'Rock Salt', 'Rubik Glitch', 'Rubik Mono One', 'Bungee', 
+      'Black Ops One', 'Special Elite', 'Saira Stencil One', 'Sirin Stencil', 'Stardos Stencil', 'Shojumaru', 
+      'FrederickatheGreat', 'Germania One', 'Caesar Dressing', 'Grenze Gotisch', 'Texturina', 'Almendra Display', 
+      'Eater', 'Griffy', 'Henny Penny', 'Kirang Haerang', 'Metal', 'Miniver', 'Mystery Quest', 'Risque', 
+      'Seaweed Script', 'Snowburst One', 'Stalemate', 'Trade Winds', 'UnifrakturCook', 'Vast Shadow', 'Londrina Outline', 
+      'Silkscreen', 'Fascinate Inline', 'Major Mono Display'
+    ].sort();
+
+    // STICKERS Y PARCHES
+    const RAW_STICKERS = [
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/PARENTAL_ADVISORY_2.png?v=1768531496',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/PARENTAL_ADVISORY_4.png?v=1768531496',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/GLOBO.png?v=1768531496',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_374.png?v=1768531496',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/PARENTAL_ADVISORY_3.png?v=1768531496',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_395.png?v=1768531496',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/PUAS.png?v=1768531496',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_299.png?v=1768531497',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_129.png?v=1768531497',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_210.png?v=1768531498',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_188.png?v=1768531498',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_298.png?v=1768531498',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_297.png?v=1768531498',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_207.png?v=1768531498',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_115.png?v=1768531499',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_393.png?v=1768531500',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_116.png?v=1768531499',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_243.png?v=1768531499',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_146.png?v=1768531499',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_378.png?v=1768531500',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_208.png?v=1768531500',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_226.png?v=1768531500',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_162.png?v=1768531505',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_127.png?v=1768531505',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Olograma_1.png?v=1768531504',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_216.png?v=1768531504',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_150.png?v=1768531503',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Olograma_59.png?v=1768531503',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_405.png?v=1768531503',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_87.png?v=1768531502',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/PARENTAL_ADVISORY_5.png?v=1768531500',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Olograma_37.png?v=1768531506',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Olograma_43.png?v=1768531507',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_73.png?v=1768531508',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Olograma_29.png?v=1768531507',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Olograma_18.png?v=1768531507',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_72.png?v=1768531509',
+      'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_70.png?v=1768531510'
+    ];
+
+    // --- CONFIGURACIÓN DE FABRIC Y ESTADOS ---
+    const isTouch = window.innerWidth <= 1100;
+    fabric.Object.prototype.set({
+      transparentCorners: false,
+      cornerColor: '#2563eb',
+      borderColor: '#3b82f6',
+      cornerStrokeColor: '#ffffff',
+      cornerStyle: 'circle',
+      cornerSize: isTouch ? 28 : 12,
+      borderScaleFactor: isTouch ? 3 : 2,
+      padding: isTouch ? 10 : 6,
+      centeredScaling: true
+    });
+
+    const canvas = new fabric.Canvas('c', {
+      width: 1080,
+      height: 1080,
+      backgroundColor: '#f4f4f4',
+      preserveObjectStacking: true,
+      selection: !isTouch
+    });
+
+    let fObj = null;
+    let bObj = null;
+    let bgLayer = null;
+    let logoLayer = null;
+    let stickerLayer = null;
+    let tTop = null, tSub = null, tBot = null;
+    let currentGarmentId = 'over_1';
+    let isShowingBlackGarment = false;
+    let shirtColor = '#ffffff';
+    let currentLayout = 'row';
+    let isLogoInverted = false;
+    let stickerTimer = null;
+
+    // Toast de feedback
+    function showToast(msg) {
+      const toast = document.getElementById('toast-msg');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // Inicializar Controles e Interfaz
+    function initUI() {
+      // Poblar selector de productos
+      const pCont = document.getElementById('product-container');
+      pCont.innerHTML = '';
+      PRODUCT_DB.forEach((p, i) => {
+        const b = document.createElement('button');
+        b.className = `btn-ui ${i === 0 ? 'active' : ''}`;
+        b.innerText = p.name;
+        b.onclick = () => {
+          pCont.querySelectorAll('.btn-ui').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          changeBaseProduct(p.id);
+        };
+        pCont.appendChild(b);
+      });
+
+      // Poblar tipografías
+      const selects = [
+        document.getElementById('fontTop'),
+        document.getElementById('fontSub'),
+        document.getElementById('fontBot')
+      ];
+      selects.forEach(s => {
+        s.innerHTML = '';
+        FONT_DB.forEach(f => s.add(new Option(f, f)));
+        s.value = s.id === 'fontTop' ? 'Bebas Neue' : (s.id === 'fontSub' ? 'Montserrat' : 'Inter');
+      });
+
+      // Poblar stickers
+      const sSel = document.getElementById('stickerSelect');
+      RAW_STICKERS.forEach((url, i) => {
+        sSel.add(new Option(`Sticker #${i + 1}`, `${url}${url.includes('?') ? '&' : '?'}width=400`));
+      });
+
+      // Soporte para cambiar fuente al girar la rueda del ratón
+      document.querySelectorAll('.scroll-enabled').forEach(sel => {
+        sel.addEventListener('wheel', e => {
+          e.preventDefault();
+          if (e.deltaY > 0 && sel.selectedIndex < sel.options.length - 1) sel.selectedIndex++;
+          else if (e.deltaY < 0 && sel.selectedIndex > 0) sel.selectedIndex--;
+          sel.dispatchEvent(new Event('change'));
+          updateTexts();
+        });
+      });
+    }
+
+    // Cambiar modelo de producto base
+    function changeBaseProduct(id) {
+      currentGarmentId = id;
+      // Eliminar prendas existentes
+      const toRem = canvas.getObjects().filter(o => o.isGarment);
+      toRem.forEach(o => canvas.remove(o));
+
+      const p = PRODUCT_DB.find(x => x.id === id);
+      let fUrl = p.front;
+      let bUrl = p.back;
+      let tintColor = shirtColor;
+
+      if (shirtColor.toLowerCase() === '#000000' && BLACK_GARMENTS[id]) {
+        fUrl = BLACK_GARMENTS[id].front;
+        bUrl = BLACK_GARMENTS[id].back;
+        tintColor = '#ffffff';
+        isShowingBlackGarment = true;
+      } else {
+        isShowingBlackGarment = false;
+      }
+
+      fabric.Image.fromURL(bUrl, (imgB) => {
+        bObj = imgB;
+        imgB.isGarment = true;
+        imgB.set({ selectable: false, evented: false });
+        applyTint(imgB, tintColor);
+        canvas.insertAt(imgB, 1, false);
+
+        fabric.Image.fromURL(fUrl, (imgF) => {
+          fObj = imgF;
+          imgF.isGarment = true;
+          imgF.set({ selectable: false, evented: false });
+          applyTint(imgF, tintColor);
+          canvas.insertAt(imgF, 2, false);
+          applyLayout(true);
+        }, { crossOrigin: 'anonymous' });
+      }, { crossOrigin: 'anonymous' });
+    }
+
+    // Aplicar tinte a las prendas mediante filtro de multiplicación
+    function applyTint(obj, color) {
+      if (!obj) return;
+      if (color.toLowerCase() !== '#ffffff') {
+        obj.filters = [new fabric.Image.filters.BlendColor({ color: color, mode: 'multiply' })];
+      } else {
+        obj.filters = [];
+      }
+      obj.applyFilters();
+    }
+
+    // Cambio de color de prenda interactivo con optimización de tela negra
+    window.changeGarmentColor = (val) => {
+      shirtColor = val;
+      document.getElementById('garmentColorHex').innerText = val;
+      const isBlackSelected = (val.toLowerCase() === '#000000');
+
+      if (isBlackSelected && BLACK_GARMENTS[currentGarmentId]) {
+        if (!isShowingBlackGarment) {
+          swapToRealGarment(BLACK_GARMENTS[currentGarmentId].front, BLACK_GARMENTS[currentGarmentId].back, '#ffffff');
+          isShowingBlackGarment = true;
+        } else {
+          applyTint(fObj, '#ffffff');
+          applyTint(bObj, '#ffffff');
+          canvas.renderAll();
+        }
+      } else {
+        if (isShowingBlackGarment) {
+          const p = PRODUCT_DB.find(x => x.id === currentGarmentId);
+          swapToRealGarment(p.front, p.back, val);
+          isShowingBlackGarment = false;
+        } else {
+          applyTint(fObj, val);
+          applyTint(bObj, val);
+          canvas.renderAll();
+        }
+      }
+    };
+
+    function swapToRealGarment(frontUrl, backUrl, tintColor) {
+      if (!fObj || !bObj) return;
+      fObj.setSrc(frontUrl, () => {
+        applyTint(fObj, tintColor);
+        canvas.renderAll();
+      }, { crossOrigin: 'anonymous' });
+      bObj.setSrc(backUrl, () => {
+        applyTint(bObj, tintColor);
+        canvas.renderAll();
+      }, { crossOrigin: 'anonymous' });
+    }
+
+    // Color de fondo
+    window.changeBgColor = (val) => {
+      document.getElementById('bgColorHex').innerText = val;
+      if (bgLayer) {
+        canvas.remove(bgLayer);
+        bgLayer = null;
+      }
+      canvas.setBackgroundColor(val, canvas.renderAll.bind(canvas));
+    };
+
+    // Layouts
+    window.changeLayout = (mode, btn) => {
+      currentLayout = mode;
+      document.getElementById('group-layout').querySelectorAll('.btn-ui').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyLayout(true);
+    };
+
+    function applyLayout(animate = false) {
+      if (!fObj || !bObj) return;
+      const W = canvas.width;
+      const H = canvas.height;
+      const isFree = (currentLayout === 'free');
+
+      fObj.set({ selectable: isFree, evented: isFree });
+      bObj.set({ selectable: isFree, evented: isFree });
+
+      if (isFree && !animate) return;
+
+      let sc = 0.46, posF = { x: 0.28, y: 0.5 }, posB = { x: 0.72, y: 0.5 };
+      if (currentLayout === 'diagonal') {
+        sc = 0.48;
+        posF = { x: 0.32, y: 0.42 };
+        posB = { x: 0.68, y: 0.58 };
+      } else if (currentLayout === 'col') {
+        sc = 0.52;
+        posF = { x: 0.5, y: 0.28 };
+        posB = { x: 0.5, y: 0.72 };
+      }
+
+      const s = (W * sc) / fObj.width;
+      const conf = { onChange: canvas.renderAll.bind(canvas), duration: 250 };
+
+      fObj.animate({ left: W * posF.x, top: H * posF.y, scaleX: s, scaleY: s }, conf);
+      bObj.animate({ left: W * posB.x, top: H * posB.y, scaleX: s, scaleY: s }, conf);
+      fObj.set({ originX: 'center', originY: 'center' });
+      bObj.set({ originX: 'center', originY: 'center' });
+
+      syncResolution();
+    }
+
+    function syncResolution() {
+      const W = canvas.width;
+      const H = canvas.height;
+
+      if (bgLayer && bgLayer._element) {
+        const scale = Math.max(W / bgLayer._element.width, H / bgLayer._element.height) * 1.01;
+        bgLayer.set({ scaleX: scale, scaleY: scale, left: W / 2, top: H / 2 });
+        bgLayer.setCoords();
+      }
+      if (logoLayer) {
+        logoLayer.set({ left: W * 0.94, top: H * 0.94 });
+        logoLayer.bringToFront();
+      }
+      if (stickerLayer) {
+        stickerLayer.set({ left: W * 0.06, top: H * 0.94, originX: 'left', originY: 'bottom' });
+        stickerLayer.bringToFront();
+      }
+
+      updateTexts();
+      canvas.getObjects().forEach(o => {
+        if (!o.isGarment && o !== bgLayer) o.bringToFront();
+      });
+    }
+
+    // Actualización de textos con fuentes Google Web Fonts y FontFaceObserver
+    async function updateTexts() {
+      const W = canvas.width;
+      const H = canvas.height;
+      const fields = [
+        { id: 'textTop', font: 'fontTop', layer: 'tTop', y: 0.08, sz: 0.065, col: 'colorTop' },
+        { id: 'textSub', font: 'fontSub', layer: 'tSub', y: 0.04, sz: 0.028, col: 'colorSub' },
+        { id: 'textBot', font: 'fontBot', layer: 'tBot', y: 0.92, sz: 0.038, col: 'colorBot' }
+      ];
+
+      for (let d of fields) {
+        const val = document.getElementById(d.id).value.trim();
+        const fnt = document.getElementById(d.font).value;
+        const cVal = document.getElementById(d.col).value;
+
+        if (!val) {
+          if (window[d.layer]) {
+            canvas.remove(window[d.layer]);
+            window[d.layer] = null;
+          }
+          continue;
+        }
+
+        try {
+          await new FontFaceObserver(fnt).load(null, 3000);
+          if (!window[d.layer]) {
+            window[d.layer] = new fabric.Text('', { originX: 'center', selectable: true, evented: true });
+            canvas.add(window[d.layer]);
+          }
+          window[d.layer].set({
+            text: val.toUpperCase(),
+            fontFamily: fnt,
+            fontSize: W * d.sz,
+            left: W / 2,
+            top: H * d.y,
+            fill: cVal
+          });
+          window[d.layer].bringToFront();
+        } catch (e) {
+          if (!window[d.layer]) {
+            window[d.layer] = new fabric.Text('', { originX: 'center', selectable: true, evented: true });
+            canvas.add(window[d.layer]);
+          }
+          window[d.layer].set({
+            text: val.toUpperCase(),
+            fontFamily: 'sans-serif',
+            fontSize: W * d.sz,
+            left: W / 2,
+            top: H * d.y,
+            fill: cVal
+          });
+        }
+      }
+      canvas.renderAll();
+    }
+
+    // Stickers
+    function changeSticker(url) {
+      if (stickerTimer) clearTimeout(stickerTimer);
+      if (stickerLayer) {
+        canvas.remove(stickerLayer);
+        stickerLayer = null;
+      }
+      if (!url) return;
+
+      stickerTimer = setTimeout(() => {
+        fabric.Image.fromURL(url, (img) => {
+          stickerLayer = img;
+          img.scaleToWidth(canvas.width * 0.16);
+          img.set({
+            left: canvas.width * 0.06,
+            top: canvas.height * 0.94,
+            originX: 'left',
+            originY: 'bottom',
+            selectable: true
+          });
+          canvas.add(img);
+          img.bringToFront();
+          canvas.renderAll();
+        }, { crossOrigin: 'anonymous' });
+      }, 250);
+    }
+
+    // Logotipo de Marca
+    document.getElementById('logoUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        fabric.Image.fromURL(ev.target.result, (img) => {
+          if (logoLayer) canvas.remove(logoLayer);
+          logoLayer = img;
+          img.scaleToWidth(canvas.width * 0.14);
+          img.set({
+            left: canvas.width * 0.94,
+            top: canvas.height * 0.94,
+            originX: 'right',
+            originY: 'bottom',
+            selectable: true
+          });
+          canvas.add(img);
+          img.bringToFront();
+          showToast('Logo cargado correctamente');
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.toggleLogoInvert = () => {
+      if (!logoLayer) {
+        showToast('Primero sube un logo');
+        return;
+      }
+      isLogoInverted = !isLogoInverted;
+      logoLayer.filters = isLogoInverted ? [new fabric.Image.filters.Invert()] : [];
+      logoLayer.applyFilters();
+      canvas.renderAll();
+    };
+
+    // Subir Diseños / Estampados múltiples
+    document.getElementById('designUpload').addEventListener('change', function (e) {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+
+      files.forEach(f => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          fabric.Image.fromURL(ev.target.result, (img) => {
+            img.scaleToWidth(canvas.width * 0.28);
+            img.set({
+              left: canvas.width / 2,
+              top: canvas.height / 2,
+              originX: 'center',
+              originY: 'center',
+              cornerColor: '#2563eb',
+              transparentCorners: false
+            });
+            canvas.add(img);
+            img.bringToFront();
+            canvas.setActiveObject(img);
+            showToast('Estampado añadido al lienzo');
+          });
+        };
+        reader.readAsDataURL(f);
+      });
+      e.target.value = '';
+    });
+
+    // Cargar Fondo
+    document.getElementById('bgUpload').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        fabric.Image.fromURL(ev.target.result, (img) => {
+          if (bgLayer) canvas.remove(bgLayer);
+          bgLayer = img;
+          img.set({
+            originX: 'center',
+            originY: 'center',
+            selectable: false,
+            evented: false,
+            lockMovementX: true,
+            lockMovementY: true,
+            objectCaching: false
+          });
+          canvas.insertAt(img, 0, false);
+          syncResolution();
+          showToast('Fondo aplicado');
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Filtro Blur en fondo
+    window.updateBlur = (val) => {
+      document.getElementById('blurVal').innerText = Math.round(val * 100) + '%';
+      if (bgLayer) {
+        bgLayer.set({ objectCaching: false });
+        bgLayer.filters = val > 0 ? [new fabric.Image.filters.Blur({ blur: parseFloat(val) })] : [];
+        bgLayer.applyFilters();
+        bgLayer.setCoords();
+        canvas.requestRenderAll();
+      }
+    };
+
+    // Formato de exportación
+    window.setFormat = (w, h, btn) => {
+      document.getElementById('format-buttons').querySelectorAll('.btn-ui').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      canvas.setDimensions({ width: w, height: h });
+      syncResolution();
+      applyLayout(true);
+      resizeCanvasToFit();
+      showToast(`Formato cambiado a ${w}x${h}`);
+    };
+
+    // Auto-escalado de vista (responsive)
+    function resizeCanvasToFit() {
+      const vp = document.querySelector('.studio-viewport');
+      if (!vp) return;
+      const availableW = vp.clientWidth - 48;
+      const availableH = vp.clientHeight - 48;
+      const sc = Math.min(availableW / canvas.width, availableH / canvas.height);
+      const scaler = document.querySelector('.canvas-scaler');
+      if (scaler) {
+        scaler.style.transform = `scale(${Math.max(0.15, sc)})`;
+      }
+    }
+
+    // Descarga en Alta Resolución
+    window.downloadImage = () => {
+      canvas.discardActiveObject();
+      canvas.renderAll();
+      const link = document.createElement('a');
+      link.download = `TM_STORE_MOCKUP_${Date.now()}.png`;
+      link.href = canvas.toDataURL({ format: 'png', quality: 1.0, multiplier: 1 });
+      link.click();
+      showToast('Descargando imagen PNG en alta calidad...');
+    };
+
+    // Borrado de elemento seleccionado
+    window.deleteSelected = () => {
+      const act = canvas.getActiveObject();
+      if (act && !act.isGarment && act !== bgLayer) {
+        canvas.remove(act);
+        canvas.discardActiveObject();
+        canvas.renderAll();
+        showToast('Elemento eliminado');
+      }
+    };
+
+    // Tecla Supr / Delete para borrar rápidamente
+    window.addEventListener('keydown', (e) => {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && !['input', 'textarea', 'select'].includes(document.activeElement.tagName.toLowerCase())) {
+        deleteSelected();
+      }
+    });
+
+    // Eventos de selección
+    canvas.on('selection:created', () => {
+      const btn = document.getElementById('btnDelete');
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    });
+    canvas.on('selection:cleared', () => {
+      const btn = document.getElementById('btnDelete');
+      btn.disabled = true;
+      btn.style.opacity = '0.4';
+    });
+
+    window.addEventListener('resize', resizeCanvasToFit);
+
+    window.onload = () => {
+      initUI();
+      changeBaseProduct(PRODUCT_DB[0].id);
+      setTimeout(resizeCanvasToFit, 150);
+    };
+  </script>
+</body>
+</html>

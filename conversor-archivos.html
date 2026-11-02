@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Convertidor de Archivos DTF - 300 DPI</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- PDF.js y jsPDF para renderizado e impresión de alta fidelidad -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #f7f7f8;
+      font-family: 'Inter', sans-serif;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Barra superior con botón volver a inicio */
+    .top-nav {
+      width: 100%;
+      max-width: 1100px;
+      padding: 24px 20px 0 20px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .btn-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #111111;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 11px 22px;
+      border-radius: 9999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-back-home:hover {
+      background: #000000;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-back-home svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-back-home:hover svg {
+      transform: translateX(-3px);
+    }
+
+    .dtf-section-container {
+      width: 100%;
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 30px 20px 60px 20px;
+    }
+
+    .dtf-builder-wrapper {
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    /* Encabezado */
+    .seo-header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .main-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: #111;
+      margin: 0;
+      line-height: 1;
+      letter-spacing: 1px;
+    }
+
+    .sub-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: #555;
+      margin-top: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    /* Marco de la Herramienta */
+    .tool-frame {
+      display: flex;
+      height: 190px;
+      background: #1a1a1a;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.22);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Zona Izquierda de Carga */
+    .left-zone {
+      flex: 0 0 350px;
+      background-color: #ff3b30;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      user-select: none;
+    }
+
+    .left-zone:hover {
+      background-color: #e6352b;
+    }
+
+    .left-zone:active {
+      background-color: #cf2e25;
+    }
+
+    .zone-content {
+      text-align: center;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-wrap {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-plus {
+      font-size: 4.5rem;
+      font-weight: 700;
+      line-height: 0;
+      padding-bottom: 6px;
+      display: inline-block;
+    }
+
+    .left-zone h3 {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Zona Derecha */
+    .right-zone {
+      flex: 1;
+      background-color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 35px;
+      position: relative;
+    }
+
+    /* Estado Inicial (Hero) */
+    .centered-content {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      user-select: none;
+    }
+
+    .big-tag {
+      background: #000000;
+      color: #ffffff;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.6rem;
+      padding: 10px 40px;
+      border-radius: 6px;
+      min-width: 160px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      border: 1px solid #2b2b2b;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .connector {
+      font-size: 1.6rem;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+    }
+
+    /* Estado Activo */
+    .active-layout {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 20px;
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .file-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .thumb-large {
+      width: 85px;
+      height: 85px;
+      background: #ffffff;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px solid #444444;
+      flex-shrink: 0;
+    }
+
+    .thumb-large img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .thumb-large .doc-icon {
+      font-size: 2.2rem;
+    }
+
+    .file-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fname {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      max-width: 190px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+
+    .f-count-badge {
+      display: inline-block;
+      background: #2962ff;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .f-status {
+      color: #888888;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-top: 5px;
+      letter-spacing: 0.6px;
+    }
+
+    .arrow-separator {
+      color: #666666;
+      font-size: 1.6rem;
+      font-weight: bold;
+      user-select: none;
+    }
+
+    .convert-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .tiny-label {
+      color: #888888;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-left: 2px;
+    }
+
+    /* Selector de Formato */
+    .select-block {
+      background: #000000;
+      color: #ffffff;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      padding: 0 16px;
+      border-radius: 6px;
+      min-width: 140px;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      border: 2px solid #333333;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .select-block:hover {
+      border-color: #2962ff;
+      box-shadow: 0 0 12px rgba(41, 98, 255, 0.25);
+    }
+
+    .select-block select {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .select-text {
+      line-height: 1;
+      margin-top: 4px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .custom-arrow {
+      font-size: 0.8rem;
+      color: #777777;
+      transform: scaleY(0.8);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Botón Descarga */
+    .btn-download {
+      background: #2962ff;
+      color: #ffffff;
+      border: none;
+      padding: 0 35px;
+      height: 60px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 1.2px;
+      line-height: 1;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(41, 98, 255, 0.3);
+    }
+
+    .btn-download:hover {
+      background: #1b4cd6;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(41, 98, 255, 0.45);
+    }
+
+    .btn-download:active {
+      transform: translateY(0);
+    }
+
+    /* Botón Cancelar */
+    .btn-kill {
+      background: transparent;
+      border: none;
+      color: #555555;
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 10px;
+      line-height: 1;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-kill:hover {
+      color: #ff3b30;
+      transform: scale(1.15);
+    }
+
+    /* Overlay de Carga */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      z-index: 99999;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .loader-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .spinner {
+      width: 55px;
+      height: 55px;
+      border: 5px solid #e2e8f0;
+      border-top-color: #2962ff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    #loading-msg {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+      color: #111;
+    }
+
+    /* Notificación flotante para mensajes y avisos sin alert() */
+    #toast-msg {
+      display: none;
+      position: fixed;
+      bottom: 30px;
+      background: #111;
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      z-index: 100000;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Adaptación Responsiva */
+    @media (max-width: 1000px) {
+      .tool-frame {
+        flex-direction: column;
+        height: auto;
+      }
+      .left-zone {
+        flex: 0 0 auto;
+        width: 100%;
+        padding: 35px 20px;
+      }
+      .right-zone {
+        width: 100%;
+        padding: 40px 25px;
+      }
+      .active-layout {
+        flex-direction: column;
+        gap: 25px;
+        text-align: center;
+      }
+      .arrow-separator {
+        transform: rotate(90deg);
+        margin: -5px 0;
+      }
+      .btn-download {
+        width: 100%;
+        margin-top: 5px;
+      }
+      .select-block {
+        width: 100%;
+      }
+      .convert-group {
+        width: 100%;
+      }
+      .main-title {
+        font-size: 3.2rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .dtf-section-container {
+        padding: 20px 12px;
+      }
+      .main-title {
+        font-size: 2.7rem;
+        line-height: 0.95;
+      }
+      .sub-title {
+        font-size: 0.85rem;
+        padding: 0 10px;
+      }
+      .big-tag {
+        font-size: 2.6rem;
+        padding: 8px 20px;
+        min-width: 110px;
+      }
+      .centered-content {
+        gap: 15px;
+      }
+      .left-zone {
+        padding: 28px 15px;
+        min-height: 160px;
+      }
+      .icon-plus {
+        font-size: 3.8rem;
+      }
+      .right-zone {
+        padding: 30px 20px;
+        background-color: #151515;
+      }
+      .f-status {
+        color: #cccccc !important;
+        font-size: 0.85rem !important;
+        letter-spacing: 0.8px;
+      }
+      .tiny-label {
+        color: #eeeeee !important;
+        font-size: 0.85rem !important;
+        text-align: center;
+        display: block;
+        margin-bottom: 6px;
+      }
+      .select-block {
+        height: 65px;
+        border-radius: 8px;
+        justify-content: space-between;
+        padding: 0 20px;
+      }
+      .select-text {
+        font-size: 3.2rem;
+      }
+      .custom-arrow {
+        font-size: 1.1rem;
+        color: #fff;
+      }
+      .btn-download {
+        height: 65px;
+        font-size: 2rem;
+        border-radius: 8px;
+      }
+      .fname {
+        font-size: 1.1rem;
+        max-width: 230px;
+      }
+      .btn-kill {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        font-size: 1.6rem;
+        color: #777;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay de Procesamiento -->
+  <div id="loading-overlay">
+    <div class="loader-content">
+      <div class="spinner"></div>
+      <p id="loading-msg">PROCESANDO...</p>
+    </div>
+  </div>
+
+  <!-- Toast de mensajes -->
+  <div id="toast-msg"></div>
+
+  <!-- Barra de navegación con botón Inicio -->
+  <header class="top-nav">
+    <a href="index.html" class="btn-back-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Regresar al inicio</span>
+    </a>
+  </header>
+
+  <div class="dtf-section-container">
+    <div class="dtf-builder-wrapper">
+
+      <!-- Encabezado de la Herramienta -->
+      <div class="seo-header">
+        <h1 class="main-title">CONVERTIDOR PDF A PNG</h1>
+        <h2 class="sub-title">CONVIERTA ARCHIVOS PDF, PNG Y SVG</h2>
+      </div>
+
+      <!-- Marco Interactivo -->
+      <div class="tool-frame">
+        
+        <!-- Zona Izquierda: Carga de Archivo -->
+        <div class="left-zone" id="upload-btn" title="Haz clic para seleccionar uno o varios archivos">
+          <div class="zone-content">
+            <div class="icon-wrap">
+              <span class="icon-plus">+</span>
+            </div>
+            <h3>SELECCIONAR ARCHIVOS</h3>
+          </div>
+        </div>
+        
+        <!-- Input de archivo múltiple -->
+        <input type="file" id="file-upload" accept=".pdf,.png,.jpg,.jpeg,.svg,.webp" multiple style="display:none;">
+
+        <!-- Zona Derecha: Dinámica -->
+        <div class="right-zone">
+          
+          <!-- Estado Inicial (Hero con animación) -->
+          <div id="hero-state" class="centered-content">
+            <div class="big-tag" id="hero-source">PDF</div>
+            <span class="connector">a</span>
+            <div class="big-tag" id="hero-target">PNG</div>
+          </div>
+
+          <!-- Estado Activo (Tras subir archivo) -->
+          <div id="active-state" class="active-layout">
+            
+            <div class="file-group">
+              <div id="preview-thumb" class="thumb-large"></div>
+              <div class="file-details">
+                <span id="filename" class="fname">ARCHIVOS</span>
+                <span class="f-status" id="file-status">LISTO PARA IMPRIMIR</span>
+              </div>
+            </div>
+
+            <div class="arrow-separator">➔</div>
+
+            <div class="convert-group">
+              <span class="tiny-label">CONVERTIR A:</span>
+              <div class="select-block">
+                <select id="output-format" onchange="updateLabel()"></select>
+                <div id="format-label" class="select-text">PNG</div>
+                <div class="custom-arrow">▼</div>
+              </div>
+            </div>
+
+            <button class="btn-download" id="download-btn" onclick="processConversion()">DESCARGAR</button>
+            <button class="btn-kill" onclick="fullReset()" title="Quitar archivos">✕</button>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Lienzos de procesamiento ocultos -->
+      <div style="position: absolute; left: -9999px; visibility: hidden;">
+        <canvas id="process-canvas"></canvas>
+        <canvas id="thumb-canvas"></canvas>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Configuración del worker de PDF.js
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    let fileQueue = [];
+    let animationInterval = null;
+
+    const processCanvas = document.getElementById('process-canvas');
+    const processCtx = processCanvas.getContext('2d', { willReadFrequently: true });
+    const thumbCanvas = document.getElementById('thumb-canvas');
+    const thumbCtx = thumbCanvas.getContext('2d', { willReadFrequently: true });
+
+    startHeroAnimation();
+
+    function showToast(message, duration = 3000) {
+      const toast = document.getElementById('toast-msg');
+      toast.innerText = message;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, duration);
+    }
+
+    // 1. Disparador de Carga
+    document.getElementById('upload-btn').addEventListener('click', () => {
+      document.getElementById('file-upload').value = '';
+      document.getElementById('file-upload').click();
+    });
+
+    // 2. Manejo de Selección Múltiple de Archivos
+    document.getElementById('file-upload').addEventListener('change', async function(e) {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+
+      const allowedExts = ['pdf', 'png', 'jpg', 'jpeg', 'svg', 'webp'];
+      const validFiles = files.filter(f => {
+        const ext = f.name.split('.').pop().toLowerCase();
+        return allowedExts.includes(ext);
+      });
+
+      if (!validFiles.length) {
+        showToast('Formato no soportado. Selecciona PDF, PNG, JPG, SVG o WEBP.');
+        return;
+      }
+
+      showLoading(true, "ANALIZANDO ARCHIVOS...");
+      stopHeroAnimation();
+
+      // Limpiar cola previa
+      fileQueue.forEach(item => URL.revokeObjectURL(item.url));
+      fileQueue = validFiles.map(file => {
+        const rawExt = file.name.split('.').pop().toLowerCase();
+        return {
+          file,
+          name: file.name,
+          url: URL.createObjectURL(file),
+          ext: rawExt === 'jpeg' ? 'jpg' : rawExt
+        };
+      });
+
+      setTimeout(async () => {
+        document.getElementById('hero-state').style.display = 'none';
+        document.getElementById('active-state').style.display = 'flex';
+        
+        const first = fileQueue[0];
+        const fnameEl = document.getElementById('filename');
+        if (fileQueue.length === 1) {
+          fnameEl.innerText = first.name.toUpperCase();
+          document.getElementById('file-status').innerText = 'LISTO PARA IMPRIMIR';
+        } else {
+          fnameEl.innerHTML = `${first.name.toUpperCase()} <span class="f-count-badge">+${fileQueue.length - 1} MÁS</span>`;
+          document.getElementById('file-status').innerText = `${fileQueue.length} ARCHIVOS LISTOS`;
+        }
+
+        generateOptions(first.ext);
+        await generatePreview(first.url, first.ext);
+        showLoading(false);
+      }, 450);
+    });
+
+    window.updateLabel = function() {
+      const select = document.getElementById('output-format');
+      if (select && select.value) {
+        document.getElementById('format-label').innerText = select.value.toUpperCase();
+      }
+    };
+
+    function generateOptions(ext) {
+      const select = document.getElementById('output-format');
+      select.innerHTML = '';
+      let options = [];
+
+      if (ext === 'svg') options = ['png', 'pdf', 'jpg'];
+      else if (ext === 'png') options = ['pdf', 'jpg'];
+      else if (ext === 'pdf') options = ['png', 'jpg'];
+      else if (ext === 'jpg') options = ['pdf', 'png'];
+      else if (ext === 'webp') options = ['png', 'jpg', 'pdf'];
+      else options = ['png', 'pdf', 'jpg'];
+
+      options.forEach(fmt => {
+        const opt = document.createElement('option');
+        opt.value = fmt;
+        opt.text = fmt.toUpperCase();
+        select.appendChild(opt);
+      });
+      select.value = options[0];
+      updateLabel();
+    }
+
+    function startHeroAnimation() {
+      const sourceEl = document.getElementById('hero-source');
+      const targetEl = document.getElementById('hero-target');
+      const combinations = [
+        { s: 'PDF', t: 'PNG' },
+        { s: 'PNG', t: 'JPG' },
+        { s: 'SVG', t: 'PDF' },
+        { s: 'JPG', t: 'PNG' },
+        { s: 'PDF', t: 'JPG' }
+      ];
+      let index = 0;
+      if (animationInterval) clearInterval(animationInterval);
+      animationInterval = setInterval(() => {
+        index = (index + 1) % combinations.length;
+        sourceEl.style.opacity = '0';
+        targetEl.style.opacity = '0';
+        setTimeout(() => {
+          sourceEl.innerText = combinations[index].s;
+          targetEl.innerText = combinations[index].t;
+          sourceEl.style.opacity = '1';
+          targetEl.style.opacity = '1';
+        }, 150);
+      }, 1600);
+    }
+
+    function stopHeroAnimation() {
+      if (animationInterval) clearInterval(animationInterval);
+    }
+
+    async function generatePreview(url, ext) {
+      const container = document.getElementById('preview-thumb');
+      container.innerHTML = '';
+
+      try {
+        if (ext === 'pdf') {
+          const loadingTask = pdfjsLib.getDocument(url);
+          const pdf = await loadingTask.promise;
+          const page = await pdf.getPage(1);
+          const viewport = page.getViewport({ scale: 0.5 });
+          
+          thumbCanvas.width = viewport.width;
+          thumbCanvas.height = viewport.height;
+          thumbCtx.clearRect(0, 0, thumbCanvas.width, thumbCanvas.height);
+          
+          await page.render({
+            canvasContext: thumbCtx,
+            viewport: viewport,
+            background: 'rgba(0,0,0,0)'
+          }).promise;
+
+          const img = new Image();
+          img.src = thumbCanvas.toDataURL();
+          container.appendChild(img);
+        } else {
+          const img = new Image();
+          img.onload = () => container.appendChild(img);
+          img.onerror = () => { container.innerHTML = '<span class="doc-icon">📄</span>'; };
+          img.src = url;
+        }
+      } catch (err) {
+        container.innerHTML = '<span class="doc-icon">📄</span>';
+      }
+    }
+
+    // Procesa todos los archivos en cola uno por uno
+    window.processConversion = async function() {
+      if (!fileQueue.length) return;
+      const targetFormat = document.getElementById('output-format').value;
+      showLoading(true, `PROCESANDO (1/${fileQueue.length})...`);
+
+      try {
+        for (let i = 0; i < fileQueue.length; i++) {
+          const item = fileQueue[i];
+          showLoading(true, `PROCESANDO (${i + 1}/${fileQueue.length})...`);
+          
+          // Dar espacio al navegador para refrescar UI
+          await new Promise(r => setTimeout(r, 60));
+
+          if (item.ext === 'pdf') {
+            await convertPdfItem(item, targetFormat);
+          } else {
+            await convertImageItem(item, targetFormat);
+          }
+
+          // Pequeña pausa entre descargas para no bloquear el navegador
+          if (fileQueue.length > 1) {
+            await new Promise(r => setTimeout(r, 350));
+          }
+        }
+        showToast(fileQueue.length > 1 ? `¡Se convirtieron ${fileQueue.length} archivos con éxito!` : '¡Archivo convertido y descargado!');
+        finishProcess();
+      } catch (error) {
+        console.error("Fallo durante la conversión:", error);
+        showToast("Ocurrió un error al procesar los archivos.");
+        showLoading(false);
+      }
+    };
+
+    async function convertPdfItem(item, format) {
+      const loadingTask = pdfjsLib.getDocument(item.url);
+      const pdf = await loadingTask.promise;
+      const page = await pdf.getPage(1);
+      const scale = 4.1666; // 300 DPI
+      const viewport = page.getViewport({ scale: scale });
+
+      processCanvas.width = Math.floor(viewport.width);
+      processCanvas.height = Math.floor(viewport.height);
+      processCtx.clearRect(0, 0, processCanvas.width, processCanvas.height);
+
+      await page.render({
+        canvasContext: processCtx,
+        viewport: viewport,
+        background: 'rgba(0,0,0,0)'
+      }).promise;
+
+      dispatchFileDownload(item.name, format);
+    }
+
+    async function convertImageItem(item, format) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          let scale = 1;
+          if (img.width < 2500) {
+            scale = 2500 / img.width;
+          }
+
+          processCanvas.width = Math.round(img.width * scale);
+          processCanvas.height = Math.round(img.height * scale);
+          processCtx.clearRect(0, 0, processCanvas.width, processCanvas.height);
+          processCtx.drawImage(img, 0, 0, processCanvas.width, processCanvas.height);
+
+          dispatchFileDownload(item.name, format);
+          resolve();
+        };
+        img.onerror = reject;
+        img.src = item.url;
+      });
+    }
+
+    function dispatchFileDownload(originalName, format) {
+      const baseName = originalName.substring(0, originalName.lastIndexOf('.')) || originalName;
+      const downloadName = `${baseName}_DTF_300DPI.${format}`;
+
+      if (format === 'png') {
+        applySolidifyFilter();
+        const base64 = processCanvas.toDataURL('image/png');
+        const blob = injectDPI(base64, 300);
+        triggerDownload(blob, downloadName);
+      } else if (format === 'jpg') {
+        processCtx.globalCompositeOperation = 'destination-over';
+        processCtx.fillStyle = '#ffffff';
+        processCtx.fillRect(0, 0, processCanvas.width, processCanvas.height);
+        processCanvas.toBlob((blob) => {
+          triggerDownload(blob, downloadName);
+        }, 'image/jpeg', 0.95);
+      } else if (format === 'pdf') {
+        const { jsPDF } = window.jspdf;
+        const isLandscape = processCanvas.width > processCanvas.height;
+        const pdf = new jsPDF({
+          orientation: isLandscape ? 'l' : 'p',
+          unit: 'px',
+          format: [processCanvas.width, processCanvas.height]
+        });
+        const imgData = processCanvas.toDataURL('image/png');
+        pdf.addImage(imgData, 'PNG', 0, 0, processCanvas.width, processCanvas.height);
+        pdf.save(downloadName);
+      }
+    }
+
+    function applySolidifyFilter() {
+      const imgData = processCtx.getImageData(0, 0, processCanvas.width, processCanvas.height);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] > 20) {
+          data[i + 3] = 255;
+        } else {
+          data[i + 3] = 0;
+        }
+      }
+      processCtx.putImageData(imgData, 0, 0);
+    }
+
+    function injectDPI(base64Image, dpi) {
+      const byteString = atob(base64Image.split(',')[1]);
+      const buffer = new ArrayBuffer(byteString.length);
+      const view = new Uint8Array(buffer);
+      for (let i = 0; i < byteString.length; i++) {
+        view[i] = byteString.charCodeAt(i);
+      }
+
+      const ppm = Math.round(dpi / 0.0254);
+      const physChunk = new Uint8Array(21);
+      
+      physChunk[0] = 0; physChunk[1] = 0; physChunk[2] = 0; physChunk[3] = 9;
+      physChunk[4] = 112; physChunk[5] = 72; physChunk[6] = 89; physChunk[7] = 115;
+      
+      physChunk[8] = (ppm >>> 24) & 0xff;
+      physChunk[9] = (ppm >>> 16) & 0xff;
+      physChunk[10] = (ppm >>> 8) & 0xff;
+      physChunk[11] = ppm & 0xff;
+
+      physChunk[12] = (ppm >>> 24) & 0xff;
+      physChunk[13] = (ppm >>> 16) & 0xff;
+      physChunk[14] = (ppm >>> 8) & 0xff;
+      physChunk[15] = ppm & 0xff;
+
+      physChunk[16] = 1;
+
+      const header = view.slice(0, 33);
+      const rest = view.slice(33);
+
+      return new Blob([header, physChunk, rest], { type: 'image/png' });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function finishProcess() {
+      showLoading(false);
+      fullReset(true);
+    }
+
+    window.fullReset = function(isAuto = false) {
+      fileQueue.forEach(item => URL.revokeObjectURL(item.url));
+      fileQueue = [];
+      document.getElementById('file-upload').value = '';
+
+      processCanvas.width = 1;
+      processCanvas.height = 1;
+      thumbCanvas.width = 1;
+      thumbCanvas.height = 1;
+
+      document.getElementById('active-state').style.display = 'none';
+      document.getElementById('hero-state').style.display = 'flex';
+      document.getElementById('preview-thumb').innerHTML = '';
+
+      startHeroAnimation();
+    };
+
+    function showLoading(show, text) {
+      const el = document.getElementById('loading-overlay');
+      if (show) {
+        if (text) document.getElementById('loading-msg').innerText = text;
+        el.style.display = 'flex';
+      } else {
+        el.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>

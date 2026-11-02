@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corregir Semitransparencias y Medidas DTF</title>
+  
+  <!-- Tipografías Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- jsPDF para exportación vectorial a escala -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --zdt-accent: #2962ff;
+      --zdt-accent-hover: #1d4ed8;
+      --zdt-pink: #ffabd6;
+      --zdt-bg-ws: #c8c8c8;
+      --zdt-sidebar-bg: #ffffff;
+      --zdt-border: #ebebeb;
+      --zdt-text: #1a1a1a;
+      --zdt-font-h: 'Bebas Neue', sans-serif;
+      --zdt-font-ui: 'Inter', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--zdt-font-ui);
+      color: var(--zdt-text);
+      background: var(--zdt-bg-ws);
+      user-select: none;
+    }
+
+    #zdt-tool {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── BARRA LATERAL (SIDEBAR) ── */
+    .zdt-sidebar {
+      width: 340px;
+      min-width: 340px;
+      background: var(--zdt-sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      border-right: 1px solid var(--zdt-border);
+      box-shadow: 2px 0 12px rgba(0,0,0,0.06);
+      z-index: 20;
+    }
+
+    .zdt-sidebar-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--zdt-border);
+      background: #fafafa;
+      flex-shrink: 0;
+    }
+
+    /* Botón Regresar Moderno */
+    .zdt-btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+      padding: 6px 12px;
+      background: #111111;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      border-radius: 6px;
+      border: 1px solid #222;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .zdt-btn-back:hover {
+      background: #262626;
+      color: #ffffff;
+      transform: translateX(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+    }
+
+    .zdt-btn-back svg {
+      transition: transform 0.2s ease;
+    }
+
+    .zdt-btn-back:hover svg {
+      transform: translateX(-2px);
+    }
+
+    .zdt-brand h1 {
+      font-family: var(--zdt-font-h);
+      font-size: 22px;
+      line-height: 1.1;
+      letter-spacing: 0.6px;
+      color: #111;
+    }
+
+    .zdt-brand-accent {
+      color: var(--zdt-accent);
+    }
+
+    .zdt-brand-sub {
+      font-size: 11px;
+      color: #888;
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    .zdt-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .zdt-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .zdt-scroll::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 4px;
+    }
+
+    /* ── ACORDEONES ── */
+    .zdt-accordion {
+      border-bottom: 1px solid var(--zdt-border);
+    }
+
+    .zdt-acc-trigger {
+      width: 100%;
+      padding: 12px 20px;
+      background: #fff;
+      border: none;
+      text-align: left;
+      font-family: var(--zdt-font-h);
+      font-size: 16px;
+      letter-spacing: 0.8px;
+      color: #444;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .zdt-acc-trigger:hover {
+      background: #f8f9fa;
+      color: var(--zdt-accent);
+    }
+
+    .zdt-acc-arrow {
+      font-family: var(--zdt-font-ui);
+      font-size: 11px;
+      transition: transform 0.2s;
+    }
+
+    .zdt-accordion.open .zdt-acc-arrow {
+      transform: rotate(180deg);
+    }
+
+    .zdt-acc-content {
+      padding: 14px 20px 18px;
+      display: none;
+      background: #fff;
+    }
+
+    .zdt-accordion.open .zdt-acc-content {
+      display: block;
+    }
+
+    .zdt-hint {
+      font-size: 10.5px;
+      color: #999;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .zdt-name-input {
+      width: 100%;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      color: #222;
+      border: 1.5px solid #d8d8d8;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--zdt-font-ui);
+      transition: border-color 0.15s;
+    }
+
+    .zdt-name-input:focus {
+      outline: none;
+      border-color: var(--zdt-accent);
+    }
+
+    .zdt-btn-upload {
+      width: 100%;
+      padding: 10px 12px;
+      background: #fafafa;
+      color: #333;
+      border: 1.5px solid #d8d8d8;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+
+    .zdt-btn-upload:hover {
+      border-color: #999;
+      background: #f0f0f0;
+    }
+
+    .zdt-res-info {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #444;
+      background: #f4f4f4;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin-top: 10px;
+    }
+    .zdt-res-info.visible {
+      display: flex;
+    }
+
+    /* ── TAMAÑO CM ── */
+    .zdt-size-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .zdt-size-field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .zdt-size-field label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #777;
+      letter-spacing: 0.4px;
+    }
+
+    .zdt-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #d8d8d8;
+      border-radius: 6px;
+      font-family: var(--zdt-font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      color: #222;
+      background: #fff;
+      text-align: center;
+      transition: border-color 0.15s;
+    }
+
+    .zdt-input:focus {
+      outline: none;
+      border-color: var(--zdt-accent);
+    }
+
+    .zdt-chain-btn {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border: 1.5px solid #d8d8d8;
+      background: #fafafa;
+      border-radius: 6px;
+      color: #777;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .zdt-chain-btn:hover {
+      border-color: #aaa;
+      background: #f0f0f0;
+    }
+
+    .zdt-chain-btn.active {
+      background: #111;
+      border-color: #111;
+      color: #fff;
+    }
+
+    /* ── CARD TRANSPARENCIAS ── */
+    .zdt-card {
+      border: 1.5px solid #e3e3e3;
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafafa;
+    }
+
+    .zdt-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .zdt-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    /* Switch */
+    .zdt-switch {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .zdt-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .zdt-switch-track {
+      display: block;
+      width: 44px;
+      height: 24px;
+      background: #d4d4d4;
+      border-radius: 12px;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .zdt-switch input:checked ~ .zdt-switch-track {
+      background: #111;
+    }
+
+    .zdt-switch-thumb {
+      position: absolute;
+      top: 2.5px;
+      left: 2.5px;
+      width: 19px;
+      height: 19px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: left 0.2s;
+    }
+
+    .zdt-switch input:checked ~ .zdt-switch-track .zdt-switch-thumb {
+      left: 22.5px;
+    }
+
+    /* Comprimir píxel */
+    .zdt-contract-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #ebebeb;
+    }
+
+    .zdt-checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .zdt-checkbox-inline input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--zdt-accent);
+      cursor: pointer;
+    }
+
+    .zdt-contract-amount-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .zdt-contract-input {
+      width: 52px;
+      padding: 5px 4px;
+    }
+
+    .zdt-contract-input:disabled {
+      opacity: 0.4;
+      background: #eee;
+    }
+
+    .zdt-contract-unit {
+      font-size: 11px;
+      color: #888;
+      font-weight: 600;
+    }
+
+    /* Ajuste Fino */
+    .zdt-adv-toggle {
+      margin-top: 12px;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--zdt-accent);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zdt-adv-panel {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #ebebeb;
+    }
+
+    .zdt-mini-slider-row {
+      display: grid;
+      grid-template-columns: 46px 1fr 30px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zdt-mini-slider-row label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #777;
+    }
+
+    .zdt-slider {
+      width: 100%;
+      height: 5px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      -webkit-appearance: none;
+      appearance: none;
+      accent-color: var(--zdt-accent);
+      cursor: pointer;
+    }
+
+    .zdt-slider-val {
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      text-align: right;
+    }
+
+    /* ── EXPORTACIÓN ── */
+    .zdt-row-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .zdt-btn-export {
+      flex: 1;
+      padding: 13px;
+      background: var(--zdt-accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: var(--zdt-font-ui);
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--zdt-accent-hover);
+      transition: all 0.15s;
+    }
+
+    .zdt-btn-export:hover:not(:disabled) {
+      background: #1e53e5;
+    }
+
+    .zdt-btn-export:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .zdt-btn-export:disabled {
+      background: #c8c8c8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .zdt-export-hint {
+      font-size: 9.5px;
+      color: #aaa;
+      text-align: center;
+      margin-top: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .disabled-panel {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* ── WORKSPACE ── */
+    .zdt-workspace {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--zdt-bg-ws);
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      height: 100%;
+    }
+
+    .zdt-workspace.panning {
+      cursor: grabbing;
+    }
+
+    .zdt-workspace.drag-over {
+      outline: 4px dashed var(--zdt-accent);
+      outline-offset: -8px;
+    }
+
+    /* Paleta Flotante de Fondo */
+    .zdt-bg-picker {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+      z-index: 10;
+    }
+
+    .zdt-bg-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .zdt-bg-swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .zdt-bg-swatch.active {
+      border-color: var(--zdt-accent);
+      box-shadow: 0 0 0 2px rgba(41,98,255,0.3);
+    }
+
+    .zdt-bg-swatch.transparent {
+      background-image: conic-gradient(#ccc 90deg, #fff 90deg 180deg, #ccc 180deg 270deg, #fff 270deg);
+      background-size: 10px 10px;
+    }
+    .zdt-bg-swatch.black { background: #000; }
+    .zdt-bg-swatch.grey  { background: #777; }
+    .zdt-bg-swatch.white { background: #fff; border-color: #ccc; }
+
+    .zdt-bg-custom-wrap {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .zdt-bg-custom-input {
+      opacity: 0;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .zdt-bg-custom-btn {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+      pointer-events: none;
+    }
+
+    /* Controles Flotantes Nav / Pan */
+    .zdt-floating-controls {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .zdt-floating-nav, .zdt-floating-pan {
+      background: #fff;
+      border-radius: 8px;
+      padding: 5px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+
+    .zdt-floating-nav {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .zdt-nav-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: #f4f4f4;
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #444;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .zdt-nav-btn:hover { background: #e5e5e5; }
+
+    .zdt-zoom-display {
+      font-size: 10.5px;
+      font-weight: 700;
+      width: 44px;
+      text-align: center;
+      color: #555;
+    }
+
+    .zdt-nav-divider {
+      width: 1px;
+      height: 18px;
+      background: #e0e0e0;
+      margin: 0 2px;
+    }
+
+    .zdt-floating-pan {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .zdt-pan-row {
+      display: flex;
+      gap: 3px;
+    }
+
+    .zdt-pan-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: #f4f4f4;
+      border-radius: 4px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #555;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .zdt-pan-btn:hover { background: #e5e5e5; }
+
+    /* Empty state */
+    .zdt-empty-state {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      text-align: center;
+      cursor: pointer;
+      border: 3px dashed #888;
+      padding: 55px 75px;
+      border-radius: 16px;
+      background: rgba(22, 22, 22, 0.9);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+      transition: transform 0.2s, background 0.2s, border-color 0.2s;
+    }
+
+    .zdt-empty-state:hover {
+      border-color: #fff;
+      background: rgba(15, 15, 15, 0.96);
+      transform: translate(-50%, -50%) scale(1.02);
+    }
+
+    .zdt-empty-state h3 {
+      font-family: var(--zdt-font-h);
+      font-size: 28px;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+
+    .zdt-empty-state p {
+      font-size: 13px;
+      color: #ccc;
+    }
+
+    /* Canvas contenedor */
+    .zdt-canvas-wrapper {
+      box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+      background-image: conic-gradient(#bbb 90deg, #eee 90deg 180deg, #bbb 180deg 270deg, #eee 270deg);
+      background-size: 24px 24px;
+      transform-origin: center center;
+      line-height: 0;
+      position: relative;
+    }
+
+    #zdt-canvas {
+      display: block;
+      image-rendering: auto;
+    }
+
+    /* ── OVERLAY DE CARGA ── */
+    .zdt-loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(18, 18, 18, 0.9);
+      z-index: 99999;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .zdt-loading-overlay.visible {
+      display: flex;
+    }
+
+    .zdt-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(255,255,255,0.25);
+      border-radius: 50%;
+      border-top-color: var(--zdt-accent);
+      animation: zdt-spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes zdt-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #zdt-loading-text {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    @media (max-width: 900px) {
+      #zdt-tool {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .zdt-sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--zdt-border);
+      }
+      .zdt-workspace {
+        height: 65vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="zdt-tool">
+    <!-- Overlay Spinner -->
+    <div id="zdt-loading-overlay" class="zdt-loading-overlay">
+      <div class="zdt-spinner"></div>
+      <p id="zdt-loading-text">Procesando diseño...</p>
+    </div>
+
+    <!-- Barra lateral -->
+    <aside class="zdt-sidebar">
+      <header class="zdt-sidebar-header">
+        <a href="index.html" class="zdt-btn-back" title="Regresar al inicio">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Regresar</span>
+        </a>
+        <div class="zdt-brand">
+          <h1><span class="zdt-brand-accent">SEMI</span>TRANSPARENCIAS / MEDIDAS</h1>
+        </div>
+        <p class="zdt-brand-sub">Sube tu diseño, elimina las semitransparencias y descárgalo listo para impresión DTF a 300 DPI.</p>
+      </header>
+
+      <div class="zdt-scroll">
+        <!-- Acordeón 1: Tu Imagen -->
+        <div class="zdt-accordion open">
+          <button class="zdt-acc-trigger" type="button">
+            <span>1. Tu imagen</span>
+            <span class="zdt-acc-arrow">▼</span>
+          </button>
+          <div class="zdt-acc-content">
+            <input type="text" id="zdt-filename" class="zdt-name-input" placeholder="Nombre del diseño" maxlength="60">
+            <input type="file" id="zdt-file-input" accept="image/png, image/webp, image/jpeg" hidden>
+            <button class="zdt-btn-upload" id="zdt-upload-btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Subir imagen
+            </button>
+            <div class="zdt-res-info" id="zdt-res-info">
+              <span id="zdt-res-px">0 x 0 px</span>
+            </div>
+            <p class="zdt-hint">Haz clic o arrastra tu archivo PNG con fondo transparente.</p>
+          </div>
+        </div>
+
+        <!-- Acordeón 2: Tamaño (cm) -->
+        <div class="zdt-accordion open">
+          <button class="zdt-acc-trigger" type="button">
+            <span>2. Tamaño (cm)</span>
+            <span class="zdt-acc-arrow">▼</span>
+          </button>
+          <div class="zdt-acc-content">
+            <div class="zdt-size-row disabled-panel" id="zdt-size-wrapper">
+              <div class="zdt-size-field">
+                <label for="zdt-width-cm">Ancho</label>
+                <input type="number" id="zdt-width-cm" min="0.1" step="0.1" value="0" class="zdt-input">
+              </div>
+              <button class="zdt-chain-btn active" id="zdt-chain-btn" title="Mantener proporción" type="button">
+                <svg id="zdt-chain-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M9 17H7A5 5 0 0 1 7 7h2"/>
+                  <path d="M15 7h2a5 5 0 1 1 0 10h-2"/>
+                  <line x1="8" y1="12" x2="16" y2="12"/>
+                </svg>
+              </button>
+              <div class="zdt-size-field">
+                <label for="zdt-height-cm">Alto</label>
+                <input type="number" id="zdt-height-cm" min="0.1" step="0.1" value="0" class="zdt-input">
+              </div>
+            </div>
+            <p class="zdt-hint">El candado/cadena mantiene la proporción de aspecto original.</p>
+          </div>
+        </div>
+
+        <!-- Acordeón 3: Transparencias -->
+        <div class="zdt-accordion open">
+          <button class="zdt-acc-trigger" type="button">
+            <span>3. Transparencias</span>
+            <span class="zdt-acc-arrow">▼</span>
+          </button>
+          <div class="zdt-acc-content">
+            <div class="zdt-card disabled-panel" id="zdt-semi-wrapper">
+              <div class="zdt-card-header">
+                <div class="zdt-card-title">Corregir semitransparencias</div>
+                <label class="zdt-switch" title="Corregir semitransparencias">
+                  <input type="checkbox" id="zdt-fix-toggle">
+                  <span class="zdt-switch-track"><span class="zdt-switch-thumb"></span></span>
+                </label>
+              </div>
+              <p class="zdt-hint" style="margin-top:6px;">
+                Apagado: Destaca translúcidos en <strong>rosa</strong>.<br>
+                Encendido: Convierte a 100% opaco o transparente.
+              </p>
+
+              <!-- Comprimir píxel / choke -->
+              <div class="zdt-contract-row">
+                <label class="zdt-checkbox-inline">
+                  <input type="checkbox" id="zdt-contract-toggle">
+                  <span>Comprimir píxel</span>
+                </label>
+                <div class="zdt-contract-amount-wrap">
+                  <input type="number" id="zdt-contract-amount" min="1" max="50" step="1" value="1" class="zdt-input zdt-contract-input" disabled>
+                  <span class="zdt-contract-unit">px</span>
+                </div>
+              </div>
+
+              <!-- Ajuste fino del umbral -->
+              <button type="button" class="zdt-adv-toggle" id="zdt-adv-toggle">
+                Ajuste fino <span id="zdt-adv-chevron">⌄</span>
+              </button>
+              <div class="zdt-adv-panel" id="zdt-adv-panel" hidden>
+                <div class="zdt-mini-slider-row">
+                  <label for="zdt-threshold">Umbral</label>
+                  <input type="range" id="zdt-threshold" min="1" max="254" value="128" class="zdt-slider">
+                  <span id="zdt-threshold-val" class="zdt-slider-val">128</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acordeón 4: Descargar -->
+        <div class="zdt-accordion open">
+          <button class="zdt-acc-trigger" type="button">
+            <span>4. Descargar</span>
+            <span class="zdt-acc-arrow">▼</span>
+          </button>
+          <div class="zdt-acc-content">
+            <div class="zdt-row-buttons">
+              <button class="zdt-btn-export" id="zdt-export-png" type="button" disabled>PNG</button>
+              <button class="zdt-btn-export" id="zdt-export-pdf" type="button" disabled>PDF</button>
+            </div>
+            <p class="zdt-export-hint">300 DPI · Tamaño real para impresión DTF</p>
+          </div>
+        </div>
+
+        <div style="height: 30px;"></div>
+      </div>
+    </aside>
+
+    <!-- Espacio de Trabajo / Canvas -->
+    <main class="zdt-workspace" id="zdt-workspace">
+      <!-- Selector de color de fondo -->
+      <div class="zdt-bg-picker" id="zdt-bg-picker">
+        <button class="zdt-bg-swatch transparent active" data-bg="transparent" title="Transparente" type="button"></button>
+        <button class="zdt-bg-swatch black" data-bg="black" title="Negro" type="button"></button>
+        <button class="zdt-bg-swatch grey" data-bg="grey" title="Gris" type="button"></button>
+        <button class="zdt-bg-swatch white" data-bg="white" title="Blanco" type="button"></button>
+        <div class="zdt-bg-custom-wrap">
+          <input type="color" id="zdt-bg-custom" value="#ff0000" class="zdt-bg-custom-input" title="Color personalizado">
+          <button class="zdt-bg-swatch zdt-bg-custom-btn" id="zdt-bg-custom-btn" title="Color personalizado" type="button"></button>
+        </div>
+      </div>
+
+      <!-- Controles flotantes de navegación -->
+      <div class="zdt-floating-controls">
+        <div class="zdt-floating-nav">
+          <button class="zdt-nav-btn" id="zdt-zoom-out" title="Alejar" type="button">−</button>
+          <span class="zdt-zoom-display" id="zdt-zoom-display">100%</span>
+          <button class="zdt-nav-btn" id="zdt-zoom-in" title="Acercar" type="button">+</button>
+          <div class="zdt-nav-divider"></div>
+          <button class="zdt-nav-btn" id="zdt-reset-view" title="Ajustar a pantalla" type="button">⟲</button>
+        </div>
+
+        <div class="zdt-floating-pan">
+          <button class="zdt-pan-btn" id="zdt-pan-up" title="Mover arriba" type="button">▲</button>
+          <div class="zdt-pan-row">
+            <button class="zdt-pan-btn" id="zdt-pan-left" title="Mover izquierda" type="button">◀</button>
+            <button class="zdt-pan-btn" id="zdt-pan-right" title="Mover derecha" type="button">▶</button>
+          </div>
+          <button class="zdt-pan-btn" id="zdt-pan-down" title="Mover abajo" type="button">▼</button>
+        </div>
+      </div>
+
+      <!-- Estado vacío inicial -->
+      <div class="zdt-empty-state" id="zdt-empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="margin: 0 auto; stroke: #ffabd6;">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <h3>SUBE TU ARCHIVO O ARRASTRALO AQUÍ</h3>
+        <p>Formatos admitidos: PNG, WEBP con canal de transparencia.</p>
+      </div>
+
+      <!-- Canvas Render -->
+      <div class="zdt-canvas-wrapper" id="zdt-canvas-wrapper" style="display: none;">
+        <canvas id="zdt-canvas"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const EXPORT_DPI = 300;
+      const MAX_CANVAS_DIM = 24000;
+      const CHUNK_TARGET_BYTES = 20 * 1024 * 1024; // Procesado en bloques de ~20MB
+      const PINK = { r: 255, g: 171, b: 214 }; // #ffabd6
+
+      // Elementos UI
+      const workspace       = document.getElementById('zdt-workspace');
+      const canvasWrapper   = document.getElementById('zdt-canvas-wrapper');
+      const canvasEl        = document.getElementById('zdt-canvas');
+      const emptyState      = document.getElementById('zdt-empty-state');
+      const fileInput       = document.getElementById('zdt-file-input');
+      const uploadBtn       = document.getElementById('zdt-upload-btn');
+      const filenameInput   = document.getElementById('zdt-filename');
+      const resInfo         = document.getElementById('zdt-res-info');
+      const resPx           = document.getElementById('zdt-res-px');
+
+      const sizeWrapper     = document.getElementById('zdt-size-wrapper');
+      const widthInput      = document.getElementById('zdt-width-cm');
+      const heightInput     = document.getElementById('zdt-height-cm');
+      const chainBtn        = document.getElementById('zdt-chain-btn');
+      const chainIcon       = document.getElementById('zdt-chain-icon');
+
+      const semiWrapper     = document.getElementById('zdt-semi-wrapper');
+      const fixToggle       = document.getElementById('zdt-fix-toggle');
+      const advToggle       = document.getElementById('zdt-adv-toggle');
+      const advPanel        = document.getElementById('zdt-adv-panel');
+      const advChevron      = document.getElementById('zdt-adv-chevron');
+      const thresholdSlider = document.getElementById('zdt-threshold');
+      const thresholdVal    = document.getElementById('zdt-threshold-val');
+      const contractToggle  = document.getElementById('zdt-contract-toggle');
+      const contractAmount  = document.getElementById('zdt-contract-amount');
+
+      const exportPngBtn    = document.getElementById('zdt-export-png');
+      const exportPdfBtn    = document.getElementById('zdt-export-pdf');
+
+      const zoomInBtn       = document.getElementById('zdt-zoom-in');
+      const zoomOutBtn      = document.getElementById('zdt-zoom-out');
+      const resetViewBtn    = document.getElementById('zdt-reset-view');
+      const zoomDisplay     = document.getElementById('zdt-zoom-display');
+      const panUpBtn        = document.getElementById('zdt-pan-up');
+      const panDownBtn      = document.getElementById('zdt-pan-down');
+      const panLeftBtn      = document.getElementById('zdt-pan-left');
+      const panRightBtn     = document.getElementById('zdt-pan-right');
+
+      const loader          = document.getElementById('zdt-loading-overlay');
+      const loadingText     = document.getElementById('zdt-loading-text');
+
+      const LINKED_ICON = '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/>';
+      const UNLINKED_ICON = '<path d="M9 15H7A5 5 0 0 1 7 5h2"/><path d="M15 9h2a5 5 0 1 1 0 10h-2" transform="translate(0,2)"/>';
+
+      let originalImg = null;
+      let originalFileName = 'diseno';
+      let aspectRatio = 1;
+      let linked = true;
+      let docWidthCm = 0, docHeightCm = 0;
+      let threshold = 128;
+      let fixMode = false;
+      let contractEnabled = false;
+      let contractPx = 1;
+
+      let nativeCanvas = null;
+      let markedNativeCanvas = null;
+      let markedDirty = true;
+      let markGeneration = 0;
+      let renderPending = false;
+
+      let view = { scale: 1, x: 0, y: 0 };
+      let isPanning = false;
+      let lastPan = { x: 0, y: 0 };
+      let rebuildTimer = null;
+      let loaderDepth = 0;
+
+      // ── CONTROL DE LOADER ──
+      function pushLoader(msg) {
+        loaderDepth++;
+        loadingText.textContent = msg || 'Procesando...';
+        loader.classList.add('visible');
+      }
+
+      function popLoader() {
+        loaderDepth = Math.max(0, loaderDepth - 1);
+        if (loaderDepth === 0) loader.classList.remove('visible');
+      }
+
+      function round2(n) { return Math.round(n * 100) / 100; }
+      function cmToPx(cm) { return Math.max(1, Math.round((cm / 2.54) * EXPORT_DPI)); }
+      function targetFullPx() { return { w: cmToPx(docWidthCm), h: cmToPx(docHeightCm) }; }
+      function nextFrame() { return new Promise((r) => requestAnimationFrame(r)); }
+
+      // ── PROCESAMIENTO DE ALFA POR BLOQUES (NO BLOQUEA LA UI) ──
+      async function processAlphaInChunks(canvas, mode, thresholdValue, onProgress) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        const bytesPerRow = w * 4;
+        const rowsPerChunk = Math.max(1, Math.floor(CHUNK_TARGET_BYTES / bytesPerRow));
+        let y = 0;
+
+        while (y < h) {
+          const rows = Math.min(rowsPerChunk, h - y);
+          const idata = ctx.getImageData(0, y, w, rows);
+          const d = idata.data;
+
+          if (mode === 'fix') {
+            // Corrección: Binarización limpia
+            for (let i = 0; i < d.length; i += 4) {
+              const a = d[i + 3];
+              if (a > 0 && a < 255) {
+                d[i + 3] = a >= thresholdValue ? 255 : 0;
+              }
+            }
+          } else {
+            // Detección: Resaltar en rosa neón
+            for (let i = 0; i < d.length; i += 4) {
+              const a = d[i + 3];
+              if (a > 0 && a < 255) {
+                d[i] = PINK.r;
+                d[i + 1] = PINK.g;
+                d[i + 2] = PINK.b;
+                d[i + 3] = 255;
+              }
+            }
+          }
+
+          ctx.putImageData(idata, 0, y);
+          y += rows;
+          if (onProgress) onProgress(Math.min(100, Math.round((y / h) * 100)));
+          if (y < h) await nextFrame();
+        }
+      }
+
+      // ── COMPRESIÓN DE BORDE (EROSIÓN / CHOKE) ──
+      async function buildOpacityMask(canvas, onProgress) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        const mask = new Uint8Array(w * h);
+        const rowsPerChunk = Math.max(1, Math.floor(CHUNK_TARGET_BYTES / (w * 4)));
+        let y = 0;
+
+        while (y < h) {
+          const rows = Math.min(rowsPerChunk, h - y);
+          const d = ctx.getImageData(0, y, w, rows).data;
+          let mi = y * w;
+          for (let i = 3; i < d.length; i += 4, mi++) {
+            mask[mi] = d[i] > 0 ? 1 : 0;
+          }
+          y += rows;
+          if (onProgress) onProgress(Math.round((y / h) * 40));
+          if (y < h) await nextFrame();
+        }
+        return mask;
+      }
+
+      function erodeOnce(mask, w, h) {
+        const out = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+          const rowStart = y * w;
+          const onEdgeRow = (y === 0 || y === h - 1);
+          for (let x = 0; x < w; x++) {
+            const idx = rowStart + x;
+            if (!mask[idx]) continue;
+            if (onEdgeRow || x === 0 || x === w - 1) {
+              let ok = 1;
+              for (let dy = -1; dy <= 1 && ok; dy++) {
+                const ny = y + dy;
+                if (ny < 0 || ny >= h) { ok = 0; break; }
+                const nRow = ny * w;
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = x + dx;
+                  if (nx < 0 || nx >= w || !mask[nRow + nx]) { ok = 0; break; }
+                }
+              }
+              out[idx] = ok;
+            } else {
+              const up = rowStart - w, down = rowStart + w;
+              out[idx] = mask[up + x - 1] & mask[up + x] & mask[up + x + 1] &
+                         mask[idx - 1] & mask[idx + 1] &
+                         mask[down + x - 1] & mask[down + x] & mask[down + x + 1];
+            }
+          }
+        }
+        return out;
+      }
+
+      async function erodeMask(mask, w, h, n, onProgress) {
+        let current = mask;
+        for (let i = 0; i < n; i++) {
+          current = erodeOnce(current, w, h);
+          if (onProgress) onProgress(40 + Math.round(((i + 1) / n) * 30));
+          await nextFrame();
+        }
+        return current;
+      }
+
+      async function applyMaskToAlpha(canvas, mask, onProgress) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        const rowsPerChunk = Math.max(1, Math.floor(CHUNK_TARGET_BYTES / (w * 4)));
+        let y = 0;
+
+        while (y < h) {
+          const rows = Math.min(rowsPerChunk, h - y);
+          const idata = ctx.getImageData(0, y, w, rows);
+          const d = idata.data;
+          let mi = y * w;
+          for (let i = 0; i < d.length; i += 4, mi++) {
+            if (!mask[mi]) d[i + 3] = 0;
+          }
+          ctx.putImageData(idata, 0, y);
+          y += rows;
+          if (onProgress) onProgress(70 + Math.round((y / h) * 30));
+          if (y < h) await nextFrame();
+        }
+      }
+
+      async function applyContractInChunks(canvas, n, onProgress) {
+        const w = canvas.width, h = canvas.height;
+        const mask = await buildOpacityMask(canvas, onProgress);
+        const eroded = await erodeMask(mask, w, h, Math.max(1, n | 0), onProgress);
+        await applyMaskToAlpha(canvas, eroded, onProgress);
+      }
+
+      // ── CARGA DE ARCHIVO ──
+      uploadBtn.addEventListener('click', () => fileInput.click());
+      emptyState.addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        loadImageFromFile(file);
+        e.target.value = '';
+      });
+
+      workspace.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        workspace.classList.add('drag-over');
+      });
+      workspace.addEventListener('dragleave', () => workspace.classList.remove('drag-over'));
+      workspace.addEventListener('drop', (e) => {
+        e.preventDefault();
+        workspace.classList.remove('drag-over');
+        const file = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) loadImageFromFile(file);
+      });
+
+      function loadImageFromFile(file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => loadImageFromSrc(ev.target.result, file.name);
+        reader.readAsDataURL(file);
+      }
+
+      function loadImageFromSrc(src, filename) {
+        pushLoader('Cargando imagen...');
+        const img = new Image();
+        img.onload = async () => {
+          originalImg = img;
+          originalFileName = filename || 'diseno.png';
+          aspectRatio = img.naturalWidth / img.naturalHeight;
+          docWidthCm = round2((img.naturalWidth / EXPORT_DPI) * 2.54);
+          docHeightCm = round2((img.naturalHeight / EXPORT_DPI) * 2.54);
+
+          widthInput.value = docWidthCm;
+          heightInput.value = docHeightCm;
+
+          sizeWrapper.classList.remove('disabled-panel');
+          semiWrapper.classList.remove('disabled-panel');
+          exportPngBtn.disabled = false;
+          exportPdfBtn.disabled = false;
+
+          resInfo.classList.add('visible');
+          resPx.textContent = `${img.naturalWidth} x ${img.naturalHeight} px`;
+
+          if (!filenameInput.value.trim()) {
+            const base = originalFileName.replace(/\.[^/.]+$/, '');
+            if (base) filenameInput.value = base;
+          }
+
+          emptyState.style.display = 'none';
+          canvasWrapper.style.display = 'flex';
+
+          buildNativeCanvas();
+          await renderView();
+          fitToScreen();
+          popLoader();
+        };
+        img.onerror = () => {
+          popLoader();
+          alert('No se pudo procesar la imagen.');
+        };
+        img.src = src;
+      }
+
+      // ── REDIMENSIÓN / CANDADO DE PROPORCIÓN ──
+      chainBtn.addEventListener('click', () => {
+        linked = !linked;
+        chainBtn.classList.toggle('active', linked);
+        chainIcon.innerHTML = linked ? LINKED_ICON : UNLINKED_ICON;
+        if (linked && docHeightCm > 0) aspectRatio = docWidthCm / docHeightCm;
+      });
+
+      widthInput.addEventListener('input', () => {
+        const val = parseFloat(widthInput.value);
+        if (!val || val <= 0) return;
+        docWidthCm = val;
+        if (linked && aspectRatio > 0) {
+          docHeightCm = round2(val / aspectRatio);
+          heightInput.value = docHeightCm;
+        } else if (docHeightCm > 0) {
+          aspectRatio = docWidthCm / docHeightCm;
+        }
+        scheduleResize();
+      });
+
+      heightInput.addEventListener('input', () => {
+        const val = parseFloat(heightInput.value);
+        if (!val || val <= 0) return;
+        docHeightCm = val;
+        if (linked && aspectRatio > 0) {
+          docWidthCm = round2(val * aspectRatio);
+          widthInput.value = docWidthCm;
+        } else if (docWidthCm > 0) {
+          aspectRatio = docWidthCm / docHeightCm;
+        }
+        scheduleResize();
+      });
+
+      function scheduleResize() {
+        clearTimeout(rebuildTimer);
+        rebuildTimer = setTimeout(() => {
+          if (nativeCanvas) {
+            renderView();
+            fitToScreen();
+          }
+        }, 150);
+      }
+
+      // ── CONSTRUCCIÓN DE COPIA NATIVA ──
+      function buildNativeCanvas() {
+        const nw = originalImg.naturalWidth, nh = originalImg.naturalHeight;
+        nativeCanvas = document.createElement('canvas');
+        nativeCanvas.width = nw;
+        nativeCanvas.height = nh;
+        nativeCanvas.getContext('2d').drawImage(originalImg, 0, 0);
+        markedNativeCanvas = null;
+        markedDirty = true;
+      }
+
+      async function ensureMarkedNative() {
+        if (markedNativeCanvas && !markedDirty) return;
+        const myGen = ++markGeneration;
+        const nw = nativeCanvas.width, nh = nativeCanvas.height;
+        const working = document.createElement('canvas');
+        working.width = nw;
+        working.height = nh;
+        working.getContext('2d').drawImage(nativeCanvas, 0, 0);
+
+        const big = (nw * nh) > 4000000;
+        const label = fixMode ? 'Corrigiendo semitransparencias' : 'Detectando semitransparencias';
+        if (big) pushLoader(`${label}... 0%`);
+
+        await processAlphaInChunks(working, fixMode ? 'fix' : 'pink', threshold, (p) => {
+          if (big) loadingText.textContent = `${label}... ${p}%`;
+        });
+
+        if (contractEnabled && contractPx > 0) {
+          await applyContractInChunks(working, contractPx, (p) => {
+            if (big) loadingText.textContent = `Comprimiendo borde... ${p}%`;
+          });
+        }
+
+        if (big) popLoader();
+        if (myGen !== markGeneration) return;
+
+        markedNativeCanvas = working;
+        markedDirty = false;
+      }
+
+      // ── RENDERIZADO EN EL LIENZO ──
+      async function renderView() {
+        if (!nativeCanvas) return;
+        await ensureMarkedNative();
+        if (!markedNativeCanvas) return;
+
+        const nw = nativeCanvas.width, nh = nativeCanvas.height;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const cap = Math.min(3200, Math.max(1600, Math.round(Math.max(window.screen.width, window.screen.height) * dpr)));
+        const targetRatio = aspectRatio > 0 ? aspectRatio : (nw / nh);
+        const longSide = Math.min(Math.max(nw, nh), cap);
+
+        let bw, bh;
+        if (targetRatio >= 1) {
+          bw = longSide;
+          bh = Math.max(1, Math.round(bw / targetRatio));
+        } else {
+          bh = longSide;
+          bw = Math.max(1, Math.round(bh * targetRatio));
+        }
+
+        canvasEl.width = bw;
+        canvasEl.height = bh;
+
+        const ctx2 = canvasEl.getContext('2d');
+        ctx2.imageSmoothingEnabled = true;
+        ctx2.imageSmoothingQuality = 'high';
+        ctx2.clearRect(0, 0, bw, bh);
+        ctx2.drawImage(markedNativeCanvas, 0, 0, nw, nh, 0, 0, bw, bh);
+
+        applyCssFit(bw, bh);
+      }
+
+      function applyCssFit(bw, bh) {
+        if (!bw || !bh) return;
+        const margin = 60;
+        const availW = Math.max(100, workspace.clientWidth - margin);
+        const availH = Math.max(100, workspace.clientHeight - margin);
+        const ratio = bw / bh;
+        let cssW, cssH;
+
+        if (availW / ratio <= availH) {
+          cssW = availW;
+          cssH = Math.round(availW / ratio);
+        } else {
+          cssH = availH;
+          cssW = Math.round(availH * ratio);
+        }
+        canvasEl.style.width = cssW + 'px';
+        canvasEl.style.height = cssH + 'px';
+      }
+
+      function requestRenderView() {
+        if (renderPending) return;
+        renderPending = true;
+        requestAnimationFrame(() => {
+          renderPending = false;
+          renderView();
+        });
+      }
+
+      // Eventos de controles de transparencia
+      fixToggle.addEventListener('change', () => {
+        fixMode = fixToggle.checked;
+        markedDirty = true;
+        if (nativeCanvas) requestRenderView();
+      });
+
+      contractToggle.addEventListener('change', () => {
+        contractEnabled = contractToggle.checked;
+        contractAmount.disabled = !contractEnabled;
+        markedDirty = true;
+        if (nativeCanvas) requestRenderView();
+      });
+
+      contractAmount.addEventListener('input', () => {
+        const v = parseInt(contractAmount.value, 10);
+        contractPx = (Number.isFinite(v) && v > 0) ? v : 1;
+        if (contractEnabled) {
+          markedDirty = true;
+          if (nativeCanvas) requestRenderView();
+        }
+      });
+
+      advToggle.addEventListener('click', () => {
+        const willShow = advPanel.hidden;
+        advPanel.hidden = !willShow;
+        advChevron.textContent = willShow ? '⌃' : '⌄';
+      });
+
+      thresholdSlider.addEventListener('input', () => {
+        threshold = parseInt(thresholdSlider.value, 10);
+        thresholdVal.textContent = threshold;
+        markedDirty = true;
+        if (nativeCanvas) requestRenderView();
+      });
+
+      // ── SELECTOR DE FONDO DEL WORKSPACE ──
+      const bgPicker = document.getElementById('zdt-bg-picker');
+      const bgCustomInput = document.getElementById('zdt-bg-custom');
+      const bgCustomBtn = document.getElementById('zdt-bg-custom-btn');
+
+      function setPreviewBg(type, btn) {
+        bgPicker.querySelectorAll('.zdt-bg-swatch').forEach((b) => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        if (type === 'transparent') {
+          canvasWrapper.style.backgroundImage = 'conic-gradient(#bbb 90deg, #eee 90deg 180deg, #bbb 180deg 270deg, #eee 270deg)';
+          canvasWrapper.style.backgroundSize = '24px 24px';
+          canvasWrapper.style.backgroundColor = 'transparent';
+        } else {
+          canvasWrapper.style.backgroundImage = 'none';
+          canvasWrapper.style.backgroundColor = type === 'black' ? '#000' : type === 'white' ? '#fff' : type === 'grey' ? '#777' : type;
+        }
+      }
+
+      bgPicker.querySelectorAll('.zdt-bg-swatch[data-bg]').forEach((btn) => {
+        btn.addEventListener('click', () => setPreviewBg(btn.dataset.bg, btn));
+      });
+      bgCustomInput.addEventListener('input', (e) => setPreviewBg(e.target.value, bgCustomBtn));
+
+      // ── ZOOM / PANEO ──
+      function updateViewTransform() {
+        canvasWrapper.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+        zoomDisplay.textContent = Math.round(view.scale * 100) + '%';
+      }
+
+      function fitToScreen() {
+        view.scale = 1;
+        view.x = 0;
+        view.y = 0;
+        updateViewTransform();
+      }
+
+      zoomInBtn.addEventListener('click', () => { view.scale *= 1.15; updateViewTransform(); });
+      zoomOutBtn.addEventListener('click', () => { view.scale /= 1.15; updateViewTransform(); });
+      resetViewBtn.addEventListener('click', fitToScreen);
+
+      const PAN_STEP = 50;
+      panUpBtn.addEventListener('click', () => { view.y += PAN_STEP; updateViewTransform(); });
+      panDownBtn.addEventListener('click', () => { view.y -= PAN_STEP; updateViewTransform(); });
+      panLeftBtn.addEventListener('click', () => { view.x += PAN_STEP; updateViewTransform(); });
+      panRightBtn.addEventListener('click', () => { view.x -= PAN_STEP; updateViewTransform(); });
+
+      workspace.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        const oldS = view.scale;
+        const newS = Math.max(0.05, Math.min(25, oldS * factor));
+        const r = workspace.getBoundingClientRect();
+        const mx = e.clientX - r.left - r.width / 2;
+        const my = e.clientY - r.top - r.height / 2;
+        view.x = mx - (mx - view.x) * (newS / oldS);
+        view.y = my - (my - view.y) * (newS / oldS);
+        view.scale = newS;
+        updateViewTransform();
+      }, { passive: false });
+
+      workspace.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zdt-floating-controls') || e.target.closest('.zdt-bg-picker') || e.target.closest('.zdt-empty-state')) return;
+        isPanning = true;
+        lastPan = { x: e.clientX, y: e.clientY };
+        workspace.classList.add('panning');
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isPanning) return;
+        view.x += e.clientX - lastPan.x;
+        view.y += e.clientY - lastPan.y;
+        lastPan = { x: e.clientX, y: e.clientY };
+        updateViewTransform();
+      });
+
+      window.addEventListener('mouseup', () => {
+        isPanning = false;
+        workspace.classList.remove('panning');
+      });
+
+      window.addEventListener('resize', () => {
+        if (!nativeCanvas) return;
+        applyCssFit(canvasEl.width, canvasEl.height);
+        fitToScreen();
+      });
+
+      // ── EXPORTACIÓN (300 DPI) ──
+      function getExportBaseName() {
+        const custom = filenameInput.value.trim().replace(/[\\/:*?"<>|]+/g, '');
+        const base = custom || originalFileName.replace(/\.[^/.]+$/, '');
+        return (base || 'diseno') + '_corregido_300dpi';
+      }
+
+      async function buildFullResFixedCanvas(onProgress) {
+        const full = targetFullPx();
+        if (full.w > MAX_CANVAS_DIM || full.h > MAX_CANVAS_DIM) {
+          throw new Error('El tamaño seleccionado excede el límite permitido por el navegador.');
+        }
+
+        const c = document.createElement('canvas');
+        c.width = full.w;
+        c.height = full.h;
+        const cx = c.getContext('2d');
+        cx.imageSmoothingEnabled = true;
+        cx.imageSmoothingQuality = 'high';
+        cx.drawImage(originalImg, 0, 0, full.w, full.h);
+
+        // Se exporta siempre con corrección aplicada
+        await processAlphaInChunks(c, 'fix', threshold, onProgress);
+
+        if (contractEnabled && contractPx > 0) {
+          await applyContractInChunks(c, contractPx, onProgress);
+        }
+        return c;
+      }
+
+      function canvasToBlob(canvas) {
+        return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      }
+
+      // Inyección del Chunk pHYs para 300 DPI exactos (11811 píxeles/metro)
+      function inject300DPIBlobAndDownload(blob, filename) {
+        blob.arrayBuffer().then(buffer => {
+          const bytes = new Uint8Array(buffer);
+          if (bytes[0] !== 0x89 || bytes[1] !== 0x50) {
+            triggerDownload(blob, filename);
+            return;
+          }
+          // pHYs chunk con 11811 ppm (300 DPI): [0,0,0,9, 'p','H','y','s', 0,0,46,35, 0,0,46,35, 1, CRC...]
+          const physChunk = new Uint8Array([0, 0, 0, 9, 112, 72, 89, 115, 0, 0, 46, 35, 0, 0, 46, 35, 1, 252, 15, 226, 224]);
+          const nb = new Uint8Array(bytes.length + physChunk.length);
+          nb.set(bytes.subarray(0, 33), 0);
+          nb.set(physChunk, 33);
+          nb.set(bytes.subarray(33), 33 + physChunk.length);
+          triggerDownload(new Blob([nb], { type: 'image/png' }), filename);
+        }).catch(() => triggerDownload(blob, filename));
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.download = filename;
+        a.href = url;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      exportPngBtn.addEventListener('click', async () => {
+        if (!originalImg) return;
+        pushLoader('Generando PNG a 300 DPI... 0%');
+        try {
+          const full = await buildFullResFixedCanvas((p) => {
+            loadingText.textContent = `Generando PNG a 300 DPI... ${p}%`;
+          });
+          const blob = await canvasToBlob(full);
+          if (!blob) throw new Error('No se pudo generar el archivo.');
+          inject300DPIBlobAndDownload(blob, getExportBaseName() + '.png');
+        } catch (err) {
+          alert(err.message || 'Error al exportar PNG.');
+        } finally {
+          popLoader();
+        }
+      });
+
+      exportPdfBtn.addEventListener('click', async () => {
+        if (!originalImg) return;
+        pushLoader('Generando PDF a escala... 0%');
+        try {
+          const full = await buildFullResFixedCanvas((p) => {
+            loadingText.textContent = `Generando PDF a escala... ${p}%`;
+          });
+          const blob = await canvasToBlob(full);
+          if (!blob) throw new Error('No se pudo generar el archivo.');
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+
+          const { jsPDF } = window.jspdf;
+          const orientation = docWidthCm >= docHeightCm ? 'landscape' : 'portrait';
+          const doc = new jsPDF({
+            orientation: orientation,
+            unit: 'cm',
+            format: [docWidthCm, docHeightCm]
+          });
+
+          doc.addImage(bytes, 'PNG', 0, 0, docWidthCm, docHeightCm, undefined, 'NONE');
+          doc.save(getExportBaseName() + '.pdf');
+        } catch (err) {
+          alert(err.message || 'Error al exportar PDF.');
+        } finally {
+          popLoader();
+        }
+      });
+
+      // ── CONTROL DE ACORDEONES ──
+      document.querySelectorAll('.zdt-acc-trigger').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          trigger.parentElement.classList.toggle('open');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

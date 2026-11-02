@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reducir Pixel - ArmaTuPliego</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    
+    /* Fondo general Azul Marino */
+    body { background-color: #0f172a; padding: 30px 20px; color: #333; min-height: 100vh; }
+    
+    /* Mesa de trabajo en Blanco */
+    .container { max-width: 1000px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    
+    /* Botón Volver */
+    .btn-back { display: inline-flex; align-items: center; background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; color: #0f172a; text-decoration: none; margin-bottom: 20px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-back:hover { background: #f1f5f9; }
+
+    /* Estructura del Panel de Controles Superior Exacto a la Foto */
+    .controls-panel { border: 1px solid #e0e0e0; border-radius: 4px; padding: 20px; margin-bottom: 25px; }
+    .controls-row-top { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+    .controls-row-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    
+    /* Botones de Acción Estilo de tu interfaz */
+    .btn-black { background: #000000; color: #ffffff; border: none; padding: 12px; font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; border-radius: 4px; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; width: 100%; height: 44px; }
+    .btn-black:hover { background: #222; }
+    
+    .btn-white { background: #ffffff; border: 2px solid #000000; color: #000000; padding: 10px; font-weight: 700; text-transform: uppercase; font-size: 0.85rem; border-radius: 4px; cursor: pointer; text-align: center; height: 44px; display: flex; align-items: center; justify-content: center; }
+    .btn-white:hover { background: #f8f9fa; }
+    
+    .input-group { display: flex; flex-direction: column; }
+    .input-group label { font-size: 0.68rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+    .input-group input { height: 44px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 0 10px; font-size: 0.9rem; color: #333; background: #ffffff; }
+
+    /* Panel de Vista Previa */
+    .preview-panel { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; padding: 20px; }
+    .preview-title { font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 15px; }
+    
+    .canvas-container { 
+      width: 100%; 
+      min-height: 450px; 
+      border: 1px solid #cbd5e1; 
+      border-radius: 4px; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      position: relative;
+      background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%), linear-gradient(-45deg, #cbd5e1 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #cbd5e1 75%), linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+      background-size: 16px 16px; 
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+      overflow: auto;
+    }
+    canvas { max-width: 100%; max-height: 550px; display: block; }
+    
+    .footer-status { font-size: 0.75rem; color: #64748b; margin-top: 15px; padding-left: 5px; }
+    #fileInput { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <a href="index.html" class="btn-back">← Volver a ArmaTuPliego</a>
+
+    <!-- Panel Superior siguiendo la estructura de la imagen -->
+    <div class="controls-panel">
+      <div class="controls-row-top">
+        <button class="btn-black" onclick="document.getElementById('fileInput').click()">Subir Imagen</button>
+        <input type="file" id="fileInput" accept="image/*">
+        
+        <div class="input-group">
+          <label>Ancho (CM)</label>
+          <input type="number" id="widthCm" value="28.00" step="0.1">
+        </div>
+        <div class="input-group">
+          <label>Alto (CM)</label>
+          <input type="number" id="heightCm" value="28.00" step="0.1">
+        </div>
+      </div>
+      
+      <div class="controls-row-bottom">
+        <button class="btn-white" id="btnReducir">Reducir 1 Pixel</button>
+        <button class="btn-black" id="btnDescargar">Descargar PNG</button>
+      </div>
+    </div>
+
+    <!-- Visor Inferior -->
+    <div class="preview-panel">
+      <div class="preview-title">Vista Previa</div>
+      <div class="canvas-container">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+      <div class="footer-status" id="statusMessage">Configuración lista.</div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    
+    const widthCmInput = document.getElementById('widthCm');
+    const heightCmInput = document.getElementById('heightCm');
+    const statusMessage = document.getElementById('statusMessage');
+    
+    const btnReducir = document.getElementById('btnReducir');
+    const btnDescargar = document.getElementById('btnDescargar');
+
+    let loadedImage = null;
+    let aspectR = 1;
+    const PIXELS_PER_CM = 118.11; // Constante para simular 300 DPI reales
+
+    // Ajustar Ancho proporcional
+    widthCmInput.addEventListener('input', () => {
+      if (!loadedImage) return;
+      const wCm = parseFloat(widthCmInput.value) || 0;
+      const hCm = wCm / aspectR;
+      heightCmInput.value = hCm.toFixed(2);
+      resizeCanvas(wCm, hCm);
+    });
+
+    // Ajustar Alto proporcional
+    heightCmInput.addEventListener('input', () => {
+      if (!loadedImage) return;
+      const hCm = parseFloat(heightCmInput.value) || 0;
+      const wCm = hCm * aspectR;
+      widthCmInput.value = wCm.toFixed(2);
+      resizeCanvas(wCm, hCm);
+    });
+
+    function resizeCanvas(wCm, hCm) {
+      if (!loadedImage) return;
+      const targetW = Math.round(wCm * PIXELS_PER_CM);
+      const targetH = Math.round(hCm * PIXELS_PER_CM);
+      
+      canvas.width = targetW;
+      canvas.height = targetH;
+      ctx.drawImage(loadedImage, 0, 0, targetW, targetH);
+    }
+
+    // Carga de Imagen
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length === 0) return;
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      
+      reader.onload = (event) => {
+        loadedImage = new Image();
+        loadedImage.onload = () => {
+          aspectR = loadedImage.width / loadedImage.height;
+          
+          const currentWidthCm = parseFloat(widthCmInput.value);
+          const calculatedHeightCm = currentWidthCm / aspectR;
+          heightCmInput.value = calculatedHeightCm.toFixed(2);
+
+          resizeCanvas(currentWidthCm, calculatedHeightCm);
+          statusMessage.innerText = `Imagen "${file.name}" cargada correctamente.`;
+        };
+        loadedImage.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Algoritmo de Reducción de 1 Píxel (Choke de bordes transparentes)
+    btnReducir.addEventListener('click', () => {
+      if (!loadedImage) return alert("Por favor, sube una imagen primero.");
+      
+      statusMessage.innerText = "Reduciendo 1 píxel de los bordes del diseño...";
+      
+      const w = canvas.width;
+      const h = canvas.height;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      
+      // Creamos una copia para leer los datos estables
+      const originalData = new Uint8ClampedArray(data);
+
+      // Recorremos cada píxel comprobando sus vecinos inmediatos (Arriba, abajo, izquierda, derecha)
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = (y * w + x) * 4;
+          
+          // Si el píxel actual tiene color (opacidad > 0)
+          if (originalData[idx + 3] > 0) {
+            let colindaConTransparente = false;
+
+            // Comprobar los 4 vecinos ortogonales
+            const vecinos = [
+              { nx: x, ny: y - 1 }, // Arriba
+              { nx: x, ny: y + 1 }, // Abajo
+              { nx: x - 1, ny: y }, // Izquierda
+              { nx: x + 1, ny: y }  // Derecha
+            ];
+
+            for (let v of vecinos) {
+              if (v.nx >= 0 && v.nx < w && v.ny >= 0 && v.ny < h) {
+                const vIdx = (v.ny * w + v.nx) * 4;
+                if (originalData[vIdx + 3] === 0) { // Si un vecino es transparente
+                  colindaConTransparente = true;
+                  break;
+                }
+              } else {
+                // Si toca el borde exterior físico del canvas, también se considera transparente
+                colindaConTransparente = true;
+                break;
+              }
+            }
+
+            // Si está pegado a la transparencia, erosionamos eliminando el píxel
+            if (colindaConTransparente) {
+              data[idx] = 0;     // R
+              data[idx + 1] = 0; // G
+              data[idx + 2] = 0; // B
+              data[idx + 3] = 0; // Alpha transparente
+            }
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      statusMessage.innerText = "¡Borde reducido en 1 píxel con éxito!";
+    });
+
+    // Descarga de archivo
+    btnDescargar.addEventListener('click', () => {
+      if (!loadedImage) return alert("No hay imagen procesada para descargar.");
+      const link = document.createElement('a');
+      link.download = `pliego_choke_${widthCmInput.value}x${heightCmInput.value}cm.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      statusMessage.innerText = "¡PNG descargado con éxito!";
+    });
+  </script>
+
+</body>
+</html>

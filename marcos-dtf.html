@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcos para DTF - Studio Pro</title>
+    <!-- Fuentes Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- jsPDF para exportar a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+            --font-title: 'Bebas Neue', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --black: #181818;
+            --white: #ffffff;
+            --gray-border: #e0e0e0;
+            --bg-editor: #202020;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: var(--font-body);
+            background: var(--bg-editor);
+            color: #333;
+        }
+
+        .dtf-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* BARRA LATERAL */
+        .dtf-sidebar {
+            width: 380px;
+            min-width: 380px;
+            background: var(--white);
+            border-right: 1px solid var(--gray-border);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            z-index: 20;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 20px 24px 10px 24px;
+            border-bottom: 1px solid var(--gray-border);
+            background: #fff;
+        }
+
+        /* BOTÓN MODERNO REGRESAR AL INICIO */
+        .btn-back-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #111111;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        }
+
+        .btn-back-home:hover {
+            background: #252525;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-back-home svg {
+            transition: transform 0.2s ease;
+        }
+
+        .btn-back-home:hover svg {
+            transform: translateX(-3px);
+        }
+
+        .brand-title {
+            font-family: var(--font-title);
+            font-size: 3.2rem;
+            line-height: 0.9;
+            margin: 0;
+            color: var(--black);
+            letter-spacing: 0.5px;
+        }
+
+        .brand-subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            margin: 6px 0 0 0;
+            line-height: 1.3;
+        }
+
+        .sidebar-scroll {
+            flex: 1;
+            padding: 0 24px 60px 24px;
+            overflow-y: auto;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        /* ACORDEONES */
+        .accordion-item {
+            border-bottom: 1px solid #eee;
+        }
+
+        .accordion-header {
+            padding: 16px 0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: opacity 0.2s;
+        }
+
+        .accordion-header:hover {
+            opacity: 0.75;
+        }
+
+        .section-title {
+            font-family: var(--font-title);
+            font-size: 1.8rem;
+            margin: 0;
+            color: var(--black);
+            letter-spacing: 0.5px;
+            font-weight: 400;
+        }
+
+        .acc-icon {
+            font-size: 0.8rem;
+            color: #181818;
+            transition: transform 0.25s ease;
+            font-weight: bold;
+        }
+
+        .accordion-item.active .acc-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-body {
+            display: none;
+            padding-bottom: 20px;
+        }
+
+        .accordion-item.active .accordion-body {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* BOTONES Y CONTROLES */
+        .btn-black {
+            background: var(--black);
+            color: var(--white);
+            border: 1px solid var(--black);
+            padding: 12px;
+            width: 100%;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 1.05rem;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-black:hover {
+            background: #2b2b2b;
+        }
+
+        .btn-outline {
+            width: 100%;
+            padding: 11px;
+            border: 2px solid #181818;
+            background: #fff;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #181818;
+            transition: all 0.2s;
+        }
+
+        .btn-outline:hover {
+            background: #f1f1f1;
+        }
+
+        .btn-outline.active {
+            background: #181818;
+            color: #fff;
+        }
+
+        .btn-blue {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 13px;
+            width: 100%;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #1d4ed8;
+            transition: 0.15s;
+            flex: 1;
+        }
+
+        .btn-blue:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #1d4ed8;
+        }
+
+        .btn-blue:hover {
+            background: #1d4ed8;
+        }
+
+        .row-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--gray-border);
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        /* GRID DE MARCOS */
+        .frames-grid-wrapper {
+            max-height: 380px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 10px;
+            background: #f8f8f8;
+            margin-bottom: 15px;
+        }
+
+        .frames-grid-wrapper::-webkit-scrollbar {
+            width: 6px;
+        }
+        .frames-grid-wrapper::-webkit-scrollbar-thumb {
+            background: #bbb;
+            border-radius: 3px;
+        }
+
+        .frames-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .frame-item {
+            border: 2px solid #ccc;
+            padding: 4px;
+            cursor: pointer;
+            border-radius: 6px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+            position: relative;
+            transition: border 0.15s, transform 0.15s;
+            overflow: hidden;
+        }
+
+        .frame-item:hover {
+            transform: scale(1.02);
+            border-color: #888;
+        }
+
+        .frame-item.active {
+            border: 3px solid var(--accent-color) !important;
+        }
+
+        .frame-item canvas, .frame-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 4px;
+            background: #000;
+        }
+
+        /* SLIDERS Y CAJAS DE CONTROL */
+        .highlight-box {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin: 10px 0;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .ctrl-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .ctrl-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #181818;
+        }
+
+        .range-slider {
+            width: 100%;
+            cursor: pointer;
+            accent-color: var(--accent-color);
+        }
+
+        /* SELECTOR DE FONDO */
+        .bg-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .bg-selector-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .bg-swatch {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid #bbb;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .bg-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .bg-swatch.active {
+            border: 3px solid var(--accent-color);
+            transform: scale(1.1);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .bg-swatch.transparent {
+            background-image: conic-gradient(#ccc 90deg, #fff 90deg 180deg, #ccc 180deg 270deg, #fff 270deg);
+            background-size: 10px 10px;
+        }
+        .bg-swatch.black { background: #000000; }
+        .bg-swatch.grey { background: #737373; }
+        .bg-swatch.white { background: #ffffff; }
+
+        /* AREA PRINCIPAL DEL LIENZO */
+        .dtf-editor-area {
+            flex: 1;
+            position: relative;
+            background-color: #1e1e1e;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .canvas-scroll-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            cursor: grab;
+            overflow: hidden;
+        }
+
+        .canvas-scroll-container:active {
+            cursor: grabbing;
+        }
+
+        .canvas-scroll-container.erasing {
+            cursor: crosshair;
+        }
+
+        .canvas-empty-state {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            text-align: center;
+            border: 3px dashed #666;
+            padding: 60px 80px;
+            border-radius: 14px;
+            background: rgba(24, 24, 24, 0.95);
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .canvas-empty-state:hover {
+            border-color: #fff;
+            transform: translate(-50%, -50%) scale(1.02);
+        }
+
+        .canvas-viewport {
+            position: absolute;
+            left: 0;
+            top: 0;
+            box-shadow: 0 0 40px rgba(0,0,0,0.7);
+            line-height: 0;
+            transform-origin: 0 0;
+            will-change: transform;
+            background: #ffffff;
+        }
+
+        #preview-canvas {
+            display: block;
+            background: transparent;
+        }
+
+        /* GIZMO / OVERLAY DE TRANSFORMACIÓN ESTILO PHOTOSHOP */
+        #frame-edit-box {
+            display: none;
+            position: absolute;
+            box-sizing: border-box;
+            border: 1.5px solid #2563eb;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.9);
+            cursor: move;
+            z-index: 30;
+            touch-action: none;
+            background: rgba(37, 99, 235, 0.08);
+        }
+
+        .f-handle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #fff;
+            border: 1px solid #181818;
+            box-shadow: 0 0 3px rgba(0,0,0,0.6);
+            touch-action: none;
+        }
+
+        .f-handle.nw { top: -5px; left: -5px; cursor: nwse-resize; }
+        .f-handle.n  { top: -5px; left: calc(50% - 5px); cursor: ns-resize; }
+        .f-handle.ne { top: -5px; right: -5px; cursor: nesw-resize; }
+        .f-handle.w  { top: calc(50% - 5px); left: -5px; cursor: ew-resize; }
+        .f-handle.e  { top: calc(50% - 5px); right: -5px; cursor: ew-resize; }
+        .f-handle.sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+        .f-handle.s  { bottom: -5px; left: calc(50% - 5px); cursor: ns-resize; }
+        .f-handle.se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+
+        /* PANELES DE CONTROL FLOTANTES */
+        .control-panel-wrapper {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .panel-group {
+            background: white;
+            border-radius: 8px;
+            padding: 6px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            display: flex;
+            gap: 5px;
+        }
+
+        .ctrl-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #ccc;
+            background: #fff;
+            color: #181818;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            transition: background 0.15s;
+        }
+
+        .ctrl-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .nav-dpad {
+            display: grid;
+            grid-template-columns: 32px 32px 32px;
+            grid-template-rows: 32px 32px;
+            gap: 4px;
+            padding: 6px !important;
+        }
+
+        .nav-dpad .up    { grid-column: 2; grid-row: 1; }
+        .nav-dpad .left  { grid-column: 1; grid-row: 2; }
+        .nav-dpad .right { grid-column: 3; grid-row: 2; }
+        .nav-dpad .down  { grid-column: 2; grid-row: 2; }
+
+        .preview-badge {
+            background: rgba(0,0,0,0.75);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* MODAL DE RECORTE */
+        #crop-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .crop-dialog {
+            background: #fff;
+            padding: 24px;
+            border-radius: 8px;
+            width: 90vw;
+            max-width: 720px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .crop-viewport {
+            width: 100%;
+            height: 55vh;
+            background: #111;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        #crop-canvas-source {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .crop-box-overlay {
+            position: absolute;
+            border: 2px dashed #2563eb;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+            cursor: move;
+        }
+
+        /* LOADER OVERLAY */
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(20,20,20,0.92);
+            z-index: 99999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 900px) {
+            .dtf-container {
+                flex-direction: column-reverse;
+                height: 100vh;
+            }
+            .dtf-sidebar {
+                width: 100%;
+                min-width: 100%;
+                height: 50vh;
+            }
+            .dtf-editor-area {
+                height: 50vh;
+            }
+            .control-panel-wrapper {
+                transform: scale(0.8);
+                transform-origin: top right;
+                top: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dtf-container">
+    
+    <!-- SIDEBAR -->
+    <aside class="dtf-sidebar">
+        <div class="sidebar-header">
+            <!-- BOTÓN REGRESAR AL INICIO -->
+            <button class="btn-back-home" onclick="goHome()" title="Regresar a la página principal">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>REGRESAR AL INICIO</span>
+            </button>
+            <h1 class="brand-title">MARCOS PARA DTF</h1>
+            <p class="brand-subtitle">Aplica marcos, bordes y viñetas optimizados para impresión DTF profesional.</p>
+        </div>
+
+        <div class="sidebar-scroll">
+
+            <!-- 01. ARCHIVO -->
+            <div class="accordion-item active">
+                <div class="accordion-header" onclick="toggleAcc(this)">
+                    <h2 class="section-title">01. ARCHIVO</h2>
+                    <span class="acc-icon">▼</span>
+                </div>
+                <div class="accordion-body">
+                    <input type="file" id="file-input" accept="image/*" hidden>
+                    <button class="btn-black" onclick="document.getElementById('file-input').click()">
+                        <span>＋</span> SELECCIONAR IMAGEN
+                    </button>
+
+                    <div style="display:flex; gap:10px; align-items: stretch; margin-top: 12px;">
+                        <input type="text" id="file-name-input" value="diseño-dtf" style="flex:1; padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-weight: 500; font-size: 0.95rem; color:#333;">
+                        <button class="btn-black" style="width: auto; padding: 0 16px; font-size: 1.1rem; font-family: var(--font-title);" onclick="openCrop()">RECORTAR</button>
+                    </div>
+
+                    <div id="image-resolution-info" style="display:none; font-size: 0.95rem; color: #181818; margin-top: 10px; font-weight: 600; background: #f4f4f4; padding: 9px 12px; border-radius: 6px; border: 1px solid #ccc; text-align: center;">
+                        <span id="res-px">0 x 0 px</span> &nbsp;|&nbsp; <span id="res-cm">0.0 x 0.0 cm @ 300DPI</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 02. MARCOS Y VIÑETAS -->
+            <div class="accordion-item active">
+                <div class="accordion-header" onclick="toggleAcc(this)">
+                    <h2 class="section-title">02. MARCOS Y VIÑETAS</h2>
+                    <span class="acc-icon">▼</span>
+                </div>
+                <div class="accordion-body">
+                    
+                    <label style="font-size: 0.95rem; font-weight: 700; color: #181818; display: block; margin-bottom: 8px;">CATÁLOGO DE MARCOS:</label>
+                    
+                    <div class="frames-grid-wrapper">
+                        <div class="frames-grid" id="frames-container">
+                            <div class="frame-item active" onclick="selectFrameIndex(-1, this)">
+                                <span style="font-weight: 800; font-size: 0.85rem; text-align: center;">SIN MARCO</span>
+                            </div>
+                            <!-- Se generan dinámicamente 17 marcos vectoriales/procedurales -->
+                        </div>
+                    </div>
+
+                    <!-- CONTROL DE FUERZA -->
+                    <div class="highlight-box">
+                        <div class="slider-header">
+                            <span class="ctrl-label">FUERZA DE MARCO</span>
+                            <span class="ctrl-value" id="val-frame-force">0%</span>
+                        </div>
+                        <input type="range" id="cfg-frame-force" min="0" max="100" value="0" class="range-slider">
+                    </div>
+
+                    <!-- BOTON TRANSFORMAR MARCO -->
+                    <button id="btn-edit-frame" class="btn-outline" style="display:none; margin: 10px 0; background: #2563eb; color: #fff; border-color: #1d4ed8;" onclick="toggleEditFrame()">
+                        EDITAR MARCO (TAMAÑO Y POSICIÓN)
+                    </button>
+
+                    <!-- PINCEL / GOMA -->
+                    <label style="font-size: 0.95rem; font-weight: 700; color: #181818; display: block; margin: 12px 0 8px 0;">HERRAMIENTAS MANUALES:</label>
+                    <div class="row-buttons">
+                        <button id="btn-eraser" class="btn-outline" onclick="toggleTool('eraser')">GOMA</button>
+                        <button id="btn-restore" class="btn-outline" onclick="toggleTool('restore')">RECUPERAR</button>
+                    </div>
+
+                    <div class="highlight-box" id="brush-controls" style="display:none;">
+                        <div class="slider-header">
+                            <span class="ctrl-label">TAMAÑO DEL PINCEL</span>
+                            <span class="ctrl-value" id="val-brush-size">30px</span>
+                        </div>
+                        <input type="range" id="cfg-brush-size" min="5" max="250" value="30" class="range-slider">
+                    </div>
+
+                    <!-- VISTA PREVIA DEL FONDO -->
+                    <div class="bg-row">
+                        <span class="ctrl-label">COLOR DE FONDO DE VISTA PREVIA:</span>
+                        <div class="bg-selector-group">
+                            <button class="bg-swatch transparent active" onclick="setBg('transparent', this)" title="Cuadrícula Transparente"></button>
+                            <button class="bg-swatch black" onclick="setBg('black', this)" title="Negro"></button>
+                            <button class="bg-swatch grey" onclick="setBg('grey', this)" title="Gris"></button>
+                            <button class="bg-swatch white" onclick="setBg('white', this)" title="Blanco"></button>
+                            <div style="position: relative; width: 38px; height: 38px;">
+                                <input type="color" id="custom-color-picker" value="#ff0000" style="opacity:0; position:absolute; inset:0; width:100%; height:100%; cursor:pointer; z-index:2;" oninput="setCustomColor(this.value)">
+                                <button class="bg-swatch" id="custom-swatch-btn" style="background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); position:absolute; inset:0; z-index:1;" title="Personalizado"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 03. EXPORTAR -->
+            <div class="accordion-item active">
+                <div class="accordion-header" onclick="toggleAcc(this)">
+                    <h2 class="section-title">03. EXPORTAR</h2>
+                    <span class="acc-icon">▼</span>
+                </div>
+                <div class="accordion-body">
+                    <div style="background: #f8f8f8; border: 1px solid #ccc; font-size: 0.85rem; font-weight: 600; padding: 10px; border-radius: 6px; text-align: center; margin-bottom: 12px;">
+                        MARCO APLICADO • 300 DPI AUTOMÁTICO • BORDES SÓLIDOS
+                    </div>
+
+                    <div class="row-buttons">
+                        <button class="btn-blue" onclick="exportFile('png')">DESCARGAR PNG</button>
+                        <button class="btn-blue" style="background:#181818; box-shadow: 0 4px 0 #000;" onclick="exportFile('pdf')">DESCARGAR PDF</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- ÁREA DE EDICIÓN Y LIENZO -->
+    <main class="dtf-editor-area">
+        
+        <!-- PANELES DE CONTROL FLOTANTES -->
+        <div class="control-panel-wrapper">
+            <div class="panel-group">
+                <button class="ctrl-btn" onclick="undo()" title="Deshacer (Ctrl+Z)" style="width: auto; padding: 0 10px;">↩</button>
+                <div style="width: 1px; background: #ddd; margin: 0 2px;"></div>
+                <button class="ctrl-btn" onclick="zoom(-0.1)" title="Alejar">－</button>
+                <button class="ctrl-btn" onclick="resetView()" title="Centrar">C</button>
+                <button class="ctrl-btn" onclick="zoom(0.1)" title="Acercar">＋</button>
+            </div>
+            <div class="panel-group nav-dpad">
+                <button class="ctrl-btn up" onclick="pan(0, 50)" title="Arriba">↑</button>
+                <button class="ctrl-btn left" onclick="pan(50, 0)" title="Izquierda">←</button>
+                <button class="ctrl-btn right" onclick="pan(-50, 0)" title="Derecha">→</button>
+                <button class="ctrl-btn down" onclick="pan(0, -50)" title="Abajo">↓</button>
+            </div>
+            <div class="preview-badge" id="zoom-badge">ZOOM: 100%</div>
+        </div>
+
+        <div class="canvas-scroll-container" id="scroll-container">
+            
+            <div id="empty-state" class="canvas-empty-state" onclick="document.getElementById('file-input').click()">
+                <h3 style="margin: 0; font-family: var(--font-title); font-size: 2.4rem; font-weight: 400; letter-spacing: 1px;">SUBE TU ARCHIVO O PÉGALO AQUÍ</h3>
+                <p style="margin: 5px 0 0 0; font-size: 1.1rem; color: #bbb;">Haz clic aquí o presiona Ctrl + V para importar</p>
+            </div>
+
+            <div class="canvas-viewport" id="viewport-container" style="display: none;">
+                <canvas id="preview-canvas"></canvas>
+
+                <!-- GIZMO TRANSFORMACIÓN DE MARCO -->
+                <div id="frame-edit-box">
+                    <div class="f-handle nw" data-handle="nw"></div>
+                    <div class="f-handle n" data-handle="n"></div>
+                    <div class="f-handle ne" data-handle="ne"></div>
+                    <div class="f-handle w" data-handle="w"></div>
+                    <div class="f-handle e" data-handle="e"></div>
+                    <div class="f-handle sw" data-handle="sw"></div>
+                    <div class="f-handle s" data-handle="s"></div>
+                    <div class="f-handle se" data-handle="se"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- MODAL DE RECORTE -->
+<div id="crop-modal">
+    <div class="crop-dialog">
+        <h3 style="margin:0; font-family: var(--font-title); font-size: 2.2rem; color: #181818;">RECORTAR IMAGEN</h3>
+        <p style="margin:0 0 10px 0; color:#666; font-size: 0.95rem;">Selecciona y ajusta el área que deseas conservar.</p>
+        <div class="crop-viewport" id="crop-viewport">
+            <canvas id="crop-canvas"></canvas>
+            <div class="crop-box-overlay" id="crop-box"></div>
+        </div>
+        <div style="display:flex; justify-content: flex-end; gap:12px; margin-top: 10px;">
+            <button class="btn-black" style="width: auto; padding: 10px 24px; background: #666; border-color:#666;" onclick="closeCrop()">Cancelar</button>
+            <button class="btn-black" style="width: auto; padding: 10px 24px;" onclick="applyCrop()">Aplicar Recorte</button>
+        </div>
+    </div>
+</div>
+
+<!-- LOADER -->
+<div id="loading-overlay">
+    <div class="spinner"></div>
+    <h3 id="loader-title" style="margin: 0; font-size: 1.5rem; letter-spacing: 0.5px;">PROCESANDO...</h3>
+    <p id="loader-sub" style="margin: 5px 0 0 0; color: #bbb;">Preparando imagen</p>
+</div>
+
+<script>
+// --- ESTADO PRINCIPAL ---
+let originalImage = null;
+let workingCanvas = null;      // Canvas de imagen base
+let maskCanvas = null;         // Máscara manual de borrado/recuperación
+let currentZoom = 1;
+let panX = 0, panY = 0;
+let isDragging = false;
+let dragStartX = 0, dragStartY = 0;
+let isAltDown = false;
+
+// Herramientas de pincel
+let activeTool = null; // 'eraser' | 'restore' | null
+let brushSize = 30;
+let isPainting = false;
+let lastBrushX = 0, lastBrushY = 0;
+
+// Transformación del Marco
+let activeFrameIndex = -1;
+let frameX = 0, frameY = 0, frameW = 0, frameH = 0;
+let isEditingFrame = false;
+let frameForce = 0; // 0 - 100%
+
+// Historial Undo
+let historyStack = [];
+
+// Elementos DOM
+const viewport = document.getElementById('viewport-container');
+const scrollContainer = document.getElementById('scroll-container');
+const previewCanvas = document.getElementById('preview-canvas');
+const previewCtx = previewCanvas.getContext('2d', { willReadFrequently: true });
+const emptyState = document.getElementById('empty-state');
+const fileInput = document.getElementById('file-input');
+const fileNameInput = document.getElementById('file-name-input');
+const frameEditBox = document.getElementById('frame-edit-box');
+const loader = document.getElementById('loading-overlay');
+const zoomBadge = document.getElementById('zoom-badge');
+
+// Generador de Marcos Procedurales (Grunge, Bordes rasgados, Halftone, Viñetas)
+const FRAME_CATALOG = [];
+function initFrameCatalog() {
+    const types = [
+        { name: 'Grunge Suave', type: 'grunge_soft' },
+        { name: 'Grunge Pesado', type: 'grunge_heavy' },
+        { name: 'Borde Rasgado', type: 'torn_paper' },
+        { name: 'Viñeta Oval', type: 'vignette_oval' },
+        { name: 'Pintura Brocha', type: 'brush_stroke' },
+        { name: 'Halftone Borde', type: 'halftone_edge' },
+        { name: 'Sello Desgastado', type: 'distressed_stamp' },
+        { name: 'Marco Doble Linea', type: 'double_grunge_line' },
+        { name: 'Salpicaduras Splash', type: 'splatter_frame' },
+        { name: 'Borde Quemado', type: 'burnt_edge' },
+        { name: 'Polvo y Ruido', type: 'noise_frame' },
+        { name: 'Rectángulo Orgánico', type: 'organic_rect' },
+        { name: 'Vintage Polaroid', type: 'polaroid_vintage' },
+        { name: 'Glitch / Falla Digital', type: 'glitch_edge' },
+        { name: 'Estilo Tatuaje Tribal', type: 'tribal_filigree' },
+        { name: 'Halftone Radial', type: 'halftone_radial' },
+        { name: 'Mordidas Acid Wash', type: 'acid_wash' },
+        { name: 'Esquinas Gothic', type: 'corner_accents' },
+        { name: 'Cinta Masking Tape', type: 'tape_frame' },
+        { name: 'Falso Bordado / Stitch', type: 'stitched_edge' },
+        { name: 'Viñeta Degradado Cuadrado', type: 'vignette_square' }
+    ];
+
+    const container = document.getElementById('frames-container');
+
+    types.forEach((item, index) => {
+        const frameCanvas = document.createElement('canvas');
+        frameCanvas.width = 400;
+        frameCanvas.height = 400;
+        renderProceduralFrame(frameCanvas.getContext('2d'), 400, 400, item.type);
+        
+        FRAME_CATALOG.push({ name: item.name, canvas: frameCanvas });
+
+        const div = document.createElement('div');
+        div.className = 'frame-item';
+        div.title = item.name;
+        div.onclick = () => selectFrameIndex(index, div);
+
+        const thumb = document.createElement('canvas');
+        thumb.width = 100;
+        thumb.height = 100;
+        thumb.getContext('2d').drawImage(frameCanvas, 0, 0, 100, 100);
+        div.appendChild(thumb);
+
+        container.appendChild(div);
+    });
+}
+
+// Dibuja el marco en escala de grises (Blanco = visible / Negro = transparente)
+function renderProceduralFrame(ctx, w, h, type) {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+
+    if (type === 'grunge_soft' || type === 'grunge_heavy') {
+        const inset = type === 'grunge_heavy' ? 35 : 20;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(inset, inset, w - inset * 2, h - inset * 2);
+
+        // Agrega ruido/desgaste en los bordes
+        const count = type === 'grunge_heavy' ? 2400 : 900;
+        ctx.fillStyle = '#000000';
+        for (let i = 0; i < count; i++) {
+            const edge = Math.floor(Math.random() * 4);
+            let rx, ry;
+            const rSize = 2 + Math.random() * (type === 'grunge_heavy' ? 14 : 7);
+            if (edge === 0) { rx = Math.random() * w; ry = inset + (Math.random() * 30 - 15); }
+            else if (edge === 1) { rx = Math.random() * w; ry = (h - inset) + (Math.random() * 30 - 15); }
+            else if (edge === 2) { rx = inset + (Math.random() * 30 - 15); ry = Math.random() * h; }
+            else { rx = (w - inset) + (Math.random() * 30 - 15); ry = Math.random() * h; }
+            ctx.beginPath();
+            ctx.arc(rx, ry, rSize, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    } else if (type === 'torn_paper') {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        const padding = 25;
+        let x = padding, y = padding;
+        ctx.moveTo(x, y);
+
+        for (; x < w - padding; x += 10) {
+            ctx.lineTo(x, padding + (Math.random() * 12 - 6));
+        }
+        for (; y < h - padding; y += 10) {
+            ctx.lineTo(w - padding + (Math.random() * 12 - 6), y);
+        }
+        for (; x > padding; x -= 10) {
+            ctx.lineTo(x, h - padding + (Math.random() * 12 - 6));
+        }
+        for (; y > padding; y -= 10) {
+            ctx.lineTo(padding + (Math.random() * 12 - 6), y);
+        }
+        ctx.closePath();
+        ctx.fill();
+    } else if (type === 'vignette_oval') {
+        const radG = ctx.createRadialGradient(w/2, h/2, w * 0.25, w/2, h/2, w * 0.48);
+        radG.addColorStop(0, '#ffffff');
+        radG.addColorStop(0.8, '#ffffff');
+        radG.addColorStop(1, '#000000');
+        ctx.fillStyle = radG;
+        ctx.beginPath();
+        ctx.ellipse(w/2, h/2, w*0.46, h*0.46, 0, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (type === 'brush_stroke') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(40, 40, w - 80, h - 80);
+        ctx.strokeStyle = '#ffffff';
+        for (let i = 0; i < 40; i++) {
+            ctx.lineWidth = 15 + Math.random() * 20;
+            ctx.beginPath();
+            ctx.moveTo(20 + Math.random() * 30, Math.random() * h);
+            ctx.lineTo(w - 20 - Math.random() * 30, Math.random() * h);
+            ctx.stroke();
+        }
+    } else if (type === 'halftone_edge') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(40, 40, w - 80, h - 80);
+        ctx.fillStyle = '#ffffff';
+        const step = 14;
+        for (let x = 10; x < w - 10; x += step) {
+            for (let y = 10; y < h - 10; y += step) {
+                const distToEdge = Math.min(x, w - x, y, h - y);
+                if (distToEdge < 45) {
+                    const radius = (distToEdge / 45) * (step / 2);
+                    ctx.beginPath();
+                    ctx.arc(x, y, Math.max(0, radius), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+    } else if (type === 'polaroid_vintage') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(25, 25, w - 50, h - 90);
+    } else if (type === 'glitch_edge') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(35, 35, w - 70, h - 70);
+        for (let i = 0; i < 30; i++) {
+            const gy = 35 + Math.random() * (h - 70);
+            const gh = 3 + Math.random() * 8;
+            const shift = (Math.random() - 0.5) * 35;
+            ctx.fillStyle = Math.random() > 0.4 ? '#ffffff' : '#000000';
+            ctx.fillRect(35 + shift, gy, w - 70, gh);
+        }
+    } else if (type === 'tribal_filigree') {
+        ctx.fillStyle = '#ffffff';
+        ctx.roundRect(40, 40, w - 80, h - 80, [15]);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4;
+        // Adornos en esquinas
+        [[40, 40], [w - 40, 40], [40, h - 40], [w - 40, h - 40]].forEach(([cx, cy]) => {
+            ctx.beginPath();
+            ctx.arc(cx, cy, 25, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+            ctx.stroke();
+        });
+    } else if (type === 'halftone_radial') {
+        const cx = w / 2, cy = h / 2;
+        const maxR = w * 0.45;
+        const step = 12;
+        for (let x = 15; x < w - 15; x += step) {
+            for (let y = 15; y < h - 15; y += step) {
+                const d = Math.hypot(x - cx, y - cy);
+                if (d < maxR) {
+                    const r = (1 - (d / maxR)) * (step / 1.7);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(x, y, Math.max(1, r), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+    } else if (type === 'acid_wash') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(20, 20, w - 40, h - 40);
+        ctx.fillStyle = '#000000';
+        for (let i = 0; i < 400; i++) {
+            const rx = Math.random() * w;
+            const ry = Math.random() * h;
+            if (rx < 45 || rx > w - 45 || ry < 45 || ry > h - 45) {
+                ctx.beginPath();
+                ctx.ellipse(rx, ry, 6 + Math.random() * 16, 3 + Math.random() * 8, Math.random() * Math.PI, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    } else if (type === 'corner_accents') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(35, 35, w - 70, h - 70);
+        ctx.fillStyle = '#000000';
+        const cSize = 25;
+        ctx.fillRect(35, 35, cSize, cSize);
+        ctx.fillRect(w - 35 - cSize, 35, cSize, cSize);
+        ctx.fillRect(35, h - 35 - cSize, cSize, cSize);
+        ctx.fillRect(w - 35 - cSize, h - 35 - cSize, cSize, cSize);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(20, 20, w - 40, h - 40);
+    } else if (type === 'tape_frame') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(30, 30, w - 60, h - 60);
+        ctx.fillStyle = '#ffffff';
+        // Tiras de cinta cruzadas
+        ctx.save();
+        ctx.translate(40, 25);
+        ctx.rotate(-0.15);
+        ctx.fillRect(-30, -10, 60, 20);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(w - 40, 25);
+        ctx.rotate(0.15);
+        ctx.fillRect(-30, -10, 60, 20);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(40, h - 25);
+        ctx.rotate(0.15);
+        ctx.fillRect(-30, -10, 60, 20);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(w - 40, h - 25);
+        ctx.rotate(-0.15);
+        ctx.fillRect(-30, -10, 60, 20);
+        ctx.restore();
+    } else if (type === 'stitched_edge') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(35, 35, w - 70, h - 70);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 8]);
+        ctx.strokeRect(45, 45, w - 90, h - 90);
+        ctx.setLineDash([]);
+    } else if (type === 'vignette_square') {
+        const pad = 20;
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(pad, pad, w - pad * 2, h - pad * 2);
+        for (let b = 0; b < pad; b++) {
+            const alpha = b / pad;
+            ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pad - b, pad - b, (w - pad * 2) + b * 2, (h - pad * 2) + b * 2);
+        }
+    } else {
+        // Marco de bordes variados / orgánico
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(30, 30, w - 60, h - 60, [25]);
+        ctx.fill();
+
+        ctx.fillStyle = '#000000';
+        for (let i = 0; i < 500; i++) {
+            ctx.fillRect(Math.random() * w, Math.random() * 40, Math.random() * 5, Math.random() * 5);
+            ctx.fillRect(Math.random() * w, h - Math.random() * 40, Math.random() * 5, Math.random() * 5);
+            ctx.fillRect(Math.random() * 40, Math.random() * h, Math.random() * 5, Math.random() * 5);
+            ctx.fillRect(w - Math.random() * 40, Math.random() * h, Math.random() * 5, Math.random() * 5);
+        }
+    }
+}
+
+// ACCIÓN DEL BOTÓN REGRESAR AL INICIO
+function goHome() {
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.location.href = '/';
+    }
+}
+
+// ACORDEÓN
+function toggleAcc(el) {
+    const item = el.parentElement;
+    item.classList.toggle('active');
+}
+
+// INICIALIZACIÓN
+window.addEventListener('DOMContentLoaded', () => {
+    initFrameCatalog();
+    setBg('transparent', document.querySelector('.bg-swatch.transparent'));
+});
+
+// CARGA DE ARCHIVO
+fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) handleImageFile(file);
+});
+
+// PEGAR CON PORTAPAPELES (Ctrl+V)
+window.addEventListener('paste', (e) => {
+    if (e.clipboardData && e.clipboardData.items) {
+        for (let item of e.clipboardData.items) {
+            if (item.type.includes('image')) {
+                const file = item.getAsFile();
+                handleImageFile(file);
+                break;
+            }
+        }
+    }
+});
+
+function handleImageFile(file) {
+    fileNameInput.value = file.name ? file.name.replace(/\.[^/.]+$/, "") : "diseño-dtf";
+    showLoader("Cargando...", "Procesando archivo");
+
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+        const img = new Image();
+        img.onload = () => {
+            setupLoadedImage(img);
+        };
+        img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function setupLoadedImage(img) {
+    originalImage = img;
+    
+    workingCanvas = document.createElement('canvas');
+    workingCanvas.width = img.width;
+    workingCanvas.height = img.height;
+    const wCtx = workingCanvas.getContext('2d');
+    wCtx.drawImage(img, 0, 0);
+
+    maskCanvas = document.createElement('canvas');
+    maskCanvas.width = img.width;
+    maskCanvas.height = img.height;
+    const mCtx = maskCanvas.getContext('2d');
+    mCtx.clearRect(0, 0, img.width, img.height);
+
+    // Ajustar dimensiones del marco a la imagen
+    frameX = 0;
+    frameY = 0;
+    frameW = img.width;
+    frameH = img.height;
+
+    // Actualizar resolución UI
+    document.getElementById('image-resolution-info').style.display = 'block';
+    document.getElementById('res-px').innerText = `${img.width} x ${img.height} px`;
+    const cmW = ((img.width / 300) * 2.54).toFixed(1);
+    const cmH = ((img.height / 300) * 2.54).toFixed(1);
+    document.getElementById('res-cm').innerText = `${cmW} x ${cmH} cm @ 300DPI`;
+
+    emptyState.style.display = 'none';
+    viewport.style.display = 'block';
+
+    historyStack = [];
+    pushHistory();
+
+    renderPreview();
+    resetView();
+    hideLoader();
+}
+
+// SELECCIONAR MARCO
+function selectFrameIndex(idx, el) {
+    pushHistory();
+    activeFrameIndex = idx;
+
+    document.querySelectorAll('.frame-item').forEach(item => item.classList.remove('active'));
+    if (el) el.classList.add('active');
+
+    const editBtn = document.getElementById('btn-edit-frame');
+    if (idx >= 0) {
+        editBtn.style.display = 'block';
+        if (originalImage) {
+            frameX = 0;
+            frameY = 0;
+            frameW = originalImage.width;
+            frameH = originalImage.height;
+        }
+    } else {
+        editBtn.style.display = 'none';
+        if (isEditingFrame) toggleEditFrame();
+    }
+    renderPreview();
+}
+
+// FUERZA DEL MARCO SLIDER
+document.getElementById('cfg-frame-force').addEventListener('input', (e) => {
+    frameForce = parseInt(e.target.value);
+    document.getElementById('val-frame-force').innerText = frameForce + '%';
+    renderPreview();
+});
+
+// MODO EDICIÓN DE MARCO (TRANSFORMACIÓN LIBRE)
+function toggleEditFrame() {
+    isEditingFrame = !isEditingFrame;
+    const btn = document.getElementById('btn-edit-frame');
+
+    if (activeTool) toggleTool(activeTool); // Apagar goma si está activa
+
+    if (isEditingFrame) {
+        btn.classList.add('active');
+        btn.innerText = "FINALIZAR EDICIÓN DE MARCO";
+        btn.style.background = "#181818";
+        frameEditBox.style.display = 'block';
+        updateGizmoPosition();
+    } else {
+        btn.classList.remove('active');
+        btn.innerText = "EDITAR MARCO (TAMAÑO Y POSICIÓN)";
+        btn.style.background = "#2563eb";
+        frameEditBox.style.display = 'none';
+    }
+}
+
+function updateGizmoPosition() {
+    if (!isEditingFrame) return;
+    frameEditBox.style.left = `${frameX}px`;
+    frameEditBox.style.top = `${frameY}px`;
+    frameEditBox.style.width = `${frameW}px`;
+    frameEditBox.style.height = `${frameH}px`;
+}
+
+// INTERACCIÓN CON EL GIZMO DE TRANSFORMACIÓN
+let isTransforming = false;
+let currentHandle = null;
+let startTMouseX = 0, startTMouseY = 0;
+let initialFrameBox = { x: 0, y: 0, w: 0, h: 0 };
+
+frameEditBox.addEventListener('mousedown', (e) => {
+    e.stopPropagation();
+    pushHistory();
+    isTransforming = true;
+    currentHandle = e.target.dataset.handle || 'move';
+    startTMouseX = e.clientX;
+    startTMouseY = e.clientY;
+    initialFrameBox = { x: frameX, y: frameY, w: frameW, h: frameH };
+    window.addEventListener('mousemove', onTransformDrag);
+    window.addEventListener('mouseup', onTransformEnd);
+});
+
+function onTransformDrag(e) {
+    if (!isTransforming) return;
+    const dx = (e.clientX - startTMouseX) / currentZoom;
+    const dy = (e.clientY - startTMouseY) / currentZoom;
+
+    if (currentHandle === 'move') {
+        frameX = initialFrameBox.x + dx;
+        frameY = initialFrameBox.y + dy;
+    } else {
+        if (currentHandle.includes('e')) frameW = Math.max(30, initialFrameBox.w + dx);
+        if (currentHandle.includes('s')) frameH = Math.max(30, initialFrameBox.h + dy);
+        if (currentHandle.includes('w')) {
+            const newW = Math.max(30, initialFrameBox.w - dx);
+            frameX = initialFrameBox.x + (initialFrameBox.w - newW);
+            frameW = newW;
+        }
+        if (currentHandle.includes('n')) {
+            const newH = Math.max(30, initialFrameBox.h - dy);
+            frameY = initialFrameBox.y + (initialFrameBox.h - newH);
+            frameH = newH;
+        }
+    }
+    updateGizmoPosition();
+    renderPreview();
+}
+
+function onTransformEnd() {
+    isTransforming = false;
+    currentHandle = null;
+    window.removeEventListener('mousemove', onTransformDrag);
+    window.removeEventListener('mouseup', onTransformEnd);
+}
+
+// RENDERIZADO DEL LIENZO
+function renderPreview() {
+    if (!workingCanvas) return;
+
+    previewCanvas.width = workingCanvas.width;
+    previewCanvas.height = workingCanvas.height;
+    previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+
+    // 1. Dibujar imagen de trabajo
+    previewCtx.drawImage(workingCanvas, 0, 0);
+
+    // 2. Aplicar Máscara de Marco si hay alguno seleccionado
+    if (activeFrameIndex >= 0 && FRAME_CATALOG[activeFrameIndex]) {
+        applyFrameMaskToCanvas(previewCtx, previewCanvas.width, previewCanvas.height);
+    }
+
+    // 3. Aplicar Máscara Manual (Goma/Restaurar)
+    if (maskCanvas) {
+        previewCtx.drawImage(maskCanvas, 0, 0);
+    }
+}
+
+function applyFrameMaskToCanvas(targetCtx, w, h) {
+    const frameObj = FRAME_CATALOG[activeFrameIndex];
+    if (!frameObj) return;
+
+    // Canvas temporal con el marco renderizado al tamaño y posición configurados
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = w;
+    tempCanvas.height = h;
+    const tCtx = tempCanvas.getContext('2d');
+    
+    tCtx.fillStyle = '#000000';
+    tCtx.fillRect(0, 0, w, h);
+
+    if (frameForce > 0) {
+        tCtx.filter = `blur(${(frameForce / 100) * 20}px)`;
+    }
+
+    tCtx.drawImage(frameObj.canvas, frameX, frameY, frameW, frameH);
+    tCtx.filter = 'none';
+
+    const targetImgData = targetCtx.getImageData(0, 0, w, h);
+    const tData = targetImgData.data;
+    const frameImgData = tCtx.getImageData(0, 0, w, h).data;
+
+    const threshold = 128 + (frameForce * 0.9);
+
+    for (let i = 0; i < tData.length; i += 4) {
+        let luma = (frameImgData[i] * 0.299 + frameImgData[i+1] * 0.587 + frameImgData[i+2] * 0.114);
+        if (frameForce > 0) {
+            luma = luma > threshold ? 255 : 0;
+        }
+        tData[i+3] = Math.min(tData[i+3], luma);
+    }
+
+    targetCtx.putImageData(targetImgData, 0, 0);
+}
+
+// HERRAMIENTAS MANUALES (GOMA Y RECUPERAR)
+function toggleTool(tool) {
+    if (isEditingFrame) toggleEditFrame();
+
+    const btnEraser = document.getElementById('btn-eraser');
+    const btnRestore = document.getElementById('btn-restore');
+    const brushControls = document.getElementById('brush-controls');
+
+    if (activeTool === tool) {
+        activeTool = null;
+        btnEraser.classList.remove('active');
+        btnRestore.classList.remove('active');
+        brushControls.style.display = 'none';
+        scrollContainer.classList.remove('erasing');
+    } else {
+        activeTool = tool;
+        btnEraser.classList.toggle('active', tool === 'eraser');
+        btnRestore.classList.toggle('active', tool === 'restore');
+        brushControls.style.display = 'block';
+        scrollContainer.classList.add('erasing');
+    }
+}
+
+document.getElementById('cfg-brush-size').addEventListener('input', (e) => {
+    brushSize = parseInt(e.target.value);
+    document.getElementById('val-brush-size').innerText = brushSize + 'px';
+});
+
+// PINTAR CON PINCEL
+previewCanvas.addEventListener('mousedown', (e) => {
+    if (!activeTool || !workingCanvas || isAltDown) return;
+    pushHistory();
+    isPainting = true;
+    const pos = getCanvasCoords(e);
+    lastBrushX = pos.x;
+    lastBrushY = pos.y;
+    paintBrush(pos.x, pos.y, pos.x, pos.y);
+});
+
+window.addEventListener('mousemove', (e) => {
+    if (!isPainting || !activeTool) return;
+    const pos = getCanvasCoords(e);
+    paintBrush(lastBrushX, lastBrushY, pos.x, pos.y);
+    lastBrushX = pos.x;
+    lastBrushY = pos.y;
+});
+
+window.addEventListener('mouseup', () => {
+    if (isPainting) {
+        isPainting = false;
+        renderPreview();
+    }
+});
+
+function getCanvasCoords(e) {
+    const rect = previewCanvas.getBoundingClientRect();
+    const scaleX = previewCanvas.width / rect.width;
+    const scaleY = previewCanvas.height / rect.height;
+    return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+    };
+}
+
+function paintBrush(x1, y1, x2, y2) {
+    const ctx = maskCanvas.getContext('2d');
+    ctx.lineWidth = brushSize;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (activeTool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        // En workingCanvas también removemos para aplicar directamente
+        const wCtx = workingCanvas.getContext('2d');
+        wCtx.globalCompositeOperation = 'destination-out';
+        wCtx.lineWidth = brushSize;
+        wCtx.lineCap = 'round';
+        wCtx.lineJoin = 'round';
+        wCtx.beginPath();
+        wCtx.moveTo(x1, y1);
+        wCtx.lineTo(x2, y2);
+        wCtx.stroke();
+        wCtx.globalCompositeOperation = 'source-over';
+    } else if (activeTool === 'restore') {
+        // Restaurar desde la originalImage
+        const wCtx = workingCanvas.getContext('2d');
+        wCtx.save();
+        wCtx.beginPath();
+        wCtx.lineWidth = brushSize;
+        wCtx.lineCap = 'round';
+        wCtx.lineJoin = 'round';
+        wCtx.moveTo(x1, y1);
+        wCtx.lineTo(x2, y2);
+        wCtx.stroke();
+        wCtx.clip();
+        wCtx.drawImage(originalImage, 0, 0);
+        wCtx.restore();
+    }
+    renderPreview();
+}
+
+// NAVEGACIÓN Y ZOOM
+function zoom(delta) {
+    currentZoom = Math.max(0.1, Math.min(5, currentZoom + delta));
+    updateTransform();
+}
+
+function pan(dx, dy) {
+    panX += dx;
+    panY += dy;
+    updateTransform();
+}
+
+function resetView() {
+    if (!previewCanvas.width) return;
+    const cW = scrollContainer.clientWidth;
+    const cH = scrollContainer.clientHeight;
+    const imgW = previewCanvas.width;
+    const imgH = previewCanvas.height;
+
+    currentZoom = Math.min((cW - 60) / imgW, (cH - 60) / imgH, 1);
+    panX = (cW - imgW * currentZoom) / 2;
+    panY = (cH - imgH * currentZoom) / 2;
+    updateTransform();
+}
+
+function updateTransform() {
+    viewport.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
+    zoomBadge.innerText = `ZOOM: ${Math.round(currentZoom * 100)}%`;
+}
+
+// DRAG/PAN DE LIENZO CON MOUSE
+scrollContainer.addEventListener('mousedown', (e) => {
+    if (activeTool && !isAltDown) return;
+    if (e.target.closest('#frame-edit-box')) return;
+    isDragging = true;
+    dragStartX = e.clientX - panX;
+    dragStartY = e.clientY - panY;
+});
+
+window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    panX = e.clientX - dragStartX;
+    panY = e.clientY - dragStartY;
+    updateTransform();
+});
+
+window.addEventListener('mouseup', () => {
+    isDragging = false;
+});
+
+// RUEDA DE MOUSE PARA ZOOM (Ctrl+Wheel)
+scrollContainer.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) {
+        e.preventDefault();
+        zoom(e.deltaY < 0 ? 0.08 : -0.08);
+    }
+}, { passive: false });
+
+// TECLADO (Alt y Ctrl+Z)
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'Alt') {
+        isAltDown = true;
+        scrollContainer.style.cursor = 'grab';
+    }
+    if (e.ctrlKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.key === 'Alt') {
+        isAltDown = false;
+        scrollContainer.style.cursor = activeTool ? 'crosshair' : 'grab';
+    }
+});
+
+// HISTORIAL UNDO
+function pushHistory() {
+    if (!workingCanvas) return;
+    if (historyStack.length > 8) historyStack.shift();
+
+    const snap = document.createElement('canvas');
+    snap.width = workingCanvas.width;
+    snap.height = workingCanvas.height;
+    snap.getContext('2d').drawImage(workingCanvas, 0, 0);
+
+    historyStack.push({
+        canvas: snap,
+        frameIndex: activeFrameIndex,
+        fX: frameX, fY: frameY, fW: frameW, fH: frameH,
+        force: frameForce
+    });
+}
+
+function undo() {
+    if (historyStack.length <= 1) return;
+    historyStack.pop(); // estado actual
+    const prev = historyStack[historyStack.length - 1];
+
+    workingCanvas.width = prev.canvas.width;
+    workingCanvas.height = prev.canvas.height;
+    workingCanvas.getContext('2d').drawImage(prev.canvas, 0, 0);
+
+    activeFrameIndex = prev.frameIndex;
+    frameX = prev.fX; frameY = prev.fY; frameW = prev.fW; frameH = prev.fH;
+    frameForce = prev.force;
+
+    document.getElementById('cfg-frame-force').value = frameForce;
+    document.getElementById('val-frame-force').innerText = frameForce + '%';
+
+    document.querySelectorAll('.frame-item').forEach((item, idx) => {
+        item.classList.toggle('active', idx === (activeFrameIndex + 1));
+    });
+
+    updateGizmoPosition();
+    renderPreview();
+}
+
+// CAMBIO DE FONDO DE VISTA PREVIA
+function setBg(type, btn) {
+    document.querySelectorAll('.bg-swatch').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    if (type === 'transparent') {
+        viewport.style.backgroundColor = '#ccc';
+        viewport.style.backgroundImage = 'conic-gradient(#bbb 90deg, #fff 90deg 180deg, #bbb 180deg 270deg, #fff 270deg)';
+        viewport.style.backgroundSize = '20px 20px';
+    } else {
+        viewport.style.backgroundImage = 'none';
+        viewport.style.backgroundColor = type === 'black' ? '#000' : type === 'white' ? '#fff' : '#737373';
+    }
+}
+
+function setCustomColor(color) {
+    document.querySelectorAll('.bg-swatch').forEach(b => b.classList.remove('active'));
+    document.getElementById('custom-swatch-btn').classList.add('active');
+    viewport.style.backgroundImage = 'none';
+    viewport.style.backgroundColor = color;
+}
+
+// MODAL DE RECORTE (CROP)
+let cropBoxData = { x: 50, y: 50, w: 200, h: 200 };
+let isDraggingCrop = false;
+let cropStart = { x: 0, y: 0 };
+
+function openCrop() {
+    if (!originalImage) return;
+    const modal = document.getElementById('crop-modal');
+    modal.style.display = 'flex';
+
+    const cCanvas = document.getElementById('crop-canvas');
+    cCanvas.width = workingCanvas.width;
+    cCanvas.height = workingCanvas.height;
+    cCanvas.getContext('2d').drawImage(workingCanvas, 0, 0);
+
+    const cBox = document.getElementById('crop-box');
+    cropBoxData = {
+        x: Math.round(cCanvas.width * 0.1),
+        y: Math.round(cCanvas.height * 0.1),
+        w: Math.round(cCanvas.width * 0.8),
+        h: Math.round(cCanvas.height * 0.8)
+    };
+    updateCropBoxUI();
+}
+
+function updateCropBoxUI() {
+    const cCanvas = document.getElementById('crop-canvas');
+    const cBox = document.getElementById('crop-box');
+    const rect = cCanvas.getBoundingClientRect();
+    const scale = rect.width / cCanvas.width;
+
+    cBox.style.left = `${cCanvas.offsetLeft + cropBoxData.x * scale}px`;
+    cBox.style.top = `${cCanvas.offsetTop + cropBoxData.y * scale}px`;
+    cBox.style.width = `${cropBoxData.w * scale}px`;
+    cBox.style.height = `${cropBoxData.h * scale}px`;
+}
+
+function closeCrop() {
+    document.getElementById('crop-modal').style.display = 'none';
+}
+
+function applyCrop() {
+    pushHistory();
+    const cropped = document.createElement('canvas');
+    cropped.width = cropBoxData.w;
+    cropped.height = cropBoxData.h;
+    cropped.getContext('2d').drawImage(workingCanvas, cropBoxData.x, cropBoxData.y, cropBoxData.w, cropBoxData.h, 0, 0, cropBoxData.w, cropBoxData.h);
+
+    workingCanvas = cropped;
+    frameW = cropped.width;
+    frameH = cropped.height;
+    frameX = 0; frameY = 0;
+
+    renderPreview();
+    resetView();
+    closeCrop();
+}
+
+// PIPELINE DE OPTIMIZACIÓN Y EXPORTACIÓN DTF
+function exportFile(type) {
+    if (!workingCanvas) return;
+    showLoader("Exportando...", "Optimizando diseño a 300 DPI");
+
+    setTimeout(() => {
+        try {
+            // 1. Renderizar compuesto final en resolución completa
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = workingCanvas.width;
+            outCanvas.height = workingCanvas.height;
+            const oCtx = outCanvas.getContext('2d');
+            oCtx.drawImage(workingCanvas, 0, 0);
+
+            if (activeFrameIndex >= 0 && FRAME_CATALOG[activeFrameIndex]) {
+                applyFrameMaskToCanvas(oCtx, outCanvas.width, outCanvas.height);
+            }
+
+            // 2. Limpieza de semitransparencias (Base DTF sólida)
+            cleanSemiTransparencies(oCtx, outCanvas.width, outCanvas.height);
+
+            // 3. Limpieza de píxeles solitarios (Ruido aislado)
+            cleanStrayPixels(oCtx, outCanvas.width, outCanvas.height);
+
+            // 4. Recorte automático de márgenes vacíos (Auto-Trim)
+            const trimmedCanvas = autoTrimCanvas(outCanvas);
+
+            const baseName = fileNameInput.value.trim() || 'diseno-dtf';
+
+            if (type === 'png') {
+                const dataUrl = trimmedCanvas.toDataURL('image/png');
+                const dpiDataUrl = inject300Dpi(dataUrl);
+
+                const link = document.createElement('a');
+                link.download = `${baseName}_300DPI.png`;
+                link.href = dpiDataUrl;
+                link.click();
+            } else if (type === 'pdf') {
+                const { jsPDF } = window.jspdf;
+                const mmW = (trimmedCanvas.width / 300) * 25.4;
+                const mmH = (trimmedCanvas.height / 300) * 25.4;
+                const pdf = new jsPDF({
+                    orientation: mmW > mmH ? 'l' : 'p',
+                    unit: 'mm',
+                    format: [mmW, mmH]
+                });
+                pdf.addImage(trimmedCanvas.toDataURL('image/png'), 'PNG', 0, 0, mmW, mmH);
+                pdf.save(`${baseName}_300DPI.pdf`);
+            }
+        } catch (err) {
+            console.error(err);
+        } finally {
+            hideLoader();
+        }
+    }, 80);
+}
+
+// Elimina semitransparencias (umbral 128) para base DTF
+function cleanSemiTransparencies(ctx, w, h) {
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+        if (d[i+3] > 0 && d[i+3] < 255) {
+            d[i+3] = d[i+3] > 128 ? 255 : 0;
+        }
+    }
+    ctx.putImageData(imgData, 0, 0);
+}
+
+// Limpieza de píxeles huérfanos / solitarios
+function cleanStrayPixels(ctx, w, h) {
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    const visited = new Uint8Array(w * h);
+
+    for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+            const idx = y * w + x;
+            if (d[idx * 4 + 3] > 0 && !visited[idx]) {
+                // Contar vecinos opacos
+                let neighbors = 0;
+                for (let dy = -1; dy <= 1; dy++) {
+                    for (let dx = -1; dx <= 1; dx++) {
+                        if (dx === 0 && dy === 0) continue;
+                        if (d[((y + dy) * w + (x + dx)) * 4 + 3] > 0) neighbors++;
+                    }
+                }
+                if (neighbors < 2) {
+                    d[idx * 4 + 3] = 0; // Apagar píxel aislado
+                }
+                visited[idx] = 1;
+            }
+        }
+    }
+    ctx.putImageData(imgData, 0, 0);
+}
+
+// Auto-recorte de bordes transparentes
+function autoTrimCanvas(canvas) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const d = ctx.getImageData(0, 0, w, h).data;
+    let top = null, bottom = null, left = null, right = null;
+
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            if (d[(y * w + x) * 4 + 3] > 0) {
+                if (top === null) top = y;
+                bottom = y;
+                if (left === null || x < left) left = x;
+                if (right === null || x > right) right = x;
+            }
+        }
+    }
+
+    if (top === null) return canvas; // Lienzo vacío
+
+    const tW = right - left + 1;
+    const tH = bottom - top + 1;
+    const trimmed = document.createElement('canvas');
+    trimmed.width = tW;
+    trimmed.height = tH;
+    trimmed.getContext('2d').drawImage(canvas, left, top, tW, tH, 0, 0, tW, tH);
+    return trimmed;
+}
+
+// Inyección de fragmento pHYs (300 DPI) en formato binario PNG
+function inject300Dpi(base64Data) {
+    const dpi = 300;
+    const ppm = Math.round(dpi / 0.0254); // píxeles por metro
+    const binStr = atob(base64Data.split(',')[1]);
+    const len = binStr.length;
+    const buffer = new ArrayBuffer(len + 21);
+    const view = new Uint8Array(buffer);
+
+    // Copiar firma inicial de 33 bytes
+    for (let i = 0; i < 33; i++) view[i] = binStr.charCodeAt(i);
+
+    // Fragmento pHYs
+    let offset = 33;
+    view[offset++] = 0; view[offset++] = 0; view[offset++] = 0; view[offset++] = 9; // Longitud (9 bytes)
+    view[offset++] = 112; view[offset++] = 72; view[offset++] = 89; view[offset++] = 115; // "pHYs"
+    view[offset++] = (ppm >>> 24) & 0xFF;
+    view[offset++] = (ppm >>> 16) & 0xFF;
+    view[offset++] = (ppm >>> 8) & 0xFF;
+    view[offset++] = ppm & 0xFF;
+    view[offset++] = (ppm >>> 24) & 0xFF;
+    view[offset++] = (ppm >>> 16) & 0xFF;
+    view[offset++] = (ppm >>> 8) & 0xFF;
+    view[offset++] = ppm & 0xFF;
+    view[offset++] = 1; // Unidad: metros
+    view[offset++] = 0; view[offset++] = 0; view[offset++] = 0; view[offset++] = 0; // CRC placeholder
+
+    for (let i = 33; i < len; i++) {
+        view[offset++] = binStr.charCodeAt(i);
+    }
+
+    let result = '';
+    for (let i = 0; i < view.byteLength; i++) {
+        result += String.fromCharCode(view[i]);
+    }
+    return 'data:image/png;base64,' + btoa(result);
+}
+
+// UTILIDADES UI
+function showLoader(title, sub) {
+    document.getElementById('loader-title').innerText = title;
+    document.getElementById('loader-sub').innerText = sub;
+    loader.style.display = 'flex';
+}
+
+function hideLoader() {
+    loader.style.display = 'none';
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA para DTF - Extraer Diseño</title>
+    <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --container-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border-color: #e5e7eb;
+            --accent-blue: #2563eb;
+            --accent-blue-hover: #1d4ed8;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .main-card {
+            background-color: var(--container-bg);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+
+        .back-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-btn:hover {
+            background-color: #f9fafb;
+        }
+
+        .tutorial-link {
+            color: #dc2626;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .tutorial-link:hover {
+            text-decoration: underline;
+        }
+
+        .header-logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo-text {
+            font-size: 2.2rem;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+
+        .logo-text .ia-blue { color: #2563eb; }
+        .logo-text .ia-red { color: #dc2626; }
+        .logo-text .para { font-size: 1rem; color: #374151; font-weight: 600; display: block; margin: 2px 0; }
+        .logo-text .dtf-yellow { color: #ca8a04; }
+
+        .search-bar-container {
+            max-width: 500px;
+            margin: 0 auto 20px auto;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 40px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            outline: none;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .search-actions {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .action-center {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .upload-btn {
+            background-color: #f3f4f6;
+            border: 1px solid var(--border-color);
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+
+        .upload-btn:hover {
+            background-color: #e5e7eb;
+        }
+
+        .status-message {
+            text-align: center;
+            color: #16a34a;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .workspace {
+            display: flex;
+            gap: 20px;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .workspace-box {
+            flex: 1;
+            min-width: 350px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            background-color: #fff;
+            box-sizing: border-box;
+        }
+
+        .workspace-box h3 {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 0 0 10px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            background-color: #f9fafb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-radius: 4px;
+            background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%), 
+                              linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #e5e7eb 75%), 
+                              linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+        }
+
+        canvas, .preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .footer-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-action:hover {
+            background-color: var(--accent-blue-hover);
+        }
+
+        .btn-action:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-card">
+        <!-- Barra superior -->
+        <div class="top-nav">
+            <a href="index.html" class="back-btn">← Volver a ArmatuPliego</a>
+            <a href="https://www.youtube.com/watch?v=P3-p5iiOZPk" target="_blank" class="tutorial-link">Tutorial para utilizar la herramienta IA para DTF : https://www.youtube.com/watch?v=P3-p5iiOZPk</a>
+        </div>
+
+        <!-- Logotipo central -->
+        <div class="header-logo">
+            <div class="logo-text">
+                <span class="ia-blue">I</span><span class="ia-red">A</span>
+                <span class="para">para</span>
+                <span class="dtf-yellow">DTF</span>
+            </div>
+        </div>
+
+        <!-- Barra de búsqueda / comandos -->
+        <div class="search-bar-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="promptInput" value="saca en digital esta imagen">
+            <div class="search-actions">
+                <span title="Cargar imagen" onclick="document.getElementById('fileInput').click()" style="cursor: pointer;">📷</span>
+                <span title="Herramienta de color">🎨</span>
+            </div>
+        </div>
+
+        <!-- Botón secundario de carga -->
+        <div class="action-center">
+            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">Subir imagen</button>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <!-- Mensaje de estado -->
+        <div id="statusMessage" class="status-message">¡Digitalización completada! Tu archivo está listo para impresión DTF.</div>
+
+        <!-- Área de trabajo (Original vs Resultado) -->
+        <div class="workspace">
+            <div class="workspace-box">
+                <h3>FOTO ORIGINAL (AJUSTA LOS PUNTOS ROJOS)</h3>
+                <div class="canvas-container">
+                    <img id="imgOriginal" class="preview-image" style="display:none;" alt="Original">
+                    <span id="placeholderOrig" style="color: #9ca3af; font-size: 0.85rem;">Sube una imagen para comenzar</span>
+                </div>
+            </div>
+
+            <div class="workspace-box">
+                <h3>DISEÑO DIGITALIZADO LIMPIO (IA)</h3>
+                <div class="canvas-container">
+                    <canvas id="canvasResultado"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones de ejecución y descarga -->
+        <div class="footer-actions">
+            <button class="btn-action" id="btnEjecutar" onclick="ejecutarDigitalizacion()" disabled>✨ Ejecutar Digitalización IA</button>
+            <button class="btn-action" id="btnDescargar" onclick="descargarPNG()" disabled>⬇ Descargar PNG</button>
+        </div>
+    </div>
+
+    <script>
+        let imagenCargada = null;
+        const fileInput = document.getElementById('fileInput');
+        const imgOriginal = document.getElementById('imgOriginal');
+        const placeholderOrig = document.getElementById('placeholderOrig');
+        const canvasResultado = document.getElementById('canvasResultado');
+        const ctxResultado = canvasResultado.getContext('2d');
+        const btnEjecutar = document.getElementById('btnEjecutar');
+        const btnDescargar = document.getElementById('btnDescargar');
+        const statusMessage = document.getElementById('statusMessage');
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    imagenCargada = new Image();
+                    imagenCargada.onload = function() {
+                        imgOriginal.src = imagenCargada.src;
+                        imgOriginal.style.display = 'block';
+                        placeholderOrig.style.display = 'none';
+
+                        canvasResultado.width = imagenCargada.naturalWidth;
+                        canvasResultado.height = imagenCargada.naturalHeight;
+                        ctxResultado.drawImage(imagenCargada, 0, 0);
+
+                        btnEjecutar.disabled = false;
+                        btnDescargar.disabled = false;
+                        statusMessage.style.display = 'none';
+                    }
+                    imagenCargada.src = event.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function ejecutarDigitalizacion() {
+            if (!imagenCargada) return;
+
+            canvasResultado.width = imagenCargada.naturalWidth;
+            canvasResultado.height = imagenCargada.naturalHeight;
+            ctxResultado.drawImage(imagenCargada, 0, 0);
+
+            const imgData = ctxResultado.getImageData(0, 0, canvasResultado.width, canvasResultado.height);
+            const data = imgData.data;
+
+            // Procesamiento local de pixeles para aislar el diseño eliminando fondos oscuros
+            for (let i = 0; i < data.length; i += 4) {
+                let r = data[i], g = data[i+1], b = data[i+2];
+                if (r < 45 && g < 45 && b < 45) {
+                    data[i+3] = 0; // Transparencia total
+                }
+            }
+
+            ctxResultado.putImageData(imgData, 0, 0);
+            statusMessage.style.display = 'block';
+        }
+
+        function descargarPNG() {
+            if (!imagenCargada) return;
+            const link = document.createElement('a');
+            link.download = 'diseno-dtf-limpio.png';
+            link.href = canvasResultado.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scanner DTF - Limpieza de Semitransparencias</title>
+  
+  <link rel="icon" type="image/png" href="https://chatgpt.com/s/m_6a66aa331b58819198f11afa57b9b414" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-image: url('https://chatgpt.com/s/m_6a66aa331b58819198f11afa57b9b414');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header-main {
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 56px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .scanner-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 20px;
+      gap: 20px;
+    }
+
+    .card-panel {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .btn {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: #059669; }
+    .btn-secondary { background: #374151; }
+    .btn-secondary:hover { background: #4b5563; }
+
+    /* ÁREA DEL SCANNER CON PATRÓN DE TRANSPARENCIA */
+    .preview-box {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      min-height: 400px;
+      background-color: #e5e7eb;
+      background-image: repeating-conic-gradient(#ffffff 0% 25%, #e5e7eb 0% 50%);
+      background-size: 20px 20px;
+      border: 2px dashed #4b5563;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 70vh;
+      display: block;
+    }
+
+    /* LÍNEA Y EFECTO DE ESCÁNER LÁSER */
+    .scanner-laser {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: #10b981;
+      box-shadow: 0 0 15px 5px rgba(16, 185, 129, 0.8);
+      display: none;
+      z-index: 10;
+    }
+
+    @keyframes scanAnimation {
+      0% { top: 0%; }
+      50% { top: 98%; }
+      100% { top: 0%; }
+    }
+
+    .scanning .scanner-laser {
+      display: block;
+      animation: scanAnimation 2s ease-in-out infinite;
+    }
+
+    .status-text {
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    #imageInput { display: none; }
+  </style>
+</head>
+<body>
+
+  <header class="header-main">
+    <a href="index.html" class="brand">
+      <i class="fa-solid fa-arrow-left"></i>
+      <span>Volver al Editor</span>
+    </a>
+    <span style="font-weight: 600; color: #10b981;">Scanner DTF Pro</span>
+  </header>
+
+  <main class="scanner-container">
+    
+    <div class="card-panel">
+      <button class="btn btn-secondary" id="btnSelect">
+        <i class="fa-solid fa-folder-open"></i> Seleccionar Imagen
+      </button>
+      
+      <button class="btn" id="btnStartScan">
+        <i class="fa-solid fa-print"></i> Escanear y Limpiar DTF
+      </button>
+
+      <button class="btn btn-secondary" id="btnDownload" style="display:none;">
+        <i class="fa-solid fa-download"></i> Descargar PNG
+      </button>
+    </div>
+
+    <p class="status-text" id="statusText">Sube una imagen para eliminar bordes borrosos y semitransparencias.</p>
+
+    <!-- ÁREA DE VISUALIZACIÓN CON LÁSER -->
+    <div class="preview-box" id="previewBox">
+      <div class="scanner-laser"></div>
+      <canvas id="scannerCanvas"></canvas>
+    </div>
+
+  </main>
+
+  <input type="file" id="imageInput" accept="image/png, image/jpeg" />
+
+  <script src="js/scanner-dtf.js"></script>
+</body>
+</html>

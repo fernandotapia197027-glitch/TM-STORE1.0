@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía de Medidas PRO - DTF Studio</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <title>TM STORE - Guía de Medidas PRO DTF</title>
+  
+  <!-- JSZip CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #0055ff;
+      --primary-hover: #0043cc;
+      --danger: #ff4757;
+      --danger-hover: #e04040;
+      --success: #10b981;
+      --success-hover: #059669;
+      --bg-dark: #0f172a;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Bar */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+    .brand-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.1rem;
+      letter-spacing: 1.5px;
+      color: #0f172a;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title span {
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+    }
+    .brand-sub {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Layout structure */
+    .studio-layout {
+      display: flex;
+      flex: 1;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1840px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 360px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .main-workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Card Containers */
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -2px rgba(0,0,0,0.02);
+    }
+    .card-header {
+      padding: 14px 18px;
+      background: #fafafa;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1e293b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .card-header:hover {
+      background: #f1f5f9;
+    }
+    .card-body {
+      padding: 18px;
+    }
+
+    /* Form & Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .label-val {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.35rem;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+
+    /* Range Sliders */
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    #shirt-w-slider::-webkit-slider-thumb { background: #0055ff; }
+    #shirt-h-slider::-webkit-slider-thumb { background: #ef4444; }
+    #design-scale-slider::-webkit-slider-thumb { background: #0f172a; }
+    #design-rotation-slider::-webkit-slider-thumb { background: #0f172a; }
+
+    /* Switch Toggles */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 5px 0;
+      user-select: none;
+    }
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background-color: #cbd5e1;
+      border-radius: 22px;
+      transition: 0.25s;
+    }
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: 0.25s;
+    }
+    input:checked + .toggle-slider {
+      background-color: var(--primary);
+    }
+    input:checked + .toggle-slider.red {
+      background-color: var(--danger);
+    }
+    input:checked + .toggle-slider:before {
+      transform: translateX(22px);
+    }
+    .toggle-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 4px 12px rgba(0,85,255,0.25); }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: #334155; }
+    .btn-outline:hover { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .btn-full { width: 100%; }
+
+    /* Sizes button grid */
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+      gap: 6px;
+    }
+    .size-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 8px 0;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .size-btn:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .size-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Canvas / Viewport */
+    .viewport-box {
+      position: relative;
+      background: #e2e8f0;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      height: 640px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.04);
+      background-image: 
+        radial-gradient(#cbd5e1 1.2px, transparent 1.2px),
+        radial-gradient(#cbd5e1 1.2px, #e2e8f0 1.2px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    #mockup-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    #mockup-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 900px;
+      height: 600px;
+      margin-left: -450px;
+      margin-top: -300px;
+      transform-origin: center center;
+      user-select: none;
+    }
+
+    .tshirt-svg {
+      width: 50%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+    #dynamic-shirt-front { left: 0; }
+    #dynamic-shirt-back { left: 50%; }
+
+    .side-label {
+      position: absolute;
+      top: 14px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      color: rgba(15, 23, 42, 0.4);
+      pointer-events: none;
+      z-index: 2;
+    }
+    #label-front { left: 24%; }
+    #label-back { left: 74%; }
+
+    #design-wrapper {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    /* Design Layer Styling */
+    .design-layer, .ghost-layer {
+      position: absolute;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .design-layer {
+      cursor: grab;
+      z-index: 20;
+    }
+    .design-layer:active {
+      cursor: grabbing;
+    }
+    .ghost-layer {
+      opacity: 0.95;
+      z-index: 15;
+      cursor: grab;
+    }
+
+    .dim-tag {
+      position: absolute;
+      bottom: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #fff;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.15rem;
+      letter-spacing: 0.8px;
+      padding: 2px 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    /* Floating Canvas Controls */
+    .floating-toolbar {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 50;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .floating-top-right {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 50;
+      display: flex;
+      gap: 8px;
+    }
+    .floating-top-left {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 50;
+    }
+
+    /* Notification Pill */
+    .calc-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .calc-row:last-child {
+      margin-bottom: 0;
+      border-top: 1px dashed var(--border);
+      padding-top: 6px;
+      margin-top: 6px;
+    }
+
+    /* Saved list */
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 620px;
+      width: 100%;
+      padding: 24px;
+      position: relative;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+    }
+
+    /* Spinner */
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .studio-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+      }
+      .viewport-box {
+        height: 520px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar: Navigation to Main Page -->
+  <div style="background: #ffffff; padding: 12px 24px; display: flex; align-items: center; justify-content: flex-start; border-bottom: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+    <a href="index.html" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; color: #ffffff; font-weight: 700; font-size: 0.9rem; background: #0f172a; padding: 9px 18px; border-radius: 8px; transition: all 0.2s ease; box-shadow: 0 2px 6px rgba(15,23,42,0.18);" onmouseover="this.style.background='#1e293b'; this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#0f172a'; this.style.transform='none'">
+      ← Regresar al inicio
+    </a>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header>
+    <div>
+      <div class="brand-title">
+        TM STORE <span>PRO</span>
+      </div>
+      <div class="brand-sub">Calcula, posiciona y descarga tus archivos DTF listos a 300 DPI reales</div>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <button id="btn-como-medir" class="btn btn-outline btn-sm" title="Guía para tomar medidas en tus playeras">
+        📏 ¿Cómo medir mi prenda?
+      </button>
+    </div>
+  </header>
+
+  <!-- Studio Workspace Layout -->
+  <div class="studio-layout">
+
+    <!-- LEFT SIDEBAR: Design Controls & Calculator -->
+    <aside class="sidebar">
+      
+      <!-- Design Control Panel -->
+      <div class="card">
+        <div class="card-header" onclick="toggleAccordion('acc-diseno', 'icon-diseno')">
+          <span>🎨 Ajuste de Estampado</span>
+          <span id="icon-diseno">▲</span>
+        </div>
+        <div id="acc-diseno" class="card-body">
+          
+          <div id="layer-controls" style="opacity: 0.4; pointer-events: none; transition: opacity 0.2s;">
+            <!-- Scale -->
+            <div class="form-group">
+              <div class="label-row">
+                <span>Ancho del Estampado:</span>
+                <span id="val-scale" class="label-val">22.0 cm</span>
+              </div>
+              <input type="range" id="design-scale-slider" min="5" max="60" step="0.5" value="22">
+            </div>
+
+            <!-- Rotation -->
+            <div class="form-group">
+              <div class="label-row">
+                <span>Rotación:</span>
+                <span id="val-rotation" class="label-val">0°</span>
+              </div>
+              <input type="range" id="design-rotation-slider" min="-180" max="180" step="1" value="0">
+            </div>
+
+            <!-- 360 Wrap switch -->
+            <label class="toggle-row" style="margin-top: 10px;">
+              <span class="toggle-switch">
+                <input type="checkbox" id="switch-envolver">
+                <span class="toggle-slider"></span>
+              </span>
+              <span class="toggle-label" style="color: var(--primary);">Envolver 360° (Frente y Espalda)</span>
+            </label>
+          </div>
+
+          <!-- Upload Multiple Files Button -->
+          <div style="margin-top: 16px;">
+            <label for="upload-design" class="btn btn-dark btn-full" style="cursor: pointer;">
+              📁 Subir Diseños PNG
+            </label>
+            <input type="file" id="upload-design" accept="image/png" multiple style="display: none;">
+          </div>
+
+          <!-- Delete Selection -->
+          <button id="btn-delete-layer" class="btn btn-danger btn-full btn-sm" style="margin-top: 8px; opacity: 0.4; pointer-events: none;">
+            🗑️ Eliminar Diseño Seleccionado
+          </button>
+
+          <!-- Cut & Split Options -->
+          <div style="border-top: 1px dashed var(--border); margin-top: 16px; padding-top: 14px;">
+            <label class="toggle-row">
+              <span class="toggle-switch">
+                <input type="checkbox" id="switch-bordes">
+                <span class="toggle-slider red"></span>
+              </span>
+              <span class="toggle-label">Cortar en costuras laterales</span>
+            </label>
+            <label class="toggle-row">
+              <span class="toggle-switch">
+                <input type="checkbox" id="switch-separar">
+                <span class="toggle-slider"></span>
+              </span>
+              <span class="toggle-label">Separar capas al exportar</span>
+            </label>
+          </div>
+
+          <!-- Realtime DTF Area & Cost Calculator -->
+          <div class="calc-box">
+            <div class="calc-row">
+              <span style="color: #64748b;">Precio metro lineal DTF:</span>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <span>$</span>
+                <input type="number" id="dtf-price" value="250" style="width: 80px; padding: 4px; border: 1px solid var(--border); border-radius: 4px; text-align: right; font-weight: 700; color: var(--primary);">
+              </div>
+            </div>
+            <div class="calc-row">
+              <span style="color: #64748b;">Área total a imprimir:</span>
+              <span id="dtf-total-area" style="font-family: 'Bebas Neue'; font-size: 1.25rem;">0.0 cm²</span>
+            </div>
+            <div class="calc-row">
+              <span style="font-weight: 700;">Costo estimado impresión:</span>
+              <span id="dtf-total-cost" style="font-family: 'Bebas Neue'; font-size: 1.6rem; color: #ef4444;">$0.00</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- CENTER WORKSPACE: Stage, Zoom & Export -->
+    <main class="main-workspace">
+      
+      <div class="viewport-box">
+        
+        <!-- Unit system toggle (CM / IN) -->
+        <div class="floating-top-left">
+          <div style="background: rgba(255,255,255,0.95); padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border); display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--primary);">CM</span>
+            <span class="toggle-switch" style="width: 36px; height: 18px;">
+              <input type="checkbox" id="btn-unit-system-toggle">
+              <span class="toggle-slider" style="border-radius: 18px;"></span>
+            </span>
+            <span style="font-weight: 700; font-size: 0.85rem; color: #64748b;">IN</span>
+          </div>
+        </div>
+
+        <!-- Top right action: Save garment configuration -->
+        <div class="floating-top-right">
+          <button id="btn-save-shirt" class="btn btn-sm" style="background: var(--success); color: #fff;">
+            💾 Guardar Prenda 1
+          </button>
+        </div>
+
+        <!-- Zoom & Pan floating bar -->
+        <div class="floating-toolbar">
+          <button id="btn-pan" class="btn btn-outline btn-sm" title="Herramienta Mano (Pan)">✋</button>
+          <button id="btn-reset-zoom" class="btn btn-outline btn-sm" title="Restablecer vista">⟲</button>
+          <span style="font-size: 0.82rem; font-weight: 600; color: #64748b; margin-left: 4px;">Zoom:</span>
+          <input type="range" id="zoom-slider" min="0.5" max="2.5" step="0.05" value="1" style="width: 80px;">
+          <span id="zoom-val" style="font-family: 'Bebas Neue'; font-size: 1.15rem; min-width: 42px; color: var(--primary);">100%</span>
+        </div>
+
+        <!-- Interactive Stage Viewport -->
+        <div id="mockup-stage">
+          <div id="mockup-container">
+            
+            <div class="side-label" id="label-front">FRENTE</div>
+            <div class="side-label" id="label-back">ESPALDA</div>
+
+            <!-- SVG FRONT GARMENT -->
+            <svg id="dynamic-shirt-front" class="tshirt-svg" preserveAspectRatio="xMidYMid meet">
+              <path id="front-perimeter" class="dynamic-fill-garment" fill="#0f172a" stroke="none" vector-effect="non-scaling-stroke"/>
+              
+              <!-- T-Shirt Geometry (Cuello Redondo) -->
+              <g id="group-playera-f">
+                <path id="playera-seam-l-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="playera-seam-r-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 456 427 s 6 81.96 76 80.48" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 439.22 432.15 s 6.78 93.52 92.78 93.52" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 608 427 s -6 81.96 -76 80.48" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 624.78 432.15 s -6.78 93.52 -92.78 93.52" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="playera-outline-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Playera Cuello V -->
+              <g id="group-playerav-f" style="display: none;">
+                <path id="playerav-seam-l-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="playerav-seam-r-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 445 430 L 532 535 L 619 430" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                <path d="M 460 426 L 532 515 L 604 426" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="playerav-outline-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Playera Oversize -->
+              <g id="group-oversize-f" style="display: none;">
+                <path id="oversize-seam-l-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="oversize-seam-r-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 450 425 s 5 65 82 65 s 82 -65 82 -65" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+                <path id="oversize-outline-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Hoodie Geometry -->
+              <g id="group-sudadera-f" style="display: none;">
+                <path id="sud-seam-l-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="sud-seam-r-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="sud-pocket-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="sud-collar-l-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="sud-collar-r-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="sud-outline-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Sudadera Cuello Redondo (Crewneck) -->
+              <g id="group-crewneck-f" style="display: none;">
+                <path id="crew-seam-l-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="crew-seam-r-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 590 475 s 10 55 70 55 s 70 -55 70 -55" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 575 480 s 12 70 85 70 s 85 -70 85 -70" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="crew-outline-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Sudadera Zip Hoodie (Cierre Frontal) -->
+              <g id="group-ziphoodie-f" style="display: none;">
+                <path id="zip-seam-l-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="zip-seam-r-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="zip-pocket-l-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="zip-pocket-r-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="zip-line-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="2" stroke-dasharray="3,2" vector-effect="non-scaling-stroke"/>
+                <path id="zip-outline-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Long Sleeve Geometry -->
+              <g id="group-mangalarga-f" style="display: none;">
+                <path id="ml-seam-l-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="ml-seam-r-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 595.5 478.5 S 597.5 549.48 660 549.48 C 722.5 549.48 724.5 478.5 724.5 478.5" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 578.5 485.5 S 589.5 567.74 660 567.74 C 730.5 567.74 741.5 485.5 741.5 485.5" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="ml-sleeve-l-f" class="dynamic-fill-garment dynamic-stroke" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="ml-sleeve-r-f" class="dynamic-fill-garment dynamic-stroke" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="ml-outline-f" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              </g>
+            </svg>
+
+            <!-- SVG BACK GARMENT -->
+            <svg id="dynamic-shirt-back" class="tshirt-svg" preserveAspectRatio="xMidYMid meet">
+              <path id="back-perimeter" class="dynamic-fill-garment" fill="#0f172a" stroke="none" vector-effect="non-scaling-stroke"/>
+              
+              <!-- T-Shirt Back -->
+              <g id="group-playera-b">
+                <path id="playera-seam-l-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="playera-seam-r-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 439.22 432.15 s 6.78 26.52 92.78 26.52" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 624.78 432.15 s -6.78 26.52 -92.78 26.52" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="playera-outline-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Playera Cuello V Back -->
+              <g id="group-playerav-b" style="display: none;">
+                <path id="playerav-seam-l-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="playerav-seam-r-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 445 430 s 15 25 87 25 s 87 -25 87 -25" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="playerav-outline-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Playera Oversize Back -->
+              <g id="group-oversize-b" style="display: none;">
+                <path id="oversize-seam-l-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="oversize-seam-r-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 450 425 s 10 24 82 24 s 82 -24 82 -24" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                <path id="oversize-outline-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Hoodie Back -->
+              <g id="group-sudadera-b" style="display: none;">
+                <path id="sud-seam-l-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="sud-seam-r-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="sud-outline-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Sudadera Crewneck Back -->
+              <g id="group-crewneck-b" style="display: none;">
+                <path id="crew-seam-l-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="crew-seam-r-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 590 475 s 10 24 70 24 s 70 -24 70 -24" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                <path id="crew-outline-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Sudadera Zip Hoodie Back -->
+              <g id="group-ziphoodie-b" style="display: none;">
+                <path id="zip-seam-l-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="zip-seam-r-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="zip-outline-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              </g>
+
+              <!-- Long Sleeve Back -->
+              <g id="group-mangalarga-b" style="display: none;">
+                <path id="ml-seam-l-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="ml-seam-r-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path d="M 578.5 485.5 S 606.5 512.5 660 512.5 S 741.5 485.5 741.5 485.5" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="ml-sleeve-l-b" class="dynamic-fill-garment dynamic-stroke" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="ml-sleeve-r-b" class="dynamic-fill-garment dynamic-stroke" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path id="ml-outline-b" fill="none" class="dynamic-stroke" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              </g>
+            </svg>
+
+            <!-- Designs Container Layer -->
+            <div id="design-wrapper"></div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Downloads & Presets Card -->
+      <div class="card">
+        <div class="card-body" style="display: flex; flex-direction: column; gap: 14px;">
+          
+          <!-- Saved items container -->
+          <div id="saved-shirts-list"></div>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <button id="download-btn" class="btn btn-primary" style="padding: 12px 28px; font-size: 1.05rem;">
+                ⬇️ Descargar Archivos PNG (300 DPI)
+              </button>
+              <label class="toggle-row" style="margin: 0;">
+                <input type="checkbox" id="switch-zip" style="width: 18px; height: 18px; accent-color: var(--primary);">
+                <span class="toggle-label">Comprimir en ZIP (.zip)</span>
+              </label>
+            </div>
+            <div style="display: flex; gap: 16px; font-size: 0.82rem; font-weight: 600; color: #64748b;">
+              <span>✅ 300 DPI reales</span>
+              <span>✅ Transparencia recortada</span>
+              <span>✅ Escala física 1:1</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+    <!-- RIGHT SIDEBAR: Apparel & Sizing Controls -->
+    <aside class="sidebar">
+      
+      <!-- Apparel & Color Selection -->
+      <div class="card">
+        <div class="card-header">
+          <span>👕 Modelo y Color</span>
+        </div>
+        <div class="card-body">
+          
+          <div class="form-group">
+            <label class="label-row"><span>Prenda Textil:</span></label>
+            <select id="model-selector" style="width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border); font-family: inherit; font-weight: 600; background: #fff; cursor: pointer;">
+              <optgroup label="Playeras / T-Shirts">
+                <option value="playera">Playera Cuello Redondo</option>
+                <option value="playerav">Playera Cuello en V</option>
+                <option value="oversize">Playera Estilo Oversize</option>
+                <option value="mangalarga">Camiseta Manga Larga</option>
+              </optgroup>
+              <optgroup label="Sudaderas / Hoodies">
+                <option value="sudadera">Sudadera con Gorro y Cangurera</option>
+                <option value="crewneck">Sudadera Cuello Redondo (Crewneck)</option>
+                <option value="ziphoodie">Sudadera con Cierre (Zip Hoodie)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-top: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);">
+              <span style="font-size: 0.88rem; font-weight: 600;">Color de Prenda:</span>
+              <input type="color" id="shirt-color-picker" value="#0f172a" style="cursor: pointer; width: 44px; height: 36px; border: none; background: transparent; border-radius: 6px;">
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Dimensions and Sizes -->
+      <div class="card">
+        <div class="card-header" onclick="toggleAccordion('acc-prenda', 'icon-prenda')">
+          <span>📏 Tallas y Medidas Físicas</span>
+          <span id="icon-prenda">▲</span>
+        </div>
+        <div id="acc-prenda" class="card-body">
+          
+          <!-- Quick sizes buttons -->
+          <div id="quick-sizes-container">
+            <div style="margin-bottom: 12px;">
+              <span style="font-size: 0.8rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 6px;">Tallas Dama:</span>
+              <div class="size-grid">
+                <button class="size-btn" onclick="setGarmentSize(43, 63, this)">CH</button>
+                <button class="size-btn active" onclick="setGarmentSize(47, 64, this)">M</button>
+                <button class="size-btn" onclick="setGarmentSize(52, 66, this)">G</button>
+                <button class="size-btn" onclick="setGarmentSize(54, 68, this)">EG</button>
+                <button class="size-btn" onclick="setGarmentSize(59, 73, this)">2EG</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <span style="font-size: 0.8rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 6px;">Tallas Caballero:</span>
+              <div class="size-grid">
+                <button class="size-btn" onclick="setGarmentSize(47, 71, this)">CH</button>
+                <button class="size-btn" onclick="setGarmentSize(51, 73, this)">M</button>
+                <button class="size-btn" onclick="setGarmentSize(56, 76, this)">G</button>
+                <button class="size-btn" onclick="setGarmentSize(61, 78, this)">EG</button>
+                <button class="size-btn" onclick="setGarmentSize(66, 80, this)">2EG</button>
+                <button class="size-btn" onclick="setGarmentSize(71, 85, this)">3EG</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Width and Height manual fine tune -->
+          <div style="border-top: 1px dashed var(--border); padding-top: 14px;">
+            <div class="form-group">
+              <div class="label-row">
+                <span style="color: var(--primary);">Ancho de Prenda (Pecho):</span>
+                <span id="val-w" class="label-val">47.0 cm</span>
+              </div>
+              <input type="range" id="shirt-w-slider" min="40" max="85" value="47" step="0.5">
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <span style="color: #ef4444;">Largo de Prenda:</span>
+                <span id="val-h" class="label-val">71.0 cm</span>
+              </div>
+              <input type="range" id="shirt-h-slider" min="55" max="95" value="71" step="0.5">
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- HOW TO MEASURE MODAL -->
+  <div id="modal-como-medir" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="font-size: 1.25rem; font-weight: 700;">Guía para medir tu playera</h3>
+        <button id="btn-close-modal" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">✕</button>
+      </div>
+      <p style="font-size: 0.9rem; color: #475569; line-height: 1.6; margin-bottom: 16px;">
+        1. <strong>Ancho (Pecho):</strong> Coloca la playera extendida en una superficie plana. Mide de sisa a sisa (de costura a costura bajo los brazos).<br>
+        2. <strong>Largo:</strong> Mide desde el punto más alto del cuello o hombro hasta el borde inferior de la playera.<br>
+        3. Configura las medidas en el panel lateral para que el tamaño y escala de tus estampados correspondan al 100% con la realidad.
+      </p>
+      <div style="background: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; border: 1px dashed #cbd5e1;">
+        <span style="font-size: 2.5rem;">📏 👕 📐</span>
+        <div style="font-size: 0.85rem; font-weight: 600; color: #64748b; margin-top: 6px;">
+          Dimensiones proporcionales exactas a escala DTF 300 DPI
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+  (function() {
+    'use strict';
+
+    // DPI Constant for 300 DPI conversion (dots per cm: 300 / 2.54 ≈ 118.1102)
+    const DPI_FACTOR = 118.110236;
+
+    // State Variables
+    let isMetric = true;
+    let currentModel = 'playera';
+    let currentSide = 'front';
+    let layerCounter = 0;
+    let activeLayerId = null;
+    let shirtCounter = 1;
+    let savedShirts = [];
+
+    // Zoom & Pan state
+    let zoom = 1;
+    let panX = 0, panY = 0;
+    let isPanning = false, startPanX = 0, startPanY = 0;
+    let isHandActive = false;
+
+    // Layers Data Structure with extended models
+    const layersData = {
+      playera: { front: [], back: [] },
+      playerav: { front: [], back: [] },
+      oversize: { front: [], back: [] },
+      mangalarga: { front: [], back: [] },
+      sudadera: { front: [], back: [] },
+      crewneck: { front: [], back: [] },
+      ziphoodie: { front: [], back: [] }
+    };
+
+    // DOM Elements Cache
+    const mockupContainer = document.getElementById('mockup-container');
+    const mockupStage = document.getElementById('mockup-stage');
+    const designWrapper = document.getElementById('design-wrapper');
+    const shirtWSlider = document.getElementById('shirt-w-slider');
+    const shirtHSlider = document.getElementById('shirt-h-slider');
+    const modelSelector = document.getElementById('model-selector');
+    const colorPicker = document.getElementById('shirt-color-picker');
+    const designScaleSlider = document.getElementById('design-scale-slider');
+    const designRotationSlider = document.getElementById('design-rotation-slider');
+    const switchEnvolver = document.getElementById('switch-envolver');
+    const btnDeleteLayer = document.getElementById('btn-delete-layer');
+    const uploadInput = document.getElementById('upload-design');
+    const dtfPriceInput = document.getElementById('dtf-price');
+    const zoomSlider = document.getElementById('zoom-slider');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnPan = document.getElementById('btn-pan');
+    const btnResetZoom = document.getElementById('btn-reset-zoom');
+    const btnUnitToggle = document.getElementById('btn-unit-system-toggle');
+    const btnSaveShirt = document.getElementById('btn-save-shirt');
+    const downloadBtn = document.getElementById('download-btn');
+    const switchZip = document.getElementById('switch-zip');
+
+    // Accordion Toggle helper
+    window.toggleAccordion = function(bodyId, iconId) {
+      const body = document.getElementById(bodyId);
+      const icon = document.getElementById(iconId);
+      if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.innerText = '▲';
+      } else {
+        body.style.display = 'none';
+        icon.innerText = '▼';
+      }
+    };
+
+    // Formatter unit
+    function formatUnit(cm) {
+      return isMetric ? `${cm.toFixed(1)} cm` : `${(cm / 2.54).toFixed(1)} in`;
+    }
+
+    // Modal Events
+    document.getElementById('btn-como-medir').onclick = () => document.getElementById('modal-como-medir').style.display = 'flex';
+    document.getElementById('btn-close-modal').onclick = () => document.getElementById('modal-como-medir').style.display = 'none';
+    window.onclick = (e) => {
+      const m = document.getElementById('modal-como-medir');
+      if (e.target === m) m.style.display = 'none';
+    };
+
+    // Unit toggle event
+    btnUnitToggle.addEventListener('change', (e) => {
+      isMetric = !e.target.checked;
+      updateGarmentDisplayValues();
+      renderLayers();
+    });
+
+    // Zoom & Pan Engine
+    function updateTransform() {
+      mockupContainer.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    }
+
+    btnResetZoom.addEventListener('click', () => {
+      zoom = 1; panX = 0; panY = 0;
+      zoomSlider.value = 1;
+      zoomVal.innerText = '100%';
+      updateTransform();
+    });
+
+    btnPan.addEventListener('click', () => {
+      isHandActive = !isHandActive;
+      btnPan.style.background = isHandActive ? 'var(--primary)' : '#fff';
+      btnPan.style.color = isHandActive ? '#fff' : '#0f172a';
+      mockupStage.style.cursor = isHandActive ? 'grab' : 'default';
+    });
+
+    zoomSlider.addEventListener('input', (e) => {
+      zoom = parseFloat(e.target.value);
+      zoomVal.innerText = Math.round(zoom * 100) + '%';
+      updateTransform();
+    });
+
+    mockupStage.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        zoom = Math.max(0.5, Math.min(2.5, zoom + delta));
+        zoomSlider.value = zoom;
+        zoomVal.innerText = Math.round(zoom * 100) + '%';
+        updateTransform();
+      }
+    }, { passive: false });
+
+    mockupStage.addEventListener('mousedown', (e) => {
+      if (e.altKey || isHandActive || e.button === 1) {
+        isPanning = true;
+        startPanX = e.clientX - panX;
+        startPanY = e.clientY - panY;
+        mockupStage.style.cursor = 'grabbing';
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (isPanning) {
+        panX = e.clientX - startPanX;
+        panY = e.clientY - startPanY;
+        updateTransform();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isPanning) {
+        isPanning = false;
+        mockupStage.style.cursor = isHandActive ? 'grab' : 'default';
+      }
+    });
+
+    // Model Change
+    modelSelector.addEventListener('change', (e) => {
+      currentModel = e.target.value;
+      activeLayerId = null;
+      
+      const allModels = ['playera', 'playerav', 'oversize', 'mangalarga', 'sudadera', 'crewneck', 'ziphoodie'];
+      allModels.forEach(m => {
+        const gf = document.getElementById(`group-${m}-f`);
+        const gb = document.getElementById(`group-${m}-b`);
+        if (gf) gf.style.display = (m === currentModel) ? 'block' : 'none';
+        if (gb) gb.style.display = (m === currentModel) ? 'block' : 'none';
+      });
+
+      drawGeometry();
+      renderLayers();
+      updateCalculator();
+    });
+
+    // Garment Sizing Helpers
+    window.setGarmentSize = function(w, h, btn) {
+      shirtWSlider.value = w;
+      shirtHSlider.value = h;
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      drawGeometry();
+    };
+
+    shirtWSlider.addEventListener('input', drawGeometry);
+    shirtHSlider.addEventListener('input', drawGeometry);
+
+    function updateGarmentDisplayValues() {
+      const w = parseFloat(shirtWSlider.value);
+      const h = parseFloat(shirtHSlider.value);
+      document.getElementById('val-w').innerText = formatUnit(w);
+      document.getElementById('val-h').innerText = formatUnit(h);
+    }
+
+    // Color contrast for garment seams
+    function updateGarmentColors(hex) {
+      const r = parseInt(hex.substr(1,2),16);
+      const g = parseInt(hex.substr(3,2),16);
+      const b = parseInt(hex.substr(5,2),16);
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const strokeColor = luma < 128 ? 'rgba(255,255,255,0.85)' : 'rgba(15,23,42,0.85)';
+
+      document.querySelectorAll('.dynamic-fill-garment').forEach(el => el.setAttribute('fill', hex));
+      document.querySelectorAll('.dynamic-stroke').forEach(el => el.setAttribute('stroke', strokeColor));
+    }
+    colorPicker.addEventListener('input', (e) => updateGarmentColors(e.target.value));
+
+    // Metrics computation
+    function getMetrics() {
+      const valW = parseFloat(shirtWSlider.value);
+      const valL = parseFloat(shirtHSlider.value);
+      const valL_vis = valL + 5;
+
+      let minX = -150, minY = 0, viewW = 1450, viewH = 1650;
+      let torsoWidthSVG = 432, torsoHeightSVG = 640;
+      let torsoLeftSVG = 466, torsoTopSVG = 427;
+      let dw = (valW - 47) * 4.6;
+      let dh = (valL_vis - 71) * 10;
+
+      if (currentModel === 'oversize') {
+        minX = -150; minY = 0; viewW = 1450; viewH = 1650;
+        dw = (valW - 54) * 4.8;
+        dh = (valL_vis - 76) * 10;
+        torsoWidthSVG = 470; torsoHeightSVG = 680;
+        torsoLeftSVG = 447; torsoTopSVG = 425;
+      } else if (currentModel === 'playerav') {
+        minX = -150; minY = 0; viewW = 1450; viewH = 1650;
+        dw = (valW - 47) * 4.6;
+        dh = (valL_vis - 71) * 10;
+        torsoWidthSVG = 432; torsoHeightSVG = 640;
+        torsoLeftSVG = 466; torsoTopSVG = 427;
+      } else if (currentModel === 'sudadera' || currentModel === 'ziphoodie') {
+        minX = 210; minY = 140; viewW = 900; viewH = 1100;
+        dw = (valW - 47) * 3.9;
+        dh = (valL_vis - 67.3) * 10;
+        torsoWidthSVG = 370; torsoHeightSVG = 665;
+        torsoLeftSVG = 265; torsoTopSVG = 142.6;
+      } else if (currentModel === 'crewneck') {
+        minX = 210; minY = 280; viewW = 900; viewH = 880;
+        dw = (valW - 50) * 3.8;
+        dh = (valL_vis - 70) * 9.5;
+        torsoWidthSVG = 370; torsoHeightSVG = 540;
+        torsoLeftSVG = 265; torsoTopSVG = 200;
+      } else if (currentModel === 'mangalarga') {
+        minX = 210; minY = 300; viewW = 900; viewH = 800;
+        dw = (valW - 51) * 3.6;
+        dh = (valL_vis - 73) * 6.2;
+        torsoWidthSVG = 370; torsoHeightSVG = 453;
+        torsoLeftSVG = 265; torsoTopSVG = 194;
+      }
+
+      // Container scale
+      const containerW = 450; // half of 900px container
+      const containerH = 600;
+      const scale = Math.min(containerW / viewW, containerH / viewH);
+      const renderedW = viewW * scale;
+      const renderedH = viewH * scale;
+      const offsetX = (containerW - renderedW) / 2;
+      const offsetY = (containerH - renderedH) / 2;
+
+      const torsoWidthPx = (torsoWidthSVG + dw * 2) * scale;
+      const torsoHeightPx = (torsoHeightSVG + dh) * scale;
+      const torsoLeftPx = offsetX + ((torsoLeftSVG - dw) * scale);
+      const torsoTopPx = offsetY + (torsoTopSVG * scale);
+
+      const pxPerCmX = torsoWidthPx / valW;
+      const pxPerCmY = pxPerCmX;
+
+      return { valW, valL, dw, dh, minX, minY, viewW, viewH, pxPerCmX, pxPerCmY, torsoLeftPx, torsoTopPx, torsoWidthPx, torsoHeightPx };
+    }
+
+    function drawGeometry() {
+      updateGarmentDisplayValues();
+      const m = getMetrics();
+
+      const fSvg = document.getElementById('dynamic-shirt-front');
+      const bSvg = document.getElementById('dynamic-shirt-back');
+      fSvg.setAttribute('viewBox', `${m.minX} ${m.minY} ${m.viewW} ${m.viewH}`);
+      bSvg.setAttribute('viewBox', `${m.minX} ${m.minY} ${m.viewW} ${m.viewH}`);
+
+      if (currentModel === 'playera' || currentModel === 'playerav') {
+        const pathD = `
+          M 532 ${1067 + m.dh} L ${316 - m.dw} ${1067 + m.dh} L ${316 - m.dw} 692 L ${229 - m.dw} 710
+          L ${150 - m.dw} 571 L ${306 - m.dw} 481 L 456 426
+          C 482 442, 531 439.9, 531 439.9 L 532 439.8
+          C 533 439.9, 582 442, 608 426
+          L ${758 + m.dw} 481 L ${914 + m.dw} 571 L ${835 + m.dw} 710 L ${748 + m.dw} 692
+          L ${748 + m.dw} ${1067 + m.dh} Z
+        `;
+        document.getElementById('front-perimeter').setAttribute('d', pathD);
+        document.getElementById('back-perimeter').setAttribute('d', pathD);
+
+        const targetPrefix = currentModel === 'playera' ? 'playera' : 'playerav';
+        const outF = document.getElementById(`${targetPrefix}-outline-f`);
+        const outB = document.getElementById(`${targetPrefix}-outline-b`);
+        if (outF) outF.setAttribute('d', pathD);
+        if (outB) outB.setAttribute('d', pathD);
+
+        const seamLF = document.getElementById(`${targetPrefix}-seam-l-f`);
+        const seamRF = document.getElementById(`${targetPrefix}-seam-r-f`);
+        const seamLB = document.getElementById(`${targetPrefix}-seam-l-b`);
+        const seamRB = document.getElementById(`${targetPrefix}-seam-r-b`);
+        if (seamLF) seamLF.setAttribute('d', `M ${305 - m.dw} 482 s 27 98 11 210`);
+        if (seamRF) seamRF.setAttribute('d', `M ${759 + m.dw} 482 s -27 98 -11 210`);
+        if (seamLB) seamLB.setAttribute('d', `M ${305 - m.dw} 482 s 27 98 11 210`);
+        if (seamRB) seamRB.setAttribute('d', `M ${759 + m.dw} 482 s -27 98 -11 210`);
+
+      } else if (currentModel === 'oversize') {
+        const overD = `
+          M 532 ${1090 + m.dh} L ${280 - m.dw} ${1090 + m.dh} L ${280 - m.dw} 740 L ${160 - m.dw} 765
+          L ${80 - m.dw} 590 L ${280 - m.dw} 475 L 450 425
+          C 480 440, 532 440, 532 440
+          C 532 440, 584 440, 614 425
+          L ${784 + m.dw} 475 L ${984 + m.dw} 590 L ${904 + m.dw} 765 L ${784 + m.dw} 740
+          L ${784 + m.dw} ${1090 + m.dh} Z
+        `;
+        document.getElementById('front-perimeter').setAttribute('d', overD);
+        document.getElementById('back-perimeter').setAttribute('d', overD);
+        document.getElementById('oversize-outline-f').setAttribute('d', overD);
+        document.getElementById('oversize-outline-b').setAttribute('d', overD);
+        document.getElementById('oversize-seam-l-f').setAttribute('d', `M ${280 - m.dw} 475 s 30 140 0 265`);
+        document.getElementById('oversize-seam-r-f').setAttribute('d', `M ${784 + m.dw} 475 s -30 140 0 265`);
+        document.getElementById('oversize-seam-l-b').setAttribute('d', `M ${280 - m.dw} 475 s 30 140 0 265`);
+        document.getElementById('oversize-seam-r-b').setAttribute('d', `M ${784 + m.dw} 475 s -30 140 0 265`);
+
+      } else if (currentModel === 'sudadera' || currentModel === 'ziphoodie') {
+        const sudD = `
+          M 660 282.6 C 642 280 605 314 605 314 L 568 371 L 565 480 L 555 494
+          L ${475 - m.dw} 534 L ${361.5 - m.dw*1.5} 677.5 L ${361.5 - m.dw*1.5} ${947 + m.dh}
+          L ${475 - m.dw} ${947 + m.dh} L 660 ${947 + m.dh} L ${845 + m.dw} ${947 + m.dh}
+          L ${958.5 + m.dw*1.5} ${947 + m.dh} L ${958.5 + m.dw*1.5} 677.5 L ${845 + m.dw} 534
+          L 765 494 L 755 480 L 752 371 L 715 314 C 715 314 678 280 660 282.6 Z
+        `;
+        document.getElementById('front-perimeter').setAttribute('d', sudD);
+        document.getElementById('back-perimeter').setAttribute('d', sudD);
+
+        if (currentModel === 'sudadera') {
+          document.getElementById('sud-outline-f').setAttribute('d', sudD);
+          document.getElementById('sud-outline-b').setAttribute('d', sudD);
+          document.getElementById('sud-seam-l-f').setAttribute('d', `M ${475 - m.dw} 534 L ${475 - m.dw} ${947 + m.dh}`);
+          document.getElementById('sud-seam-r-f').setAttribute('d', `M ${845 + m.dw} 534 L ${845 + m.dw} ${947 + m.dh}`);
+          document.getElementById('sud-seam-l-b').setAttribute('d', `M ${475 - m.dw} 534 L ${475 - m.dw} ${947 + m.dh}`);
+          document.getElementById('sud-seam-r-b').setAttribute('d', `M ${845 + m.dw} 534 L ${845 + m.dw} ${947 + m.dh}`);
+          const pocketD = `M 660 ${775 + m.dh} L 581.5 ${775 + m.dh} Q 582.5 ${822 + m.dh} 533.5 ${865.7 + m.dh} L 546.5 ${911.5 + m.dh} L 660 ${911.5 + m.dh} L 774 ${911.5 + m.dh} L 787 ${865.7 + m.dh} Q 738 ${822 + m.dh} 738.5 ${775 + m.dh} Z`;
+          document.getElementById('sud-pocket-f').setAttribute('d', pocketD);
+        } else {
+          document.getElementById('zip-outline-f').setAttribute('d', sudD);
+          document.getElementById('zip-outline-b').setAttribute('d', sudD);
+          document.getElementById('zip-seam-l-f').setAttribute('d', `M ${475 - m.dw} 534 L ${475 - m.dw} ${947 + m.dh}`);
+          document.getElementById('zip-seam-r-f').setAttribute('d', `M ${845 + m.dw} 534 L ${845 + m.dw} ${947 + m.dh}`);
+          document.getElementById('zip-seam-l-b').setAttribute('d', `M ${475 - m.dw} 534 L ${475 - m.dw} ${947 + m.dh}`);
+          document.getElementById('zip-seam-r-b').setAttribute('d', `M ${845 + m.dw} 534 L ${845 + m.dw} ${947 + m.dh}`);
+          document.getElementById('zip-line-f').setAttribute('d', `M 660 520 L 660 ${947 + m.dh}`);
+          document.getElementById('zip-pocket-l-f').setAttribute('d', `M 650 ${780 + m.dh} L 585 ${780 + m.dh} L 550 ${870 + m.dh} L 555 ${910 + m.dh} L 650 ${910 + m.dh} Z`);
+          document.getElementById('zip-pocket-r-f').setAttribute('d', `M 670 ${780 + m.dh} L 735 ${780 + m.dh} L 770 ${870 + m.dh} L 765 ${910 + m.dh} L 670 ${910 + m.dh} Z`);
+        }
+
+      } else if (currentModel === 'crewneck') {
+        const crewD = `
+          M 660 480 C 625 480 590 460 590 460 L 560 490 L ${475 - m.dw} 530
+          L ${370 - m.dw*1.2} 660 L ${370 - m.dw*1.2} ${930 + m.dh}
+          L ${475 - m.dw} ${930 + m.dh} L 660 ${930 + m.dh} L ${845 + m.dw} ${930 + m.dh}
+          L ${950 + m.dw*1.2} ${930 + m.dh} L ${950 + m.dw*1.2} 660
+          L ${845 + m.dw} 530 L 760 490 L 730 460 C 730 460 695 480 660 480 Z
+        `;
+        document.getElementById('front-perimeter').setAttribute('d', crewD);
+        document.getElementById('back-perimeter').setAttribute('d', crewD);
+        document.getElementById('crew-outline-f').setAttribute('d', crewD);
+        document.getElementById('crew-outline-b').setAttribute('d', crewD);
+        document.getElementById('crew-seam-l-f').setAttribute('d', `M ${475 - m.dw} 530 L ${475 - m.dw} ${930 + m.dh}`);
+        document.getElementById('crew-seam-r-f').setAttribute('d', `M ${845 + m.dw} 530 L ${845 + m.dw} ${930 + m.dh}`);
+        document.getElementById('crew-seam-l-b').setAttribute('d', `M ${475 - m.dw} 530 L ${475 - m.dw} ${930 + m.dh}`);
+        document.getElementById('crew-seam-r-b').setAttribute('d', `M ${845 + m.dw} 530 L ${845 + m.dw} ${930 + m.dh}`);
+
+      } else if (currentModel === 'mangalarga') {
+        const mlD = `
+          M 660 494 S 624.5 495.5 593.5 476.5 C 593.5 476.5 590.7 473 577.6 485.2
+          L ${475 - m.dw} 534 L ${475 - m.dw} ${947 + m.dh} L 660 ${947 + m.dh} L ${845 + m.dw} ${947 + m.dh}
+          L ${845 + m.dw} 534 L 742.3 485.2 C 729.2 473 726.5 476.5 726.5 476.5 S 695.5 495.5 660 494 Z
+        `;
+        document.getElementById('front-perimeter').setAttribute('d', mlD);
+        document.getElementById('back-perimeter').setAttribute('d', mlD);
+        document.getElementById('ml-outline-f').setAttribute('d', mlD);
+        document.getElementById('ml-outline-b').setAttribute('d', mlD);
+
+        const sL = `M ${475 - m.dw} 534 L ${361.5 - m.dw} 677.5 L ${361.5 - m.dw} ${947 + m.dh} L ${475 - m.dw} ${947 + m.dh} Z`;
+        const sR = `M ${845 + m.dw} 534 L ${958.5 + m.dw} 677.5 L ${958.5 + m.dw} ${947 + m.dh} L ${845 + m.dw} ${947 + m.dh} Z`;
+        document.getElementById('ml-sleeve-l-f').setAttribute('d', sL);
+        document.getElementById('ml-sleeve-r-f').setAttribute('d', sR);
+        document.getElementById('ml-sleeve-l-b').setAttribute('d', sL);
+        document.getElementById('ml-sleeve-r-b').setAttribute('d', sR);
+      }
+
+      // Update garment colors based on colorPicker
+      updateGarmentColors(colorPicker.value);
+
+      // Refresh positions of placed designs
+      updateAllLayersPosition();
+    }
+
+    function updateAllLayersPosition() {
+      const m = getMetrics();
+      ['front', 'back'].forEach(side => {
+        layersData[currentModel][side].forEach(layer => {
+          const origWpx = layer.realW * m.pxPerCmX;
+          const origHpx = layer.realH * m.pxPerCmX;
+          const rotRad = (layer.rotation || 0) * Math.PI / 180;
+          layer.w = origWpx * Math.abs(Math.cos(rotRad)) + origHpx * Math.abs(Math.sin(rotRad));
+          layer.h = origWpx * Math.abs(Math.sin(rotRad)) + origHpx * Math.abs(Math.cos(rotRad));
+
+          if (layer.relCenterX !== undefined && layer.relCenterY !== undefined) {
+            const cx = m.torsoLeftPx + (layer.relCenterX * m.torsoWidthPx);
+            const cy = m.torsoTopPx + (layer.relCenterY * m.torsoHeightPx);
+            layer.x = cx - (layer.w / 2);
+            layer.y = cy - (layer.h / 2);
+          }
+        });
+      });
+      renderLayers();
+    }
+
+    // Interactive Layer Rendering & Ghost Projections
+    function renderLayers() {
+      document.querySelectorAll('.design-layer, .ghost-layer').forEach(el => el.remove());
+      const m = getMetrics();
+      const torsoOffset = 450; // Offset between Front and Back
+
+      const renderSide = (side) => {
+        layersData[currentModel][side].forEach(layer => {
+          const isBack = side === 'back';
+          const visualX = isBack ? layer.x + torsoOffset : layer.x;
+
+          const el = document.createElement('div');
+          el.id = layer.id;
+          el.className = 'design-layer';
+          el.dataset.side = side;
+          el.style.left = visualX + 'px';
+          el.style.top = layer.y + 'px';
+          el.style.width = layer.w + 'px';
+          el.style.height = layer.h + 'px';
+
+          const origWpx = layer.realW * m.pxPerCmX;
+          const origHpx = layer.realH * m.pxPerCmX;
+
+          const img = document.createElement('img');
+          img.src = layer.imgSrc;
+          img.draggable = false;
+          img.style.position = 'absolute';
+          img.style.width = origWpx + 'px';
+          img.style.height = origHpx + 'px';
+          img.style.left = ((layer.w - origWpx) / 2) + 'px';
+          img.style.top = ((layer.h - origHpx) / 2) + 'px';
+          img.style.transform = `rotate(${layer.rotation || 0}deg)`;
+          img.style.pointerEvents = 'none';
+          el.appendChild(img);
+
+          // Selection border
+          const borderIndicator = document.createElement('div');
+          borderIndicator.className = 'layer-border';
+          borderIndicator.style.position = 'absolute';
+          borderIndicator.style.width = origWpx + 'px';
+          borderIndicator.style.height = origHpx + 'px';
+          borderIndicator.style.left = ((layer.w - origWpx) / 2) + 'px';
+          borderIndicator.style.top = ((layer.h - origHpx) / 2) + 'px';
+          borderIndicator.style.transform = `rotate(${layer.rotation || 0}deg)`;
+          borderIndicator.style.border = (layer.id === activeLayerId) ? '2px dashed var(--primary)' : 'none';
+          borderIndicator.style.pointerEvents = 'none';
+          el.appendChild(borderIndicator);
+
+          // Dimension Tag
+          if (layer.id === activeLayerId) {
+            const tag = document.createElement('div');
+            tag.className = 'dim-tag';
+            tag.innerText = `${formatUnit(layer.realW)} × ${formatUnit(layer.realH)}`;
+            el.appendChild(tag);
+          }
+
+          el.addEventListener('mousedown', layerDragStart);
+          el.addEventListener('touchstart', layerDragStart, { passive: false });
+          designWrapper.appendChild(el);
+        });
+      };
+
+      renderSide('front');
+      renderSide('back');
+
+      highlightActiveLayer();
+      update360Wrap();
+      updateCalculator();
+    }
+
+    // 360 Wrap Realtime Projection
+    function update360Wrap() {
+      document.querySelectorAll('.ghost-layer').forEach(g => g.remove());
+      const m = getMetrics();
+      const torsoOffset = 450;
+
+      const processSide = (side) => {
+        layersData[currentModel][side].forEach(layer => {
+          const el = document.getElementById(layer.id);
+          if (!el) return;
+
+          if (!layer.envolver) {
+            el.style.clipPath = 'none';
+            return;
+          }
+
+          let overflowLeft = Math.max(0, m.torsoLeftPx - layer.x);
+          let overflowRight = Math.max(0, (layer.x + layer.w) - (m.torsoLeftPx + m.torsoWidthPx));
+
+          if (overflowLeft >= layer.w) overflowLeft = layer.w;
+          if (overflowRight >= layer.w) overflowRight = layer.w;
+
+          if (overflowLeft + overflowRight >= layer.w) {
+            el.style.clipPath = 'none';
+            return;
+          }
+
+          el.style.clipPath = `inset(0px ${overflowRight}px 0px ${overflowLeft}px)`;
+
+          const isBack = side === 'back';
+          const visualX = isBack ? layer.x + torsoOffset : layer.x;
+
+          const createGhost = (clipL, clipR, offsetX) => {
+            const ghost = el.cloneNode(true);
+            ghost.id = layer.id + '-ghost';
+            ghost.className = 'ghost-layer';
+            ghost.style.left = (visualX + offsetX) + 'px';
+            ghost.style.top = layer.y + 'px';
+            ghost.style.clipPath = `inset(0px ${clipR}px 0px ${clipL}px)`;
+            ghost.dataset.originalId = layer.id;
+            ghost.dataset.side = side;
+
+            const tag = ghost.querySelector('.dim-tag');
+            if (tag) tag.remove();
+
+            ghost.addEventListener('mousedown', layerDragStart);
+            ghost.addEventListener('touchstart', layerDragStart, { passive: false });
+            designWrapper.appendChild(ghost);
+          };
+
+          if (side === 'front') {
+            if (overflowLeft > 0) createGhost(0, layer.w - overflowLeft, torsoOffset + m.torsoWidthPx);
+            if (overflowRight > 0) createGhost(layer.w - overflowRight, 0, torsoOffset - m.torsoWidthPx);
+          } else {
+            if (overflowLeft > 0) createGhost(0, layer.w - overflowLeft, -torsoOffset + m.torsoWidthPx);
+            if (overflowRight > 0) createGhost(layer.w - overflowRight, 0, -torsoOffset - m.torsoWidthPx);
+          }
+        });
+      };
+
+      processSide('front');
+      processSide('back');
+    }
+
+    // Active layer properties binding
+    function highlightActiveLayer() {
+      const layerControls = document.getElementById('layer-controls');
+      const activeLayer = findLayer(activeLayerId);
+
+      if (activeLayer) {
+        layerControls.style.opacity = '1';
+        layerControls.style.pointerEvents = 'auto';
+        btnDeleteLayer.style.opacity = '1';
+        btnDeleteLayer.style.pointerEvents = 'auto';
+
+        designScaleSlider.value = activeLayer.realW;
+        designRotationSlider.value = activeLayer.rotation || 0;
+        document.getElementById('val-scale').innerText = formatUnit(activeLayer.realW);
+        document.getElementById('val-rotation').innerText = `${activeLayer.rotation || 0}°`;
+        switchEnvolver.checked = activeLayer.envolver || false;
+      } else {
+        layerControls.style.opacity = '0.4';
+        layerControls.style.pointerEvents = 'none';
+        btnDeleteLayer.style.opacity = '0.4';
+        btnDeleteLayer.style.pointerEvents = 'none';
+        switchEnvolver.checked = false;
+      }
+    }
+
+    function findLayer(id) {
+      if (!id) return null;
+      for (const side of ['front', 'back']) {
+        const found = layersData[currentModel][side].find(l => l.id === id);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    // Drag and Drop Layer Positioning
+    let isDragging = false;
+    let dragStartX, dragStartY, dragStartLeft, dragStartTop;
+
+    function layerDragStart(e) {
+      if (e.altKey || isHandActive || e.button === 1) return;
+
+      let target = e.currentTarget;
+      let targetId = target.classList.contains('ghost-layer') ? target.dataset.originalId : target.id;
+      
+      activeLayerId = targetId;
+      currentSide = target.dataset.side;
+
+      const layer = findLayer(activeLayerId);
+      if (!layer) return;
+
+      isDragging = true;
+      const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+      const clientY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+
+      dragStartX = clientX;
+      dragStartY = clientY;
+      dragStartLeft = layer.x;
+      dragStartTop = layer.y;
+
+      highlightActiveLayer();
+      renderLayers();
+
+      if (e.cancelable && !e.type.startsWith('touch')) e.preventDefault();
+      e.stopPropagation();
+    }
+
+    function layerDragMove(e) {
+      if (!isDragging || !activeLayerId) return;
+      if (e.cancelable) e.preventDefault();
+
+      const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+      const clientY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+
+      const dx = (clientX - dragStartX) / zoom;
+      const dy = (clientY - dragStartY) / zoom;
+
+      const layer = findLayer(activeLayerId);
+      if (!layer) return;
+
+      layer.x = dragStartLeft + dx;
+      layer.y = dragStartTop + dy;
+
+      const m = getMetrics();
+      const torsoOffset = 450;
+
+      // Handle 360 jump crossing the midpoint
+      if (layer.envolver) {
+        let visualCenterX = layer.x + (layer.w / 2);
+        if (currentSide === 'back') visualCenterX += torsoOffset;
+        const midline = 450;
+
+        if (currentSide === 'front' && visualCenterX > midline) {
+          layersData[currentModel].front = layersData[currentModel].front.filter(l => l.id !== layer.id);
+          layersData[currentModel].back.push(layer);
+          layer.x -= torsoOffset;
+          dragStartLeft -= torsoOffset;
+          currentSide = 'back';
+        } else if (currentSide === 'back' && visualCenterX < midline) {
+          layersData[currentModel].back = layersData[currentModel].back.filter(l => l.id !== layer.id);
+          layersData[currentModel].front.push(layer);
+          layer.x += torsoOffset;
+          dragStartLeft += torsoOffset;
+          currentSide = 'front';
+        }
+      }
+
+      const el = document.getElementById(layer.id);
+      if (el) {
+        const visualX = currentSide === 'back' ? layer.x + torsoOffset : layer.x;
+        el.style.left = visualX + 'px';
+        el.style.top = layer.y + 'px';
+      }
+
+      update360Wrap();
+    }
+
+    function layerDragEnd() {
+      if (isDragging && activeLayerId) {
+        const layer = findLayer(activeLayerId);
+        if (layer) {
+          const m = getMetrics();
+          const cx = layer.x + (layer.w / 2);
+          const cy = layer.y + (layer.h / 2);
+          layer.relCenterX = (cx - m.torsoLeftPx) / m.torsoWidthPx;
+          layer.relCenterY = (cy - m.torsoTopPx) / m.torsoHeightPx;
+        }
+      }
+      isDragging = false;
+    }
+
+    window.addEventListener('mousemove', layerDragMove, { passive: false });
+    window.addEventListener('touchmove', layerDragMove, { passive: false });
+    window.addEventListener('mouseup', layerDragEnd);
+    window.addEventListener('touchend', layerDragEnd);
+
+    // Slider Controls for Layer
+    designScaleSlider.addEventListener('input', () => {
+      const layer = findLayer(activeLayerId);
+      if (!layer) return;
+
+      const newW = parseFloat(designScaleSlider.value);
+      layer.realW = newW;
+      layer.realH = newW * layer.aspect;
+      document.getElementById('val-scale').innerText = formatUnit(newW);
+
+      const m = getMetrics();
+      const origWpx = layer.realW * m.pxPerCmX;
+      const origHpx = layer.realH * m.pxPerCmX;
+      const rotRad = (layer.rotation || 0) * Math.PI / 180;
+
+      const oldW = layer.w;
+      const oldH = layer.h;
+      layer.w = origWpx * Math.abs(Math.cos(rotRad)) + origHpx * Math.abs(Math.sin(rotRad));
+      layer.h = origWpx * Math.abs(Math.sin(rotRad)) + origHpx * Math.abs(Math.cos(rotRad));
+
+      layer.x -= (layer.w - oldW) / 2;
+      layer.y -= (layer.h - oldH) / 2;
+
+      renderLayers();
+    });
+
+    designRotationSlider.addEventListener('input', () => {
+      const layer = findLayer(activeLayerId);
+      if (!layer) return;
+
+      const rot = parseInt(designRotationSlider.value);
+      layer.rotation = rot;
+      document.getElementById('val-rotation').innerText = `${rot}°`;
+
+      const m = getMetrics();
+      const origWpx = layer.realW * m.pxPerCmX;
+      const origHpx = layer.realH * m.pxPerCmX;
+      const rotRad = rot * Math.PI / 180;
+
+      const cx = layer.x + layer.w / 2;
+      const cy = layer.y + layer.h / 2;
+
+      layer.w = origWpx * Math.abs(Math.cos(rotRad)) + origHpx * Math.abs(Math.sin(rotRad));
+      layer.h = origWpx * Math.abs(Math.sin(rotRad)) + origHpx * Math.abs(Math.cos(rotRad));
+
+      layer.x = cx - layer.w / 2;
+      layer.y = cy - layer.h / 2;
+
+      renderLayers();
+    });
+
+    switchEnvolver.addEventListener('change', () => {
+      const layer = findLayer(activeLayerId);
+      if (layer) {
+        layer.envolver = switchEnvolver.checked;
+        update360Wrap();
+      }
+    });
+
+    btnDeleteLayer.addEventListener('click', () => {
+      if (!activeLayerId) return;
+      ['front', 'back'].forEach(side => {
+        layersData[currentModel][side] = layersData[currentModel][side].filter(l => l.id !== activeLayerId);
+      });
+      activeLayerId = null;
+      renderLayers();
+    });
+
+    // Deselect click on stage
+    mockupStage.addEventListener('mousedown', (e) => {
+      if (e.target === mockupStage || e.target === mockupContainer || e.target === designWrapper) {
+        activeLayerId = null;
+        highlightActiveLayer();
+        renderLayers();
+      }
+    });
+
+    // Realtime DTF Area and Cost Calculation
+    function updateCalculator() {
+      const pricePerMeter = parseFloat(dtfPriceInput.value) || 0;
+      const DTF_AREA_PER_METER = 5800; // 58cm printable width x 100cm
+      let totalArea = 0;
+
+      ['front', 'back'].forEach(side => {
+        layersData[currentModel][side].forEach(layer => {
+          totalArea += (layer.realW * layer.realH);
+        });
+      });
+
+      const totalCost = (totalArea / DTF_AREA_PER_METER) * pricePerMeter;
+      document.getElementById('dtf-total-area').innerText = `${totalArea.toFixed(1)} cm²`;
+      document.getElementById('dtf-total-cost').innerText = `$${totalCost.toFixed(2)}`;
+    }
+    dtfPriceInput.addEventListener('input', updateCalculator);
+
+    // PNG Auto-Crop on Alpha to remove dead transparent margins
+    function autoCropAlpha(src, callback) {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imgData.data;
+        let minX = canvas.width, minY = canvas.height, maxX = -1, maxY = -1;
+
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const alpha = data[(y * canvas.width + x) * 4 + 3];
+            if (alpha > 5) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        if (maxX === -1) {
+          callback(src, img.width);
+          return;
+        }
+
+        const cropW = maxX - minX + 1;
+        const cropH = maxY - minY + 1;
+        const cropCanvas = document.createElement('canvas');
+        cropCanvas.width = cropW;
+        cropCanvas.height = cropH;
+        cropCanvas.getContext('2d').drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+
+        callback(cropCanvas.toDataURL('image/png'), cropW);
+      };
+      img.src = src;
+    }
+
+    // Process Uploaded Image Files
+    function handleFiles(files) {
+      const fileList = Array.from(files).filter(f => f.type === 'image/png');
+      if (fileList.length === 0) return;
+
+      fileList.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          autoCropAlpha(e.target.result, (croppedDataUrl, cropWidth) => {
+            const img = new Image();
+            img.onload = () => {
+              const aspect = img.height / img.width;
+              layerCounter++;
+              const newId = `layer-${layerCounter}`;
+
+              const m = getMetrics();
+              let targetWidthCm = Math.min(28, Math.max(10, cropWidth / DPI_FACTOR));
+              const initialW = targetWidthCm * m.pxPerCmX;
+              const initialH = initialW * aspect;
+
+              const offset = index * 25;
+              const initialX = m.torsoLeftPx + (m.torsoWidthPx - initialW) / 2 + offset;
+              const initialY = m.torsoTopPx + (m.torsoHeightPx - initialH) / 3 + offset;
+
+              const newLayer = {
+                id: newId,
+                name: file.name.replace(/\.[^/.]+$/, ""),
+                imgSrc: croppedDataUrl,
+                x: initialX,
+                y: initialY,
+                w: initialW,
+                h: initialH,
+                realW: targetWidthCm,
+                realH: targetWidthCm * aspect,
+                aspect: aspect,
+                rotation: 0,
+                envolver: false,
+                relCenterX: ((initialX + initialW/2) - m.torsoLeftPx) / m.torsoWidthPx,
+                relCenterY: ((initialY + initialH/2) - m.torsoTopPx) / m.torsoHeightPx
+              };
+
+              layersData[currentModel][currentSide].push(newLayer);
+              activeLayerId = newId;
+              renderLayers();
+            };
+            img.src = croppedDataUrl;
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    uploadInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+      uploadInput.value = null;
+    });
+
+    // Drag and Drop files onto workspace
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files) {
+        handleFiles(e.dataTransfer.files);
+      }
+    });
+
+    // =========================================================================
+    // EXPORT ENGINE (300 DPI Real Binary pHYs Injection & Transparent Trim)
+    // =========================================================================
+    const crcTable = new Int32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[i] = c;
+    }
+    function crc32(buf) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < buf.length; i++) crc = crcTable[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+      return crc ^ 0xFFFFFFFF;
+    }
+
+    // Creates PNG pHYs chunk for 300 DPI (approx 11811 pixels per meter)
+    function createPhysChunk300DPI() {
+      const ppm = 11811;
+      const chunk = new Uint8Array(21);
+      chunk[0] = 0; chunk[1] = 0; chunk[2] = 0; chunk[3] = 9; // length 9
+      chunk[4] = 112; chunk[5] = 72; chunk[6] = 89; chunk[7] = 115; // "pHYs"
+      chunk[8] = (ppm >>> 24) & 0xFF; chunk[9] = (ppm >>> 16) & 0xFF;
+      chunk[10] = (ppm >>> 8) & 0xFF; chunk[11] = ppm & 0xFF; // X axis
+      chunk[12] = (ppm >>> 24) & 0xFF; chunk[13] = (ppm >>> 16) & 0xFF;
+      chunk[14] = (ppm >>> 8) & 0xFF; chunk[15] = ppm & 0xFF; // Y axis
+      chunk[16] = 1; // Unit meter
+      const crc = crc32(chunk.subarray(4, 17));
+      chunk[17] = (crc >>> 24) & 0xFF; chunk[18] = (crc >>> 16) & 0xFF;
+      chunk[19] = (crc >>> 8) & 0xFF; chunk[20] = crc & 0xFF;
+      return chunk;
+    }
+
+    function injectPhysDpi(base64Png) {
+      const parts = base64Png.split(',');
+      const binary = atob(parts[1]);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+      let offset = 8;
+      while (offset < bytes.length) {
+        const length = (bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3];
+        const type = String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
+        if (type === 'IHDR') {
+          const physChunk = createPhysChunk300DPI();
+          const insertIdx = offset + 12 + length;
+          const newBytes = new Uint8Array(bytes.length + physChunk.length);
+          newBytes.set(bytes.subarray(0, insertIdx), 0);
+          newBytes.set(physChunk, insertIdx);
+          newBytes.set(bytes.subarray(insertIdx), insertIdx + physChunk.length);
+          let newBin = '';
+          for (let b = 0; b < newBytes.length; b++) newBin += String.fromCharCode(newBytes[b]);
+          return 'data:image/png;base64,' + btoa(newBin);
+        }
+        offset += 12 + length;
+      }
+      return base64Png;
+    }
+
+    // Generate Export Files for Given Layers with Accurate Seam Cutting and Separation
+    async function generateExportFiles(side, layersList, modelPrefix = '') {
+      const results = [];
+      const m = getMetrics();
+      const wantBordes = document.getElementById('switch-bordes').checked;
+      const wantSeparar = document.getElementById('switch-separar').checked;
+
+      for (const layer of layersList) {
+        await new Promise(resolve => {
+          const wPx = Math.round(layer.realW * DPI_FACTOR);
+          const hPx = Math.round(layer.realH * DPI_FACTOR);
+          const rotRad = (layer.rotation || 0) * Math.PI / 180;
+
+          const rotW = Math.round(Math.abs(wPx * Math.cos(rotRad)) + Math.abs(hPx * Math.sin(rotRad)));
+          const rotH = Math.round(Math.abs(wPx * Math.sin(rotRad)) + Math.abs(hPx * Math.cos(rotRad)));
+
+          const rotCanvas = document.createElement('canvas');
+          rotCanvas.width = rotW;
+          rotCanvas.height = rotH;
+          const ctx = rotCanvas.getContext('2d');
+
+          const img = new Image();
+          img.onload = () => {
+            ctx.save();
+            ctx.translate(rotW / 2, rotH / 2);
+            ctx.rotate(rotRad);
+            ctx.drawImage(img, -wPx / 2, -hPx / 2, wPx, hPx);
+            ctx.restore();
+
+            // Calculate precise cutting coordinates along garment side seams in 300 DPI pixels
+            const screenToDpi = DPI_FACTOR / m.pxPerCmX;
+            // Seam lines in screen coordinates relative to layer X
+            const seamLeftScreen = m.torsoLeftPx - layer.x;
+            const seamRightScreen = (m.torsoLeftPx + m.torsoWidthPx) - layer.x;
+
+            const cutLeftDpi = seamLeftScreen * screenToDpi;
+            const cutRightDpi = seamRightScreen * screenToDpi;
+
+            const cuts = [];
+            // Check if design intersects left or right seam
+            if (cutLeftDpi > 10 && cutLeftDpi < rotW - 10) cuts.push(Math.round(cutLeftDpi));
+            if (cutRightDpi > 10 && cutRightDpi < rotW - 10) cuts.push(Math.round(cutRightDpi));
+            cuts.sort((a, b) => a - b);
+
+            // Determine seam line cut: if wrapping across side seam, identify the seam cut position
+            let seamCutX = null;
+            if (cuts.length > 0) {
+              seamCutX = cuts[0];
+            } else if (layer.envolver) {
+              // If fully wrapped or centered on a side seam, use midpoint
+              seamCutX = Math.round(rotW / 2);
+            }
+
+            const pushExportFile = (srcCanvas, suffix = '') => {
+              // Alpha auto-crop
+              const trimmedCanvas = document.createElement('canvas');
+              trimmedCanvas.width = srcCanvas.width;
+              trimmedCanvas.height = srcCanvas.height;
+              const tCtx = trimmedCanvas.getContext('2d');
+              tCtx.drawImage(srcCanvas, 0, 0);
+
+              const imgData = tCtx.getImageData(0, 0, trimmedCanvas.width, trimmedCanvas.height);
+              const data = imgData.data;
+              let minX = trimmedCanvas.width, minY = trimmedCanvas.height, maxX = -1, maxY = -1;
+
+              for (let y = 0; y < trimmedCanvas.height; y++) {
+                for (let x = 0; x < trimmedCanvas.width; x++) {
+                  if (data[(y * trimmedCanvas.width + x) * 4 + 3] > 10) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                  }
+                }
+              }
+
+              let outCanvas = trimmedCanvas;
+              if (maxX !== -1 && (maxX - minX + 1 < trimmedCanvas.width || maxY - minY + 1 < trimmedCanvas.height)) {
+                outCanvas = document.createElement('canvas');
+                outCanvas.width = maxX - minX + 1;
+                outCanvas.height = maxY - minY + 1;
+                outCanvas.getContext('2d').drawImage(trimmedCanvas, minX, minY, outCanvas.width, outCanvas.height, 0, 0, outCanvas.width, outCanvas.height);
+              }
+
+              let dataUrl = outCanvas.toDataURL('image/png');
+              dataUrl = injectPhysDpi(dataUrl);
+
+              const cmW = (outCanvas.width / DPI_FACTOR).toFixed(1);
+              const cmH = (outCanvas.height / DPI_FACTOR).toFixed(1);
+              const fileName = `${cmW}x${cmH}cm_${layer.name || 'Diseno'}${suffix}_${side}_TM_STORE_300DPI.png`;
+
+              results.push({ name: fileName, url: dataUrl });
+            };
+
+            // CASO A: SEPARAR CAPAS AL EXPORTAR
+            // Si tiene corte por costura o envolver 360, exporta un archivo para un lado (Frente) y otro para el otro (Espalda)
+            if (wantSeparar && seamCutX !== null) {
+              const part1W = seamCutX;
+              const part2W = rotW - seamCutX;
+
+              if (part1W > 5) {
+                const c1 = document.createElement('canvas');
+                c1.width = part1W;
+                c1.height = rotH;
+                c1.getContext('2d').drawImage(rotCanvas, 0, 0, part1W, rotH, 0, 0, part1W, rotH);
+                pushExportFile(c1, '_Lado_A');
+              }
+              if (part2W > 5) {
+                const c2 = document.createElement('canvas');
+                c2.width = part2W;
+                c2.height = rotH;
+                c2.getContext('2d').drawImage(rotCanvas, seamCutX, 0, part2W, rotH, 0, 0, part2W, rotH);
+                pushExportFile(c2, '_Lado_B');
+              }
+            }
+            // CASO B: CORTAR EN COSTURAS LATERALES (Corta exactamente por la costura y agrega espacio de separación en el medio)
+            else if (wantBordes && seamCutX !== null) {
+              const gap = Math.round(DPI_FACTOR * 1.5); // 1.5 cm de separación en la costura
+              const cutCanvas = document.createElement('canvas');
+              cutCanvas.width = rotW + gap;
+              cutCanvas.height = rotH;
+              const cCtx = cutCanvas.getContext('2d');
+
+              const leftW = seamCutX;
+              const rightW = rotW - seamCutX;
+
+              // Dibuja la primera mitad (hasta la costura)
+              cCtx.drawImage(rotCanvas, 0, 0, leftW, rotH, 0, 0, leftW, rotH);
+              // Dibuja la segunda mitad dejando el hueco de separación en medio
+              cCtx.drawImage(rotCanvas, leftW, 0, rightW, rotH, leftW + gap, 0, rightW, rotH);
+
+              pushExportFile(cutCanvas, '_costura_separada');
+            }
+            // CASO C: Exportación normal 1:1
+            else {
+              pushExportFile(rotCanvas);
+            }
+
+            resolve();
+          };
+          img.src = layer.imgSrc;
+        });
+      }
+      return results;
+    }
+
+    // Download Trigger
+    downloadBtn.addEventListener('click', async () => {
+      let allFiles = [];
+
+      // Gather current
+      allFiles = allFiles.concat(await generateExportFiles('FRENTE', layersData[currentModel].front));
+      allFiles = allFiles.concat(await generateExportFiles('ESPALDA', layersData[currentModel].back));
+
+      // Gather from saved configs if any
+      for (const s of savedShirts) {
+        allFiles = allFiles.concat(await generateExportFiles('FRENTE', s.front, s.name));
+        allFiles = allFiles.concat(await generateExportFiles('ESPALDA', s.back, s.name));
+      }
+
+      if (allFiles.length === 0) {
+        alert('No hay estampados para descargar. Añade o carga un diseño primero.');
+        return;
+      }
+
+      const originalBtnText = downloadBtn.innerHTML;
+      downloadBtn.innerHTML = '<span class="spinner"></span> Generando a 300 DPI...';
+      downloadBtn.style.pointerEvents = 'none';
+
+      await new Promise(r => setTimeout(r, 60));
+
+      if (switchZip.checked) {
+        const zip = new JSZip();
+        allFiles.forEach(file => {
+          const b64 = file.url.split(',')[1];
+          zip.file(file.name, b64, { base64: true });
+        });
+        const zipContent = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(zipContent);
+        a.download = 'TM_STORE_Disenos_DTF_300DPI.zip';
+        a.click();
+      } else {
+        for (let i = 0; i < allFiles.length; i++) {
+          const file = allFiles[i];
+          const a = document.createElement('a');
+          a.download = file.name;
+          a.href = file.url;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          if (i < allFiles.length - 1) {
+            await new Promise(r => setTimeout(r, 600));
+          }
+        }
+      }
+
+      downloadBtn.innerHTML = originalBtnText;
+      downloadBtn.style.pointerEvents = 'auto';
+    });
+
+    // Initial Sample Graphic Creation
+    function createInitialDemoGraphic() {
+      const demoCanvas = document.createElement('canvas');
+      demoCanvas.width = 600;
+      demoCanvas.height = 600;
+      const ctx = demoCanvas.getContext('2d');
+
+      // Graphic Artwork: Urban Typography & Emblem
+      ctx.fillStyle = '#0055ff';
+      ctx.beginPath();
+      ctx.arc(300, 300, 260, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 96px "Bebas Neue", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TM STORE', 300, 240);
+
+      ctx.fillStyle = '#ff4757';
+      ctx.font = 'bold 130px "Bebas Neue", sans-serif';
+      ctx.fillText('STUDIO PRO', 300, 340);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 24px "Inter", sans-serif';
+      ctx.fillText('DTF HIGH RESOLUTION 300 DPI', 300, 420);
+
+      return demoCanvas.toDataURL('image/png');
+    }
+
+    // App Initialization
+    window.addEventListener('load', () => {
+      drawGeometry();
+      updateGarmentColors('#0f172a');
+
+      // Load initial graphic
+      const samplePng = createInitialDemoGraphic();
+      const m = getMetrics();
+      const targetCm = 24;
+      const initialW = targetCm * m.pxPerCmX;
+      const initialH = initialW;
+
+      const newLayer = {
+        id: 'layer-sample',
+        name: 'TM_STORE_Logo',
+        imgSrc: samplePng,
+        x: m.torsoLeftPx + (m.torsoWidthPx - initialW) / 2,
+        y: m.torsoTopPx + 110,
+        w: initialW,
+        h: initialH,
+        realW: targetCm,
+        realH: targetCm,
+        aspect: 1,
+        rotation: 0,
+        envolver: true,
+        relCenterX: 0.5,
+        relCenterY: 0.35
+      };
+
+      layersData[currentModel].front.push(newLayer);
+      activeLayerId = 'layer-sample';
+      renderLayers();
+    });
+
+  })();
+  </script>
+</body>
+</html>

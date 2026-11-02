@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trama de Semitonos - ArmaTuPliego</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #0a1128;
+      color: #1f2937;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .top-nav {
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 15px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #374151;
+      text-decoration: none;
+    }
+
+    .main-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      width: 100%;
+      max-width: 900px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 15px;
+      align-items: center;
+    }
+
+    .btn-black {
+      background: #000000;
+      color: #ffffff;
+      border: none;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-radius: 2px;
+      width: 100%;
+      text-transform: uppercase;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #374151;
+      text-transform: uppercase;
+    }
+
+    .field-group input[type="number"], .field-group input[type="text"] {
+      border: 1px solid #d1d5db;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      border-radius: 2px;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .color-preview-box {
+      height: 32px;
+      border: 1px solid #d1d5db;
+      border-radius: 2px;
+      background: #ffffff;
+    }
+
+    .sub-text {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin: 10px 0;
+    }
+
+    .slider-container {
+      margin: 15px 0 20px 0;
+    }
+
+    .slider-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .slider-container input[type="range"] {
+      width: 100%;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border: 1.5px solid #000000;
+      color: #000000;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      cursor: pointer;
+      border-radius: 2px;
+      text-transform: uppercase;
+    }
+
+    .preview-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      width: 100%;
+      max-width: 900px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .preview-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      color: #374151;
+    }
+
+    .preview-box {
+      width: 100%;
+      height: 620px;
+      background-color: #f9f9f9;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      cursor: crosshair;
+    }
+
+    .status-bar {
+      margin-top: 15px;
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    #fileInput { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="top-nav">
+    <a href="index.html" class="btn-back">
+      <i class="fa-solid fa-arrow-left"></i> Volver a ArmaTuPliego
+    </a>
+  </div>
+
+  <div class="main-card">
+    <div class="controls-grid">
+      <button class="btn-black" id="btnUpload">SUBIR IMAGEN</button>
+      
+      <div class="field-group">
+        <label>ANCHO (CM)</label>
+        <input type="number" id="widthCm" step="0.1" value="28" />
+      </div>
+
+      <div class="field-group">
+        <label>ALTO (CM)</label>
+        <input type="number" id="heightCm" step="0.1" value="28" />
+      </div>
+    </div>
+
+    <p class="sub-text">Haz clic en la vista previa para elegir el color de fondo</p>
+
+    <div class="controls-grid">
+      <div></div>
+      <div class="field-group">
+        <label>COLOR ELEGIDO</label>
+        <div id="colorPreview" class="color-preview-box"></div>
+      </div>
+
+      <div class="field-group">
+        <label>HEX (EDITABLE)</label>
+        <input type="text" id="hexInput" value="#ffffff" />
+      </div>
+    </div>
+
+    <div class="slider-container">
+      <span class="slider-label" id="sizeLabel">LIMPIEZA DE BLOQUES: 20</span>
+      <input type="range" id="sizeSlider" min="1" max="20" step="1" value="20" />
+    </div>
+
+    <div class="action-buttons">
+      <button class="btn-outline" id="btnApply">APLICAR TRAMA</button>
+      <button class="btn-outline" id="btnDownload">DESCARGAR PNG</button>
+    </div>
+  </div>
+
+  <div class="preview-card">
+    <div class="preview-title">VISTA PREVIA</div>
+    <div class="preview-box">
+      <canvas id="halftoneCanvas"></canvas>
+    </div>
+    <div class="status-bar" id="statusBar">Sube una imagen para comenzar.</div>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp" />
+
+  <script>
+    const btnUpload = document.getElementById('btnUpload');
+    const fileInput = document.getElementById('fileInput');
+    const canvas = document.getElementById('halftoneCanvas');
+    const ctx = canvas.getContext('2d', { alpha: true, willReadFrequently: true });
+    
+    const sizeSlider = document.getElementById('sizeSlider');
+    const sizeLabel = document.getElementById('sizeLabel');
+    const hexInput = document.getElementById('hexInput');
+    const colorPreview = document.getElementById('colorPreview');
+    const statusBar = document.getElementById('statusBar');
+
+    let baseCanvas = null;
+    let selectedColor = "#ffffff";
+
+    btnUpload.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const img = new Image();
+        img.onload = () => {
+          baseCanvas = document.createElement('canvas');
+          baseCanvas.width = img.width;
+          baseCanvas.height = img.height;
+          const bCtx = baseCanvas.getContext('2d');
+          bCtx.drawImage(img, 0, 0);
+
+          canvas.width = img.width;
+          canvas.height = img.height;
+
+          renderHalftone();
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    sizeSlider.addEventListener('input', (e) => {
+      sizeLabel.innerText = `LIMPIEZA DE BLOQUES: ${e.target.value}`;
+      renderHalftone();
+    });
+
+    canvas.addEventListener('click', (e) => {
+      if (!baseCanvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+
+      const x = Math.floor((e.clientX - rect.left) * scaleX);
+      const y = Math.floor((e.clientY - rect.top) * scaleY);
+
+      const bCtx = baseCanvas.getContext('2d');
+      const pixel = bCtx.getImageData(x, y, 1, 1).data;
+
+      if (pixel[3] < 10) return;
+
+      const hex = "#" + ((1 << 24) + (pixel[0] << 16) + (pixel[1] << 8) + pixel[2]).toString(16).slice(1);
+      selectedColor = hex;
+      hexInput.value = hex;
+      colorPreview.style.backgroundColor = hex;
+
+      renderHalftone();
+    });
+
+    function we(e, t, n, i, a, o, r) {
+      const l = Math.floor(r / 2);
+      for (let s = 0; s < r; s += 1) {
+        const d = a + s - l;
+        if (!(d < 0 || d >= n))
+          for (let n = 0; n < r; n += 1) {
+            if (0 !== o[s * r + n]) continue;
+            const a = i + n - l;
+            a < 0 || a >= t || (e[d * t + a] = 0);
+          }
+      }
+    }
+
+    function generateHalftoneMask(height, width, sizeValue, separationValue, shiftValue) {
+      const o = Math.max(1, Math.round(sizeValue));
+      const r = Math.max(1, Math.round(separationValue));
+      const l = Math.round(shiftValue);
+
+      const coords = (() => {
+        const e = Math.max(3, Math.round(9));
+        const t = 0.5 * (e - 1);
+        const n = 0.5 * (e - 1);
+        const i = [];
+        for (let a = 0; a < e; a += 1)
+          for (let o = 0; o < e; o += 1) {
+            const e = o - t, r = a - n;
+            i.push([o, a, e * e + r * r]);
+          }
+        return i.sort((e, t) => e[2] - t[2]), { size: e, coords: i };
+      })();
+
+      const d = new Uint8Array(81).fill(1);
+      for (let e = 0; e < Math.min(o, coords.coords.length); e += 1) {
+        const [t, n] = coords.coords[e];
+        d[9 * n + t] = 0;
+      }
+
+      const c = r, p = l, u = -l, m = r, h = 0.5 * r, g = 0.5 * r;
+      const f = Math.max(1, Math.min(r, Math.abs(l) || r));
+      const x = Math.ceil((Math.max(width, height) + 2 * r) / f) + 6;
+
+      const mask = new Uint8Array(width * height).fill(1);
+
+      for (let n = -x; n <= x; n += 1) {
+        for (let i = -x; i <= x; i += 1) {
+          const a = Math.round(h + i * c + n * u);
+          const o = Math.round(g + i * p + n * m);
+          const r = Math.ceil(4.5);
+          if (!(a < -r || a >= width + r || o < -r || o >= height + r)) {
+            we(mask, width, height, a, o, d, 9);
+          }
+        }
+      }
+      return mask;
+    }
+
+    function renderHalftone() {
+      if (!baseCanvas) return;
+
+      const w = baseCanvas.width;
+      const h = baseCanvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(baseCanvas, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      const sliderVal = parseInt(sizeSlider.value, 10);
+
+      // Puntos finos sólidos
+      const fixedDotSize = 1;
+
+      // 1 = Separados (separación = 10)
+      // 20 = Juntos (separación = 0.5)
+      const separationVal = 10 - ((sliderVal - 1) * (9.5 / 19));
+      const shiftVal = 6;
+
+      const mask = generateHalftoneMask(h, w, fixedDotSize, separationVal, shiftVal);
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = y * w + x;
+          if (!mask[idx]) {
+            data[idx * 4 + 3] = 0;
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      statusBar.innerText = `Vista previa actualizada: ${w}×${h}px | Limpieza de bloques: ${sliderVal}`;
+    }
+
+    document.getElementById('btnApply').addEventListener('click', renderHalftone);
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      if (!baseCanvas) return;
+      const link = document.createElement('a');
+      link.download = `limpieza_bloques_${sizeSlider.value}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  </script>
+</body>
+</html>

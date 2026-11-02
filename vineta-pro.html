@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIÑETA PRO - DTF Studio</title>
+
+  <!-- Google Fonts: Bebas Neue e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Cropper.js CDN -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --accent-blue: #2563eb;
+      --accent-blue-hover: #1d4ed8;
+      --accent-purple: #7c3aed;
+      --accent-purple-hover: #6d28d9;
+      --font-title: 'Bebas Neue', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --black: #181818;
+      --white: #ffffff;
+      --gray-light: #f9f9f9;
+      --gray-border: #e0e0e0;
+      --gray-border-dark: #cccccc;
+      --canvas-bg: #ececec;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      background: #121212;
+      color: var(--black);
+      user-select: none;
+    }
+
+    /* Contenedor Principal */
+    .app-layout {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* BARRA LATERAL */
+    .sidebar {
+      width: 380px;
+      min-width: 380px;
+      max-width: 380px;
+      background: var(--white);
+      border-right: 1px solid var(--gray-border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 10;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+
+    .sidebar-header {
+      padding: 24px 24px 10px 24px;
+      flex-shrink: 0;
+      background: var(--white);
+    }
+
+    .brand-title {
+      font-family: var(--font-title);
+      font-size: 3.4rem;
+      line-height: 0.9;
+      color: var(--black);
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .brand-subtitle {
+      font-size: 0.95rem;
+      color: #666;
+      line-height: 1.35;
+      font-weight: 400;
+    }
+
+    /* Botón Regresar al Inicio */
+    .btn-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      background: var(--black);
+      color: var(--white);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      margin-top: 10px;
+      border: 1px solid #333;
+      transition: all 0.2s ease;
+      width: fit-content;
+    }
+    .btn-back-home:hover {
+      background: #2b2b2b;
+      border-color: #555;
+      transform: translateX(-2px);
+    }
+    .btn-back-home svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.2s ease;
+    }
+    .btn-back-home:hover svg {
+      transform: translateX(-3px);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--gray-border);
+      width: 100%;
+      margin: 14px 0;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      padding: 0 24px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 3px;
+    }
+
+    /* ACORDEONES */
+    .accordion-item {
+      border-bottom: 1px solid #ededed;
+    }
+
+    .accordion-header {
+      padding: 16px 0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: opacity 0.2s;
+    }
+    .accordion-header:hover {
+      opacity: 0.75;
+    }
+
+    .section-title {
+      font-family: var(--font-title);
+      font-size: 1.95rem;
+      color: var(--black);
+      letter-spacing: 0.5px;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .acc-icon {
+      font-size: 0.8rem;
+      color: var(--black);
+      transition: transform 0.2s ease;
+      font-weight: bold;
+    }
+    .accordion-item.active .acc-icon {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      padding-bottom: 22px;
+      animation: fadeIn 0.25s ease;
+    }
+    .accordion-item.active .accordion-body {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* BOTONES Y ENTRADAS */
+    .btn-black {
+      background: var(--black);
+      color: var(--white);
+      border: 1px solid var(--black);
+      padding: 13px 16px;
+      width: 100%;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.05rem;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .btn-black:hover {
+      background: #2a2a2a;
+    }
+    .btn-black:active {
+      transform: scale(0.99);
+    }
+
+    .text-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--gray-border-dark);
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: #333;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .text-input:focus {
+      border-color: var(--black);
+    }
+
+    .resolution-info {
+      display: none;
+      font-size: 0.92rem;
+      color: var(--black);
+      margin-top: 10px;
+      font-weight: 600;
+      background: var(--gray-light);
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--gray-border-dark);
+      text-align: center;
+    }
+
+    /* CONTROLES VIÑETA */
+    .ctrl-box {
+      background: var(--gray-light);
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--gray-border-dark);
+      margin-top: 10px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .ctrl-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .ctrl-value-input {
+      width: 55px;
+      text-align: right;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--black);
+      padding: 2px 4px;
+      border-radius: 4px;
+      outline: none;
+    }
+    .ctrl-value-input:hover, .ctrl-value-input:focus {
+      background: #e8e8e8;
+      border-bottom-color: var(--accent-blue);
+    }
+    .ctrl-value-input::-webkit-outer-spin-button,
+    .ctrl-value-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .range-slider {
+      width: 100%;
+      cursor: pointer;
+      height: 6px;
+      margin: 6px 0;
+      accent-color: var(--accent-blue);
+    }
+
+    .bg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--gray-light);
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--gray-border-dark);
+      margin-bottom: 10px;
+    }
+    .bg-row-inline {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-reset-color {
+      border: 1px solid var(--black);
+      background: var(--white);
+      color: var(--black);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-reset-color:hover {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .bg-selector-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .bg-swatch {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+      outline: none;
+    }
+    .bg-swatch:hover {
+      transform: scale(1.08);
+    }
+    .bg-swatch.active {
+      border: 3px solid var(--accent-blue);
+      transform: scale(1.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .bg-swatch.transparent {
+      background-image: conic-gradient(#bbb 90deg, #fff 90deg 180deg, #bbb 180deg 270deg, #fff 270deg);
+      background-size: 14px 14px;
+    }
+    .bg-swatch.black { background: #000; }
+    .bg-swatch.white { background: #fff; border-color: #ccc; }
+    .bg-swatch.grey { background: #777; }
+
+    /* SECCIÓN EXPORTAR */
+    .mini-checklist {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--black);
+      background: var(--gray-light);
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+      border: 1px solid var(--gray-border-dark);
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-blue {
+      background: var(--accent-blue);
+      color: var(--white);
+      border: none;
+      padding: 14px;
+      width: 100%;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1e40af;
+      transition: all 0.2s;
+    }
+    .btn-blue:hover {
+      background: #3b82f6;
+      box-shadow: 0 4px 0 var(--accent-blue);
+    }
+    .btn-blue:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .btn-send {
+      background: var(--accent-purple);
+      color: var(--white);
+      border: none;
+      padding: 14px;
+      width: 100%;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #5b21b6;
+      transition: all 0.2s;
+      margin-top: 10px;
+    }
+    .btn-send:hover {
+      background: #8b5cf6;
+      box-shadow: 0 4px 0 #6d28d9;
+    }
+    .btn-send:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .ctrl-hint {
+      font-size: 0.8rem;
+      color: #888;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* ÁREA DEL EDITOR (LIENZO) */
+    .editor-area {
+      flex: 1;
+      height: 100%;
+      background: var(--canvas-bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .control-panel {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .panel-group {
+      background: var(--white);
+      border-radius: 8px;
+      padding: 6px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+      display: flex;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #ccc;
+      background: var(--white);
+      color: var(--black);
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.15rem;
+      transition: background 0.15s;
+    }
+    .ctrl-btn:hover {
+      background: #eee;
+    }
+
+    .nav-dpad {
+      display: grid;
+      grid-template-columns: 32px 32px 32px;
+      grid-template-rows: 32px 32px;
+      gap: 4px;
+      justify-items: center;
+      align-items: center;
+      padding: 6px;
+    }
+    .nav-dpad .up { grid-column: 2; grid-row: 1; }
+    .nav-dpad .left { grid-column: 1; grid-row: 2; }
+    .nav-dpad .right { grid-column: 3; grid-row: 2; }
+    .nav-dpad .down { grid-column: 2; grid-row: 2; }
+
+    .preview-badge {
+      background: rgba(24,24,24,0.75);
+      color: var(--white);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+
+    .scroll-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      cursor: grab;
+      overflow: hidden;
+    }
+    .scroll-container:active {
+      cursor: grabbing;
+    }
+
+    /* Estado Inicial / Drag Drop */
+    .empty-state {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--white);
+      text-align: center;
+      cursor: pointer;
+      border: 3px dashed #777;
+      padding: 65px 80px;
+      border-radius: 16px;
+      background: rgba(24,24,24,0.92);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      transition: all 0.2s ease;
+    }
+    .empty-state:hover, .empty-state.dragover {
+      border-color: var(--white);
+      background: rgba(18,18,18,0.98);
+      transform: translate(-50%, -50%) scale(1.02);
+    }
+    .empty-state h3 {
+      font-family: var(--font-title);
+      font-size: 2.3rem;
+      letter-spacing: 0.5px;
+      font-weight: 400;
+    }
+    .empty-state p {
+      font-size: 1.1rem;
+      color: #aaa;
+    }
+
+    /* Contenedor del Lienzo con zoom/pan */
+    .viewport {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      box-shadow: 0 10px 45px rgba(0,0,0,0.35);
+      background: #fff;
+      display: none;
+      will-change: transform;
+    }
+    #preview-canvas {
+      display: block;
+    }
+
+    /* Overlay de Carga */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(18,18,18,0.85);
+      z-index: 99999;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      flex-direction: column;
+      text-align: center;
+      backdrop-filter: blur(3px);
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(255,255,255,0.2);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Modal de Recorte */
+    #crop-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 999999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .crop-dialog {
+      background: #fff;
+      padding: 26px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 820px;
+      width: 95vw;
+      max-height: 90vh;
+      overflow: hidden;
+    }
+    .crop-title {
+      font-family: var(--font-title);
+      font-size: 2.2rem;
+      color: var(--black);
+      margin-bottom: 4px;
+    }
+    .crop-container {
+      width: 100%;
+      height: 52vh;
+      background: #111;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0 20px 0;
+      border-radius: 4px;
+    }
+    .crop-container img {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    /* Mensajes Flotantes */
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: #181818;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 10000;
+      border: 1px solid #333;
+      pointer-events: none;
+    }
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Responsivo para móviles y tabletas */
+    @media (max-width: 920px) {
+      html, body {
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .app-layout {
+        flex-direction: column;
+        height: auto;
+      }
+      .sidebar {
+        width: 100%;
+        min-width: 100%;
+        max-width: 100%;
+        height: auto;
+        border-right: none;
+        box-shadow: none;
+      }
+      .sidebar-scroll {
+        overflow-y: visible;
+        padding-bottom: 20px;
+      }
+      .editor-area {
+        height: 70vh;
+        min-height: 480px;
+        border-top: 2px solid #222;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay de Procesamiento -->
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <h3 id="loading-text" style="font-size: 1.25rem; font-weight: 700; margin-bottom: 4px;">Procesando...</h3>
+    <p id="loading-sub" style="font-size: 0.95rem; color: #bbb;">Preparando archivo</p>
+  </div>
+
+  <!-- Modal de Recorte Cropper.js -->
+  <div id="crop-modal">
+    <div class="crop-dialog">
+      <h3 class="crop-title">RECORTAR IMAGEN</h3>
+      <p style="color: #666; font-size: 0.95rem;">Selecciona y ajusta el área que deseas conservar.</p>
+
+      <div class="crop-container">
+        <img id="crop-image" src="" alt="Recorte">
+      </div>
+
+      <div style="display: flex; gap: 14px; width: 100%; justify-content: flex-end;">
+        <button class="btn-black" style="background:#555; border-color:#555; width:auto; padding:10px 24px;" onclick="closeCropModal()">Cancelar</button>
+        <button class="btn-black" style="width:auto; padding:10px 26px;" onclick="applyCropModal()">Aplicar Recorte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notificaciones -->
+  <div id="toast" class="toast-msg">Mensaje</div>
+
+  <!-- Estructura Principal -->
+  <div class="app-layout">
+
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="index.html" class="btn-back-home" title="Volver al inicio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          REGRESAR AL INICIO
+        </a>
+        <h1 class="brand-title" style="margin-top: 14px;">VIÑETA PRO</h1>
+        <p class="brand-subtitle">Agrega una viñeta profesional a tus imágenes, lista para semitonar.</p>
+        <div class="divider"></div>
+      </div>
+
+      <div class="sidebar-scroll">
+
+        <!-- 01. ARCHIVO -->
+        <div class="accordion-item active">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            <h2 class="section-title">01. ARCHIVO</h2>
+            <span class="acc-icon">▼</span>
+          </div>
+          <div class="accordion-body">
+            <input type="file" id="file-upload" accept="image/*" style="display:none;">
+            <button class="btn-black" onclick="document.getElementById('file-upload').click()">+ SELECCIONAR IMAGEN</button>
+
+            <div style="display:flex; gap:10px; margin-top:12px;">
+              <input type="text" id="file-name-input" value="Ningún archivo" class="text-input" placeholder="Nombre del diseño">
+              <button class="btn-black" style="width:auto; padding:0 18px; font-size:1.1rem; font-family:var(--font-title);" onclick="openCropModal()">RECORTAR</button>
+            </div>
+
+            <div id="image-resolution-info" class="resolution-info">
+              <span id="res-px">0 x 0 px</span> &nbsp;|&nbsp; <span id="res-cm">0.0 x 0.0 cm</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 02. VIÑETA -->
+        <div class="accordion-item active">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            <h2 class="section-title">02. VIÑETA</h2>
+            <span class="acc-icon">▼</span>
+          </div>
+          <div class="accordion-body">
+
+            <label style="font-size: 0.95rem; font-weight: 800; display: block; margin-bottom: 8px;">COLOR DE LA VIÑETA:</label>
+            <div class="bg-row bg-row-inline">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <input type="color" id="cfg-vcolor" value="#000000" style="width:38px; height:38px; border:1px solid #ccc; border-radius:6px; cursor:pointer; padding:0;">
+                <span id="vcolor-hex" style="font-size:0.95rem; font-weight:800;">#000000</span>
+              </div>
+              <button class="btn-reset-color" onclick="resetVignetteColor()">NEGRO</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="ctrl-box">
+              <div class="slider-header">
+                <span class="ctrl-label">EXTENSIÓN</span>
+                <input type="number" id="val-extension" class="ctrl-value-input" min="0" max="100" value="35">
+              </div>
+              <input type="range" id="cfg-extension" min="0" max="100" value="35" class="range-slider">
+            </div>
+
+            <div class="ctrl-box">
+              <div class="slider-header">
+                <span class="ctrl-label">FUERZA</span>
+                <input type="number" id="val-strength" class="ctrl-value-input" min="0" max="100" value="65">
+              </div>
+              <input type="range" id="cfg-strength" min="0" max="100" value="65" class="range-slider">
+            </div>
+
+            <div class="ctrl-box">
+              <div class="slider-header">
+                <span class="ctrl-label">DIFUMINADO</span>
+                <input type="number" id="val-feather" class="ctrl-value-input" min="0" max="100" value="60">
+              </div>
+              <input type="range" id="cfg-feather" min="0" max="100" value="60" class="range-slider">
+            </div>
+
+            <div class="ctrl-box">
+              <div class="slider-header">
+                <span class="ctrl-label">REDONDEZ</span>
+                <input type="number" id="val-roundness" class="ctrl-value-input" min="0" max="100" value="45">
+              </div>
+              <input type="range" id="cfg-roundness" min="0" max="100" value="45" class="range-slider">
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="bg-row">
+              <span style="font-weight:700; font-size:0.95rem;">VISTA PREVIA DEL FONDO:</span>
+              <div class="bg-selector-group">
+                <button class="bg-swatch transparent active" onclick="setPreviewBackground('transparent', this)" title="Transparente"></button>
+                <button class="bg-swatch black" onclick="setPreviewBackground('black', this)" title="Negro"></button>
+                <button class="bg-swatch grey" onclick="setPreviewBackground('grey', this)" title="Gris"></button>
+                <button class="bg-swatch white" onclick="setPreviewBackground('white', this)" title="Blanco"></button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 03. EXPORTAR -->
+        <div class="accordion-item active">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            <h2 class="section-title">03. EXPORTAR</h2>
+            <span class="acc-icon">▼</span>
+          </div>
+          <div class="accordion-body">
+            <div class="mini-checklist">PNG • 300 DPI • LISTO PARA SEMITONAR</div>
+            <button class="btn-blue" onclick="exportPng300DPI()">DESCARGAR PNG 300 DPI</button>
+            <p class="ctrl-hint">Guarda la imagen procesada a resolución completa con metadatos de impresión.</p>
+          </div>
+        </div>
+
+        <div style="height: 40px;"></div>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE EDICIÓN / LIENZO -->
+    <main class="editor-area">
+      <!-- Controles de navegación y zoom -->
+      <div class="control-panel">
+        <div class="panel-group">
+          <button class="ctrl-btn" onclick="adjustZoom(-0.1)" title="Alejar">－</button>
+          <button class="ctrl-btn" onclick="resetView()" title="Centrar">C</button>
+          <button class="ctrl-btn" onclick="adjustZoom(0.1)" title="Acercar">＋</button>
+        </div>
+
+        <div class="panel-group nav-dpad">
+          <button class="ctrl-btn up" onclick="panCanvas(0, 50)" title="Arriba">↑</button>
+          <button class="ctrl-btn left" onclick="panCanvas(50, 0)" title="Izquierda">←</button>
+          <button class="ctrl-btn right" onclick="panCanvas(-50, 0)" title="Derecha">→</button>
+          <button class="ctrl-btn down" onclick="panCanvas(0, -50)" title="Abajo">↓</button>
+        </div>
+
+        <div class="preview-badge" id="mode-badge">MODO: ESCRITORIO</div>
+      </div>
+
+      <!-- Contenedor con Paneo y Arrastre -->
+      <div class="scroll-container" id="scroll-container">
+        <!-- Estado inicial cuando no hay imagen cargada -->
+        <div id="empty-state" class="empty-state" onclick="document.getElementById('file-upload').click()">
+          <h3>SUBE TU ARCHIVO O PÉGALO AQUÍ</h3>
+          <p>Haz clic, arrastra tu imagen o presiona CTRL + V para comenzar.</p>
+        </div>
+
+        <!-- Viewport que contiene el lienzo transformado -->
+        <div id="viewport" class="viewport">
+          <canvas id="preview-canvas"></canvas>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    /* ========================================================================
+       CONSTANTES Y ESTADO GLOBAL
+       ======================================================================== */
+    const EXPORT_PPI = 300;
+    let originalImage = null;
+    let currentZoom = 0.5;
+    let panX = 0, panY = 0;
+    let isDragging = false;
+    let startX = 0, startY = 0;
+    let previewScale = 1;
+    let rafId = null;
+    let cropper = null;
+
+    const config = {
+      color: { r: 0, g: 0, b: 0 },
+      extension: 35,
+      strength: 65,
+      feather: 60,
+      roundness: 45
+    };
+
+    // Referencias al DOM
+    const fileInput = document.getElementById('file-upload');
+    const fileNameInput = document.getElementById('file-name-input');
+    const emptyState = document.getElementById('empty-state');
+    const viewport = document.getElementById('viewport');
+    const previewCanvas = document.getElementById('preview-canvas');
+    const previewCtx = previewCanvas.getContext('2d');
+    const scrollContainer = document.getElementById('scroll-container');
+    const loader = document.getElementById('loading-overlay');
+    const loadingText = document.getElementById('loading-text');
+    const loadingSub = document.getElementById('loading-sub');
+    const toast = document.getElementById('toast');
+
+    /* ========================================================================
+       NOTIFICACIONES TOAST
+       ======================================================================== */
+    function showToast(message, duration = 3000) {
+      toast.innerText = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, duration);
+    }
+
+    /* ========================================================================
+       ACORDEÓN Y MÓDULOS DE UI
+       ======================================================================== */
+    function toggleAccordion(header) {
+      const item = header.parentElement;
+      item.classList.toggle('active');
+    }
+
+    function setPreviewBackground(type, btn) {
+      document.querySelectorAll('.bg-swatch').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      if (type === 'transparent') {
+        viewport.style.backgroundColor = '#ccc';
+        viewport.style.backgroundImage = "conic-gradient(#bbb 90deg, #fff 90deg 180deg, #bbb 180deg 270deg, #fff 270deg)";
+        viewport.style.backgroundSize = "20px 20px";
+      } else if (type === 'black') {
+        viewport.style.backgroundColor = '#000000';
+        viewport.style.backgroundImage = 'none';
+      } else if (type === 'white') {
+        viewport.style.backgroundColor = '#ffffff';
+        viewport.style.backgroundImage = 'none';
+      } else if (type === 'grey') {
+        viewport.style.backgroundColor = '#777777';
+        viewport.style.backgroundImage = 'none';
+      }
+    }
+    setPreviewBackground('transparent', document.querySelector('.bg-swatch.transparent'));
+
+    function updateResolutionInfo(width, height) {
+      const resContainer = document.getElementById('image-resolution-info');
+      resContainer.style.display = 'block';
+
+      const cmW = ((width / EXPORT_PPI) * 2.54).toFixed(1);
+      const cmH = ((height / EXPORT_PPI) * 2.54).toFixed(1);
+
+      document.getElementById('res-px').innerText = `${width} x ${height} px`;
+      document.getElementById('res-cm').innerText = `${cmW} x ${cmH} cm`;
+    }
+
+    /* ========================================================================
+       MOTOR DE RENDERIZADO DE VIÑETA (Canvas Masking + Shadow Blur)
+       ======================================================================== */
+    function addRoundedRectPath(ctx, x, y, width, height, r) {
+      r = Math.max(0, Math.min(r, width / 2, height / 2));
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + width - r, y);
+      ctx.arcTo(x + width, y, x + width, y + r, r);
+      ctx.lineTo(x + width, y + height - r);
+      ctx.arcTo(x + width, y + height, x + width - r, y + height, r);
+      ctx.lineTo(x + r, y + height);
+      ctx.arcTo(x, y + height, x, y + height - r, r);
+      ctx.lineTo(x, y + r);
+      ctx.arcTo(x, y, x + r, y, r);
+      ctx.closePath();
+    }
+
+    function applyVignetteEffect(ctx, w, h, cfg) {
+      const maxAlpha = cfg.strength / 100;
+      if (maxAlpha <= 0) return;
+
+      const minSide = Math.min(w, h);
+      const extFrac = cfg.extension / 100;
+      const featherFrac = cfg.feather / 100;
+      const roundFrac = cfg.roundness / 100;
+
+      // Inset del hueco central
+      const clearInset = Math.max(minSide * 0.02, minSide * (0.04 + 0.44 * extFrac));
+      const blurPx = Math.max(minSide * 0.004, clearInset * featherFrac * 0.9);
+      const pad = Math.ceil(blurPx * 3) + 4;
+      const shiftX = w + pad * 2 + 60;
+
+      const holeW = Math.max(0, w - clearInset * 2);
+      const holeH = Math.max(0, h - clearInset * 2);
+      const holeR = (Math.min(holeW, holeH) / 2) * roundFrac;
+
+      ctx.save();
+      ctx.beginPath();
+      // Marco exterior desplazado fuera de la vista para proyectar solo su sombra
+      addRoundedRectPath(ctx, -pad - shiftX, -pad, w + pad * 2, h + pad * 2, 0);
+
+      // Hueco central recortado con regla evenodd
+      if (holeW > 0 && holeH > 0) {
+        addRoundedRectPath(ctx, clearInset - shiftX, clearInset, holeW, holeH, holeR);
+      }
+
+      ctx.fillStyle = '#000000';
+      ctx.shadowColor = `rgba(${cfg.color.r}, ${cfg.color.g}, ${cfg.color.b}, ${maxAlpha.toFixed(4)})`;
+      ctx.shadowBlur = blurPx;
+      ctx.shadowOffsetX = shiftX;
+      ctx.shadowOffsetY = 0;
+      ctx.fill('evenodd');
+      ctx.restore();
+    }
+
+    function renderPreview() {
+      if (!originalImage) return;
+
+      const w = Math.max(1, Math.round(originalImage.width * previewScale));
+      const h = Math.max(1, Math.round(originalImage.height * previewScale));
+
+      previewCanvas.width = w;
+      previewCanvas.height = h;
+
+      previewCtx.clearRect(0, 0, w, h);
+      previewCtx.drawImage(originalImage, 0, 0, w, h);
+      applyVignetteEffect(previewCtx, w, h, config);
+
+      loader.style.display = 'none';
+    }
+
+    function queuePreviewUpdate() {
+      if (!originalImage) return;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(renderPreview);
+    }
+
+    function buildFullResolutionCanvas() {
+      const canvas = document.createElement('canvas');
+      canvas.width = originalImage.width;
+      canvas.height = originalImage.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(originalImage, 0, 0);
+      applyVignetteEffect(ctx, canvas.width, canvas.height, config);
+      return canvas;
+    }
+
+    /* ========================================================================
+       SINCRONIZACIÓN DE COLOR Y SLIDERS
+       ======================================================================== */
+    const colorInput = document.getElementById('cfg-vcolor');
+    const colorHex = document.getElementById('vcolor-hex');
+
+    function updateColor(hex) {
+      colorHex.innerText = hex.toUpperCase();
+      const r = parseInt(hex.substr(1, 2), 16);
+      const g = parseInt(hex.substr(3, 2), 16);
+      const b = parseInt(hex.substr(5, 2), 16);
+      config.color = { r, g, b };
+    }
+
+    colorInput.addEventListener('input', (e) => {
+      updateColor(e.target.value);
+      queuePreviewUpdate();
+    });
+
+    function resetVignetteColor() {
+      colorInput.value = '#000000';
+      updateColor('#000000');
+      queuePreviewUpdate();
+    }
+
+    function linkSlider(rangeId, numberId, key) {
+      const range = document.getElementById(rangeId);
+      const num = document.getElementById(numberId);
+
+      range.addEventListener('input', () => {
+        num.value = range.value;
+        config[key] = parseFloat(range.value);
+        queuePreviewUpdate();
+      });
+
+      num.addEventListener('change', () => {
+        let val = parseFloat(num.value);
+        if (isNaN(val)) val = parseFloat(range.value);
+        val = Math.max(parseFloat(range.min), Math.min(parseFloat(range.max), val));
+        num.value = val;
+        range.value = val;
+        config[key] = val;
+        queuePreviewUpdate();
+      });
+
+      num.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') num.blur();
+      });
+    }
+
+    linkSlider('cfg-extension', 'val-extension', 'extension');
+    linkSlider('cfg-strength', 'val-strength', 'strength');
+    linkSlider('cfg-feather', 'val-feather', 'feather');
+    linkSlider('cfg-roundness', 'val-roundness', 'roundness');
+
+    /* ========================================================================
+       CARGA, ARRASTRE Y PEGADO DE ARCHIVOS (CTRL + V)
+       ======================================================================== */
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        processImageFile(e.target.files[0]);
+      }
+    });
+
+    window.addEventListener('paste', (e) => {
+      if (!e.clipboardData || !e.clipboardData.items) return;
+      for (let i = 0; i < e.clipboardData.items.length; i++) {
+        if (e.clipboardData.items[i].type.indexOf('image') !== -1) {
+          const file = e.clipboardData.items[i].getAsFile();
+          processImageFile(file);
+          showToast("Imagen pegada desde el portapapeles");
+          break;
+        }
+      }
+    });
+
+    scrollContainer.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      emptyState.classList.add('dragover');
+    });
+    scrollContainer.addEventListener('dragleave', () => {
+      emptyState.classList.remove('dragover');
+    });
+    scrollContainer.addEventListener('drop', (e) => {
+      e.preventDefault();
+      emptyState.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        processImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function processImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast("Por favor selecciona un archivo de imagen válido.");
+        return;
+      }
+
+      fileNameInput.value = file.name ? file.name.replace(/\.[^/.]+$/, "") : "diseno_dtf";
+
+      loader.style.display = 'flex';
+      loadingText.innerText = "Cargando archivo...";
+      loadingSub.innerText = "Decodificando píxeles";
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const img = new Image();
+        img.onload = () => {
+          originalImage = img;
+          const maxDim = 1800;
+          const longest = Math.max(img.width, img.height);
+          previewScale = longest > maxDim ? maxDim / longest : 1;
+
+          updateResolutionInfo(img.width, img.height);
+
+          emptyState.style.display = 'none';
+          viewport.style.display = 'block';
+
+          renderPreview();
+          setTimeout(resetView, 100);
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* ========================================================================
+       MODAL DE RECORTE (CROPPER.JS)
+       ======================================================================== */
+    function openCropModal() {
+      if (!originalImage) {
+        showToast("Sube una imagen primero para recortarla.");
+        return;
+      }
+
+      const modal = document.getElementById('crop-modal');
+      const cropImg = document.getElementById('crop-image');
+      modal.style.display = 'flex';
+      cropImg.src = originalImage.src;
+
+      setTimeout(() => {
+        if (cropper) cropper.destroy();
+        cropper = new Cropper(cropImg, {
+          viewMode: 1,
+          autoCropArea: 0.9,
+          background: false,
+          responsive: true,
+          restore: false
+        });
+      }, 50);
+    }
+
+    function closeCropModal() {
+      document.getElementById('crop-modal').style.display = 'none';
+      if (cropper) {
+        cropper.destroy();
+        cropper = null;
+      }
+    }
+
+    function applyCropModal() {
+      if (!cropper) return closeCropModal();
+
+      const croppedCanvas = cropper.getCroppedCanvas();
+      if (!croppedCanvas) return closeCropModal();
+
+      const newImg = new Image();
+      newImg.onload = () => {
+        originalImage = newImg;
+        const maxDim = 1800;
+        const longest = Math.max(newImg.width, newImg.height);
+        previewScale = longest > maxDim ? maxDim / longest : 1;
+
+        updateResolutionInfo(newImg.width, newImg.height);
+
+        queuePreviewUpdate();
+        setTimeout(resetView, 100);
+        closeCropModal();
+        showToast("Recorte aplicado correctamente.");
+      };
+      newImg.src = croppedCanvas.toDataURL();
+    }
+
+    /* ========================================================================
+       PANEO Y ZOOM DEL LIENZO
+       ======================================================================== */
+    function updateTransform() {
+      viewport.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
+    }
+
+    function adjustZoom(delta) {
+      const rect = scrollContainer.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+
+      const canvasX = (cx - panX) / currentZoom;
+      const canvasY = (cy - panY) / currentZoom;
+
+      currentZoom = Math.max(0.05, Math.min(6, currentZoom + delta));
+      panX = cx - (canvasX * currentZoom);
+      panY = cy - (canvasY * currentZoom);
+
+      updateTransform();
+    }
+
+    function resetView() {
+      if (!originalImage) return;
+      const cw = scrollContainer.clientWidth;
+      const ch = scrollContainer.clientHeight;
+      const iw = previewCanvas.width;
+      const ih = previewCanvas.height;
+
+      const scaleX = cw / iw;
+      const scaleY = ch / ih;
+      currentZoom = Math.min(scaleX, scaleY) * 0.85;
+      if (currentZoom > 1.2) currentZoom = 1;
+
+      panX = (cw - (iw * currentZoom)) / 2;
+      panY = (ch - (ih * currentZoom)) / 2;
+
+      updateTransform();
+    }
+
+    function panCanvas(dx, dy) {
+      if (!originalImage) return;
+      panX += dx;
+      panY += dy;
+      updateTransform();
+    }
+
+    // Zoom con rueda de ratón (o Ctrl + Wheel)
+    scrollContainer.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomStep = e.deltaY < 0 ? 0.08 : -0.08;
+      const rect = scrollContainer.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      const canvasX = (mx - panX) / currentZoom;
+      const canvasY = (my - panY) / currentZoom;
+
+      currentZoom = Math.max(0.05, Math.min(6, currentZoom + zoomStep));
+      panX = mx - (canvasX * currentZoom);
+      panY = my - (canvasY * currentZoom);
+
+      updateTransform();
+    }, { passive: false });
+
+    // Arrastre con mouse (Drag / Pan)
+    scrollContainer.addEventListener('mousedown', (e) => {
+      if (!originalImage) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      scrollContainer.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      scrollContainer.style.cursor = 'grab';
+    });
+
+    // Soporte táctil básico para móviles
+    let touchStartDist = 0;
+    scrollContainer.addEventListener('touchstart', (e) => {
+      if (!originalImage) return;
+      if (e.touches.length === 1) {
+        isDragging = true;
+        startX = e.touches[0].clientX - panX;
+        startY = e.touches[0].clientY - panY;
+      } else if (e.touches.length === 2) {
+        touchStartDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    }, { passive: true });
+
+    scrollContainer.addEventListener('touchmove', (e) => {
+      if (!originalImage) return;
+      if (e.touches.length === 1 && isDragging) {
+        panX = e.touches[0].clientX - startX;
+        panY = e.touches[0].clientY - startY;
+        updateTransform();
+      } else if (e.touches.length === 2) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const factor = dist / touchStartDist;
+        if (factor > 1.03) { adjustZoom(0.04); touchStartDist = dist; }
+        else if (factor < 0.97) { adjustZoom(-0.04); touchStartDist = dist; }
+      }
+    }, { passive: true });
+
+    scrollContainer.addEventListener('touchend', () => {
+      isDragging = false;
+    });
+
+    /* ========================================================================
+       INYECCIÓN BINARIA DE METADATOS 300 DPI (PNG pHYs CHUNK)
+       ======================================================================== */
+    function injectDPIChunk(base64Png, targetDPI) {
+      const pixelsPerMeter = Math.round(targetDPI / 0.0254);
+      const rawData = atob(base64Png.split(',')[1]);
+      const buffer = new ArrayBuffer(rawData.length + 21);
+      const view = new Uint8Array(buffer);
+
+      let offset = 33; // Tras la cabecera IHDR de PNG
+      for (let i = 0; i < offset; i++) view[i] = rawData.charCodeAt(i);
+
+      // Longitud del chunk pHYs (9 bytes)
+      view[offset++] = 0; view[offset++] = 0; view[offset++] = 0; view[offset++] = 9;
+      // Tag pHYs
+      view[offset++] = 112; view[offset++] = 72; view[offset++] = 89; view[offset++] = 115;
+      // Píxeles por metro en X (4 bytes big-endian)
+      view[offset++] = (pixelsPerMeter >>> 24) & 0xFF;
+      view[offset++] = (pixelsPerMeter >>> 16) & 0xFF;
+      view[offset++] = (pixelsPerMeter >>> 8) & 0xFF;
+      view[offset++] = pixelsPerMeter & 0xFF;
+      // Píxeles por metro en Y (4 bytes big-endian)
+      view[offset++] = (pixelsPerMeter >>> 24) & 0xFF;
+      view[offset++] = (pixelsPerMeter >>> 16) & 0xFF;
+      view[offset++] = (pixelsPerMeter >>> 8) & 0xFF;
+      view[offset++] = pixelsPerMeter & 0xFF;
+      // Unidad: metro (1)
+      view[offset++] = 1;
+      // CRC nulo / padding
+      view[offset++] = 0; view[offset++] = 0; view[offset++] = 0; view[offset++] = 0;
+
+      for (let i = 33; i < rawData.length; i++) {
+        view[offset++] = rawData.charCodeAt(i);
+      }
+
+      let binary = '';
+      for (let i = 0; i < view.byteLength; i++) {
+        binary += String.fromCharCode(view[i]);
+      }
+      return 'data:image/png;base64,' + btoa(binary);
+    }
+
+    /* ========================================================================
+       EXPORTACIÓN Y ENLACE A HERRAMIENTA EXTERNA
+       ======================================================================== */
+    function exportPng300DPI() {
+      if (!originalImage) {
+        showToast("Primero sube una imagen.");
+        return;
+      }
+
+      loader.style.display = 'flex';
+      loadingText.innerText = "Exportando PNG a 300 DPI...";
+      loadingSub.innerText = "Renderizando resolución máxima";
+
+      setTimeout(() => {
+        try {
+          const fullCanvas = buildFullResolutionCanvas();
+          const base64Data = fullCanvas.toDataURL('image/png');
+          const finalDataUrl = injectDPIChunk(base64Data, EXPORT_PPI);
+
+          // Conversión a Blob para descarga directa
+          const byteChars = atob(finalDataUrl.split(',')[1]);
+          const byteNumbers = new Uint8Array(byteChars.length);
+          for (let i = 0; i < byteChars.length; i++) {
+            byteNumbers[i] = byteChars.charCodeAt(i);
+          }
+          const blob = new Blob([byteNumbers], { type: 'image/png' });
+
+          const downloadLink = document.createElement('a');
+          const fileName = (fileNameInput.value || 'vineta_pro') + '_300dpi.png';
+          downloadLink.href = URL.createObjectURL(blob);
+          downloadLink.download = fileName;
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          document.body.removeChild(downloadLink);
+          URL.revokeObjectURL(downloadLink.href);
+
+          showToast("¡Archivo descargado a 300 DPI!");
+        } catch (err) {
+          console.error(err);
+          showToast("Error al procesar. Prueba con una imagen menos pesada.");
+        } finally {
+          loader.style.display = 'none';
+        }
+      }, 100);
+    }
+  </script>
+</body>
+</html>
