@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TM STORE - Editor DTF & Suite</title>
+
+  <!-- Fuente Anton (idéntica al estilo condensado ultra-grueso de TM STORE) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF para exportación PDF real -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: #0d0d0d;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Fondo global a pantalla completa con desenfoque del 20% */
+    #appBgWallpaper {
+      position: fixed;
+      inset: -24px;
+      z-index: 0;
+      background-color: #141414;
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      filter: blur(6px) brightness(0.92);
+      -webkit-filter: blur(6px) brightness(0.92);
+      transform: scale(1.06);
+      pointer-events: none;
+      transition: background-image 0.3s ease;
+    }
+
+    /* Ocultar barras de desplazamiento en filas horizontales móviles */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Scrollbar del área de trabajo */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.45); border-radius: 3px; }
+
+    /* Escenario 3D giratorio para TM STORE plateado */
+    .tm-3d-stage {
+      perspective: 1100px;
+      display: inline-flex;
+      align-items: center;
+      cursor: grab;
+      padding: 4px 10px;
+      touch-action: none;
+    }
+    .tm-3d-stage:active {
+      cursor: grabbing;
+    }
+    .tm-3d-text {
+      font-family: 'Anton', Impact, 'Arial Black', sans-serif;
+      letter-spacing: 0.03em;
+      display: inline-block;
+      transform-style: preserve-3d;
+      background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 32%, #71717a 52%, #f4f4f5 76%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 0 #52525b)
+              drop-shadow(0 2px 0 #3f3f46)
+              drop-shadow(0 3px 0 #27272a)
+              drop-shadow(0 5px 8px rgba(0, 0, 0, 0.85));
+      will-change: transform;
+    }
+
+    /* Patrón de transparencia DTF dentro del pliego */
+    .bg-checkerboard {
+      background-color: #ffffff;
+      background-image: repeating-conic-gradient(#e5e5e5 0% 25%, #ffffff 0% 50%);
+      background-size: 16px 16px;
+    }
+
+    /* Cuadrícula / guías milimétricas */
+    .ruler-guides-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      border: 1px dashed rgba(0, 0, 0, 0.5);
+      background: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0, 0, 0, 0.14) 40px),
+                  repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0, 0, 0, 0.14) 40px);
+    }
+    .ruler-guides-overlay.active {
+      display: block;
+    }
+
+    #pliegoWrapper, #dtfCanvas {
+      will-change: transform;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    #measureTooltip {
+      will-change: transform;
+      transition: opacity 0.12s ease;
+    }
+
+    .nav-tool-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      touch-action: manipulation;
+    }
+    .nav-tool-btn:active {
+      transform: scale(0.96);
+    }
+
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  </style>
+</head>
+<body class="h-[100dvh] w-screen flex flex-col relative overflow-hidden">
+
+  <!-- FONDO GLOBAL DESENFOCADO AL 20% DETRÁS DE TODO -->
+  <div id="appBgWallpaper"></div>
+
+  <!-- Inputs ocultos para imágenes y fondo -->
+  <input type="file" id="imageInput" accept="image/*" class="hidden" />
+  <input type="file" id="bgImageInput" accept="image/*" class="hidden" />
+
+  <!-- BARRA SUPERIOR TRANSPARENTE -->
+  <header class="relative z-30 safe-top min-h-[72px] bg-transparent border-b border-white/20 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between shrink-0 gap-2">
+    <div class="flex items-center gap-2 min-w-0" id="brandLogo">
+      <div class="flex flex-col min-w-0">
+        <div class="flex items-center leading-none">
+          <span class="tm-3d-stage" id="tm3dStage" title="Toca o arrastra para girar TM STORE más rápido">
+            <span class="tm-3d-text text-5xl sm:text-8xl md:text-[7.5rem] uppercase leading-none whitespace-nowrap" id="tm3dText">TM STORE</span>
+          </span>
+        </div>
+        <span class="text-xs sm:text-sm text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] font-extrabold mt-1 whitespace-nowrap">
+          Editor Profesional & Taller de Impresión
+        </span>
+      </div>
+    </div>
+
+    <!-- Acciones directas de la barra superior sin franjas blancas alrededor -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btnChangeBg" class="nav-tool-btn flex items-center gap-1.5 text-xs bg-white/85 hover:bg-white text-black font-extrabold px-2.5 sm:px-3 py-1.5 rounded-lg border border-black/40 shadow-sm transition" title="Cambiar imagen de fondo">
+        <i class="fa-solid fa-image text-black"></i> <span class="hidden sm:inline">Cambiar Fondo</span>
+      </button>
+      <button id="btnQuickPng" class="nav-tool-btn flex items-center gap-1.5 text-xs bg-white/90 hover:bg-white text-black font-extrabold px-2.5 sm:px-3 py-1.5 rounded-lg border-2 border-black shadow-sm transition">
+        <i class="fa-solid fa-download text-black"></i> <span class="hidden md:inline">Descargar</span> PNG
+      </button>
+    </div>
+  </header>
+
+  <!-- BARRA DE HERRAMIENTAS Y ACCESOS RÁPIDOS MULTI-CATEGORÍA (SIN FONDO BLANCO ALREDEDOR) -->
+  <section class="relative z-20 bg-transparent border-b border-white/20 px-3 sm:px-4 py-2 flex flex-col gap-1.5 shrink-0">
+
+    <!-- 1. CATEGORÍA: GRATIS -->
+    <div class="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap no-scrollbar py-0.5">
+      <div class="text-[10px] font-black uppercase text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] tracking-wider w-14 sm:w-16 text-right pr-1.5 shrink-0">Gratis &rarr;</div>
+      <button id="btnUpload" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm" title="Cargar archivo PNG/JPG">
+        <i class="fa-solid fa-cloud-arrow-up text-black"></i> Subir imágenes
+      </button>
+      <button id="btnUndo" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1 shadow-sm" title="Deshacer última acción">
+        <i class="fa-solid fa-rotate-left text-black"></i>
+      </button>
+      <button id="btnHand" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm" title="Modo Mano para mover pliego">
+        <i class="fa-solid fa-hand text-black"></i> Mano
+      </button>
+      <button id="btnAddText" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm" title="Añadir texto vectorizado">
+        <i class="fa-solid fa-font text-black"></i> Texto
+      </button>
+      <button id="btnToggleGrid" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm" title="Mostrar u ocultar cuadrícula">
+        <i class="fa-solid fa-ruler-combined text-black"></i> Reglas
+      </button>
+      <button id="btnDuplicate" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm" title="Duplicar capa activa">
+        <i class="fa-solid fa-clone text-black"></i> Duplicar
+      </button>
+      <button id="btnDelete" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm" title="Eliminar selección">
+        <i class="fa-solid fa-trash text-black"></i> Eliminar
+      </button>
+      <button id="btnClearAll" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm" title="Vaciar todo el pliego">
+        <i class="fa-solid fa-file-circle-plus text-black"></i> Nuevo pliego
+      </button>
+      <button id="btnCenterView" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm" title="Centrar pliego en pantalla">
+        <i class="fa-solid fa-expand text-black"></i> Encajar
+      </button>
+      <button id="btnDownloadPNG" class="nav-tool-btn shrink-0 bg-white/90 hover:bg-white text-black border-2 border-black px-2.5 py-1 rounded text-xs font-black flex items-center gap-1 shadow-sm" title="Descargar pliego en PNG de alta resolución">
+        <i class="fa-solid fa-file-image text-black"></i> PNG
+      </button>
+      <button id="btnDownloadPDF" class="nav-tool-btn shrink-0 bg-white/90 hover:bg-white text-black border-2 border-black px-2.5 py-1 rounded text-xs font-black flex items-center gap-1 shadow-sm" title="Exportar pliego PDF a escala real">
+        <i class="fa-solid fa-file-pdf text-black"></i> PDF
+      </button>
+      <a href="conversor-archivos.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-repeat text-black"></i> Conversor de Archivos
+      </a>
+    </div>
+
+    <!-- 2. CATEGORÍA: PREMIUM & PRO -->
+    <div class="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap no-scrollbar py-0.5">
+      <div class="text-[10px] font-black uppercase text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] tracking-wider w-14 sm:w-16 text-right pr-1.5 shrink-0">Premium &rarr;</div>
+      <a href="semitono.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-circle text-black"></i> Semitonos PRO
+      </a>
+      <a href="quitar-fondo.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-wand-magic-sparkles text-black"></i> Remover Fondo
+      </a>
+      <a href="reducir-pixel.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-compress text-black"></i> Reducir 1 píxel
+      </a>
+      <a href="mejorar-calidad.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-sparkles text-black"></i> Mejorar Calidad Imagen PRO
+      </a>
+      <a href="trama-semitonos.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-circle-dot text-black"></i> Trama de semitonos
+      </a>
+      <a href="guia-medidas-pro.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-ruler-vertical text-black"></i> Guía de Medidas PRO
+      </a>
+      <a href="umbral-pro.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-sliders text-black"></i> Umbral Pro
+      </a>
+      <a href="vineta-pro.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-circle-notch text-black"></i> Viñeta Pro
+      </a>
+    </div>
+
+    <!-- 3. CATEGORÍA: DISEÑO -->
+    <div class="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap no-scrollbar py-0.5">
+      <div class="text-[10px] font-black uppercase text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] tracking-wider w-14 sm:w-16 text-right pr-1.5 shrink-0">Diseño &rarr;</div>
+      <a href="marcos-dtf.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-regular fa-square text-black"></i> Marcos para DTF
+      </a>
+      <a href="texturas-disenos.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-brush text-black"></i> Texturas para Diseños
+      </a>
+    </div>
+
+    <!-- 4. CATEGORÍA: STUDIO -->
+    <div class="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap no-scrollbar py-0.5">
+      <div class="text-[10px] font-black uppercase text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] tracking-wider w-14 sm:w-16 text-right pr-1.5 shrink-0">Studio &rarr;</div>
+      <a href="scanner-dtf.html" class="nav-tool-btn shrink-0 bg-white/90 hover:bg-white text-black border-2 border-black px-2.5 py-1 rounded text-xs font-black flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-print text-black"></i> Scanner DTF
+      </a>
+      <a href="transparencias-medidas.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-border-all text-black"></i> Transparencias Medidas
+      </a>
+      <a href="cambio-color-studio.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-palette text-black"></i> Cambio de Color Studio
+      </a>
+      <a href="mockup-studio.html" class="nav-tool-btn shrink-0 bg-white/85 hover:bg-white border border-black/40 text-black px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-shirt text-black"></i> Mockups Studio
+      </a>
+    </div>
+
+  </section>
+
+  <!-- BARRA DE INFORMACIÓN Y STATUS TRANSPARENTE -->
+  <div class="relative z-20 min-h-[28px] bg-transparent border-b border-white/20 px-3 sm:px-4 py-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] font-semibold shrink-0">
+    <div class="flex items-center gap-2 text-xs text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] flex-wrap">
+      <span class="inline-block w-2 h-2 rounded-full bg-white shadow"></span>
+      <span>Mesa activa: <strong id="statusPliegoDims" class="text-white font-black">58 × 100 cm</strong></span>
+      <span class="text-white/60">|</span>
+      <span>Capas en pliego: <strong id="statusLayerCount" class="text-white font-mono font-black">0</strong></span>
+    </div>
+    <div class="flex items-center gap-2 sm:gap-3 text-xs text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] flex-wrap">
+      <span class="hidden md:inline">Doble clic / doble toque sobre el texto para editar | Arrastra esquinas para escalar</span>
+      <span class="hidden md:inline text-white/60">|</span>
+      <span id="cursorCoords" class="font-mono text-white font-bold">X: 0.0 cm | Y: 0.0 cm</span>
+    </div>
+  </div>
+
+  <!-- ESPACIO DE TRABAJO TRANSPARENTE CON PLIEGO DTF -->
+  <main id="workspace" class="relative z-10 flex-1 min-h-0 overflow-auto p-4 sm:p-8 safe-bottom flex justify-center items-start bg-transparent">
+    <div id="pliegoWrapper" class="relative shadow-2xl bg-checkerboard rounded-sm border-2 border-white/80 shrink-0">
+      <div id="rulerGuides" class="ruler-guides-overlay"></div>
+      <canvas id="dtfCanvas" class="block cursor-crosshair"></canvas>
+      <input type="text" id="canvasTextInput" class="absolute hidden bg-white text-black border-2 border-black px-2 py-1 rounded shadow-2xl font-bold z-40 outline-none leading-none" />
+      <div id="measureTooltip" class="absolute hidden bg-white text-black border-2 border-black text-[11px] font-mono font-black px-2 py-0.5 rounded shadow-lg pointer-events-none z-50 whitespace-nowrap">
+        0.0 × 0.0 cm
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 1. CARGA DEL FONDO DESENFOCADO AL 20% DESDE TU ENLACE DE GOOGLE DRIVE (CON RESPALDO)
+    const appBgWallpaper = document.getElementById('appBgWallpaper');
+    const bgImageInput = document.getElementById('bgImageInput');
+    const driveFileId = '15oquKbrLYinjX1Q3Z5wrCjOS-V1sRVB3';
+    const driveUrls = [
+      `https://lh3.googleusercontent.com/d/${driveFileId}=w1600`,
+      `https://drive.google.com/thumbnail?id=${driveFileId}&sz=w1600`,
+      `https://drive.google.com/uc?export=view&id=${driveFileId}`
+    ];
+
+    function loadDriveWallpaper(index = 0) {
+      if (index >= driveUrls.length) return;
+      const testImg = new Image();
+      testImg.onload = () => {
+        appBgWallpaper.style.backgroundImage = `url("${driveUrls[index]}")`;
+      };
+      testImg.onerror = () => loadDriveWallpaper(index + 1);
+      testImg.src = driveUrls[index];
+    }
+    loadDriveWallpaper(0);
+
+    document.getElementById('btnChangeBg').addEventListener('click', () => bgImageInput.click());
+    bgImageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        appBgWallpaper.style.backgroundImage = `url("${evt.target.result}")`;
+      };
+      reader.readAsDataURL(file);
+      bgImageInput.value = '';
+    });
+
+    // 2. ANIMACIÓN 3D CONTINUA Y ACELERABLE PARA "TM STORE" PLATEADO
+    const tm3dStage = document.getElementById('tm3dStage');
+    const tm3dText = document.getElementById('tm3dText');
+    let rotAngleY = 0;
+    let baseSpinSpeed = 0.85; // Velocidad continua constante
+    let extraSpinVelocity = 14; // Impulso inicial al entrar para llamar la atención de inmediato
+    let isSpinDragging = false;
+    let lastSpinPointerX = 0;
+
+    function animateTm3dLogo() {
+      if (!isSpinDragging) {
+        rotAngleY = (rotAngleY + baseSpinSpeed + extraSpinVelocity) % 360;
+        extraSpinVelocity *= 0.96; // Desaceleración suave hasta volver al giro continuo
+        if (Math.abs(extraSpinVelocity) < 0.02) extraSpinVelocity = 0;
+      }
+      tm3dText.style.transform = `rotateY(${rotAngleY.toFixed(2)}deg)`;
+      requestAnimationFrame(animateTm3dLogo);
+    }
+    requestAnimationFrame(animateTm3dLogo);
+
+    tm3dStage.addEventListener('pointerdown', (e) => {
+      isSpinDragging = true;
+      lastSpinPointerX = e.clientX;
+      extraSpinVelocity += 9; // Impulso rápido al tocar/hacer clic
+      tm3dStage.setPointerCapture(e.pointerId);
+    });
+
+    tm3dStage.addEventListener('pointermove', (e) => {
+      if (!isSpinDragging) return;
+      const dx = e.clientX - lastSpinPointerX;
+      lastSpinPointerX = e.clientX;
+      rotAngleY = (rotAngleY + dx * 1.4) % 360;
+      extraSpinVelocity = Math.max(-28, Math.min(28, dx * 0.9));
+    });
+
+    function releaseSpinDrag(e) {
+      if (!isSpinDragging) return;
+      isSpinDragging = false;
+      try { tm3dStage.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    tm3dStage.addEventListener('pointerup', releaseSpinDrag);
+    tm3dStage.addEventListener('pointercancel', releaseSpinDrag);
+
+    // 3. ELEMENTOS Y ESTADO DEL EDITOR DTF
+    const canvas = document.getElementById('dtfCanvas');
+    const ctx = canvas.getContext('2d');
+    const pliegoWrapper = document.getElementById('pliegoWrapper');
+    const workspace = document.getElementById('workspace');
+    const imageInput = document.getElementById('imageInput');
+    const measureTooltip = document.getElementById('measureTooltip');
+    const rulerGuides = document.getElementById('rulerGuides');
+    const canvasTextInput = document.getElementById('canvasTextInput');
+
+    const statusPliegoDims = document.getElementById('statusPliegoDims');
+    const statusLayerCount = document.getElementById('statusLayerCount');
+    const cursorCoords = document.getElementById('cursorCoords');
+
+    let layers = [];
+    let selectedLayerIndex = -1;
+    let editingTextIndex = -1;
+
+    const canvasWidthCm = 58;
+    const canvasHeightCm = 100;
+    const canvasDpi = 300;
+
+    let isHandMode = false;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let panScrollLeft = 0;
+    let panScrollTop = 0;
+
+    let isDragging = false;
+    let isResizing = false;
+    let activeResizeHandle = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let initialLayerX = 0, initialLayerY = 0, initialLayerW = 0, initialLayerH = 0;
+
+    let lastTapTime = 0;
+    let lastTapIndex = -1;
+
+    // Control de renderizado fluido a 60/120 FPS (requestAnimationFrame)
+    let renderScheduled = false;
+    let cachedCanvasRect = null;
+
+    // Estado para pellizco multi-touch (dos dedos en iPhone/Android)
+    let isPinching = false;
+    let initialPinchDist = 0;
+    let initialPinchW = 0;
+    let initialPinchSize = 0;
+    let initialPinchCenterX = 0;
+    let initialPinchCenterY = 0;
+
+    function requestRender() {
+      if (renderScheduled) return;
+      renderScheduled = true;
+      requestAnimationFrame(() => {
+        renderScheduled = false;
+        renderCanvasImmediate();
+      });
+    }
+
+    function updateCachedRect() {
+      cachedCanvasRect = canvas.getBoundingClientRect();
+    }
+
+    function isTouchDevice() {
+      return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    }
+
+    function getHandleRadius() {
+      return isTouchDevice() ? 11 : 7;
+    }
+
+    function setupPliego() {
+      const paddingOffset = window.innerWidth < 640 ? 32 : 90;
+      const availableWidth = Math.max(240, workspace.clientWidth - paddingOffset);
+      const ratio = canvasHeightCm / canvasWidthCm;
+      const displayW = Math.min(availableWidth, 750);
+      const displayH = displayW * ratio;
+
+      pliegoWrapper.style.width = Math.round(displayW) + 'px';
+      pliegoWrapper.style.height = Math.round(displayH) + 'px';
+
+      // Factor de resolución equilibrado para fluidez máxima en móvil y escritorio
+      const dpr = Math.min(window.devicePixelRatio || 1.5, 2);
+      const bufferW = Math.round(displayW * dpr);
+      const bufferH = Math.round(displayH * dpr);
+
+      const oldW = canvas.width || bufferW;
+      const oldH = canvas.height || bufferH;
+
+      canvas.width = bufferW;
+      canvas.height = bufferH;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      if (layers.length > 0 && oldW > 0 && (oldW !== bufferW || oldH !== bufferH)) {
+        const factorX = bufferW / oldW;
+        const factorY = bufferH / oldH;
+        layers.forEach(l => {
+          l.x *= factorX;
+          l.y *= factorY;
+          if (l.type === 'image') {
+            l.w *= factorX;
+            l.h *= factorY;
+          } else if (l.type === 'text') {
+            l.size *= factorY;
+          }
+        });
+      }
+
+      const pxWidth = Math.round((canvasWidthCm / 2.54) * canvasDpi);
+      const pxHeight = Math.round((canvasHeightCm / 2.54) * canvasDpi);
+      statusPliegoDims.innerText = `${canvasWidthCm} × ${canvasHeightCm} cm (${pxWidth}×${pxHeight} px)`;
+
+      updateCachedRect();
+      renderCanvasImmediate();
+    }
+
+    function renderCanvas() {
+      requestRender();
+    }
+
+    function renderCanvasImmediate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const handleRadius = getHandleRadius();
+
+      layers.forEach((layer, index) => {
+        if (index === editingTextIndex) return;
+
+        ctx.save();
+        if (layer.type === 'image') {
+          ctx.drawImage(layer.img, layer.x, layer.y, layer.w, layer.h);
+        } else if (layer.type === 'text') {
+          ctx.font = `bold ${layer.size}px ${layer.font}`;
+          ctx.fillStyle = layer.color;
+          ctx.textBaseline = 'top';
+          ctx.fillText(layer.text, layer.x, layer.y);
+        }
+
+        if (index === selectedLayerIndex) {
+          let boxW = layer.w;
+          let boxH = layer.h;
+          if (layer.type === 'text') {
+            ctx.font = `bold ${layer.size}px ${layer.font}`;
+            boxW = ctx.measureText(layer.text).width;
+            boxH = layer.size;
+          }
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(layer.x, layer.y, boxW, boxH);
+
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 6]);
+          ctx.strokeRect(layer.x, layer.y, boxW, boxH);
+          ctx.setLineDash([]);
+
+          const handles = get8AnchorHandles(layer.x, layer.y, boxW, boxH);
+          Object.values(handles).forEach(h => {
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, handleRadius + 2, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, handleRadius, 0, Math.PI * 2);
+            ctx.fillStyle = '#000000';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          });
+        }
+        ctx.restore();
+      });
+
+      statusLayerCount.innerText = layers.length;
+    }
+
+    function get8AnchorHandles(x, y, w, h) {
+      return {
+        nw: { x: x, y: y },
+        n:  { x: x + w / 2, y: y },
+        ne: { x: x + w, y: y },
+        e:  { x: x + w, y: y + h / 2 },
+        se: { x: x + w, y: y + h },
+        s:  { x: x + w / 2, y: y + h },
+        sw: { x: x, y: y + h },
+        w:  { x: x, y: y + h / 2 }
+      };
+    }
+
+    function showMeasurementTooltip(layer) {
+      const rect = cachedCanvasRect || canvas.getBoundingClientRect();
+      const scaleX = rect.width / canvas.width;
+      const scaleY = rect.height / canvas.height;
+
+      let w = layer.w;
+      let h = layer.h;
+      if (layer.type === 'text') {
+        ctx.font = `bold ${layer.size}px ${layer.font}`;
+        w = ctx.measureText(layer.text).width;
+        h = layer.size;
+      }
+
+      const cmW = ((w / canvas.width) * canvasWidthCm).toFixed(1);
+      const cmH = ((h / canvas.height) * canvasHeightCm).toFixed(1);
+
+      measureTooltip.innerText = `${cmW} × ${cmH} cm`;
+      measureTooltip.style.display = 'block';
+
+      const leftPx = Math.max(2, layer.x * scaleX);
+      const topPx = Math.max(2, (layer.y * scaleY) - 28);
+      measureTooltip.style.left = '0px';
+      measureTooltip.style.top = '0px';
+      measureTooltip.style.transform = `translate3d(${leftPx.toFixed(1)}px, ${topPx.toFixed(1)}px, 0)`;
+    }
+
+    function hideMeasurementTooltip() {
+      measureTooltip.style.display = 'none';
+    }
+
+    function addTextLayer(sampleText = 'TM STORE') {
+      const newText = {
+        type: 'text',
+        text: sampleText,
+        x: canvas.width * 0.15,
+        y: canvas.height * 0.15,
+        size: Math.round(canvas.height * 0.055),
+        font: 'Anton, Impact, sans-serif',
+        color: '#000000'
+      };
+      layers.push(newText);
+      selectedLayerIndex = layers.length - 1;
+      updateCachedRect();
+      renderCanvas();
+      showMeasurementTooltip(newText);
+    }
+
+    // Carga ultra-fluida de imágenes con ObjectURL + pre-decodificación asíncrona (cero congelamientos)
+    imageInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      imageInput.value = '';
+
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = objectUrl;
+
+      try {
+        if (img.decode) {
+          await img.decode();
+        } else {
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+          });
+        }
+
+        // Crear versión optimizada en memoria si la imagen original es gigantesca (> 2200px) para moverla a 120 FPS
+        let renderSource = img;
+        const maxPreviewDim = 2200;
+        if (img.naturalWidth > maxPreviewDim || img.naturalHeight > maxPreviewDim) {
+          const scaleDown = maxPreviewDim / Math.max(img.naturalWidth, img.naturalHeight);
+          const offscreen = document.createElement('canvas');
+          offscreen.width = Math.round(img.naturalWidth * scaleDown);
+          offscreen.height = Math.round(img.naturalHeight * scaleDown);
+          const octx = offscreen.getContext('2d');
+          octx.imageSmoothingEnabled = true;
+          octx.imageSmoothingQuality = 'high';
+          octx.drawImage(img, 0, 0, offscreen.width, offscreen.height);
+          renderSource = offscreen;
+        }
+
+        const aspect = img.naturalWidth / img.naturalHeight;
+        const targetW = canvas.width * 0.45;
+        const targetH = targetW / aspect;
+        layers.push({
+          type: 'image',
+          img: renderSource,
+          x: canvas.width * 0.1,
+          y: canvas.height * 0.1,
+          w: targetW,
+          h: targetH,
+          aspect: aspect
+        });
+        selectedLayerIndex = layers.length - 1;
+        updateCachedRect();
+        renderCanvas();
+        showMeasurementTooltip(layers[selectedLayerIndex]);
+      } catch (_) {
+        // Fallback silencioso si falla decode
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    });
+
+    function getClientPoint(e) {
+      if (e.touches && e.touches.length > 0) {
+        return { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY };
+      }
+      if (e.changedTouches && e.changedTouches.length > 0) {
+        return { clientX: e.changedTouches[0].clientX, clientY: e.changedTouches[0].clientY };
+      }
+      return { clientX: e.clientX, clientY: e.clientY };
+    }
+
+    function getCanvasCoordsFromClient(clientX, clientY) {
+      const rect = cachedCanvasRect || canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    function openInlineTextEditor(index) {
+      if (index < 0 || layers[index].type !== 'text') return;
+      const layer = layers[index];
+      editingTextIndex = index;
+
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = rect.width / canvas.width;
+      const scaleY = rect.height / canvas.height;
+
+      canvasTextInput.style.display = 'block';
+      canvasTextInput.style.left = Math.max(4, layer.x * scaleX) + 'px';
+      canvasTextInput.style.top = Math.max(4, layer.y * scaleY) + 'px';
+      canvasTextInput.style.fontSize = Math.max(16, layer.size * scaleY) + 'px';
+      canvasTextInput.style.fontFamily = layer.font;
+      canvasTextInput.value = layer.text;
+
+      hideMeasurementTooltip();
+      renderCanvas();
+      setTimeout(() => {
+        canvasTextInput.focus();
+        canvasTextInput.select();
+      }, 10);
+    }
+
+    function handleInteractionStart(e) {
+      updateCachedRect();
+
+      // Soporte fluido de pellizco con dos dedos en iPhone/Android
+      if (e.touches && e.touches.length === 2 && selectedLayerIndex >= 0 && !isHandMode) {
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        isPinching = true;
+        isDragging = false;
+        isResizing = false;
+        initialPinchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const l = layers[selectedLayerIndex];
+        initialLayerX = l.x;
+        initialLayerY = l.y;
+        initialPinchW = l.w || 100;
+        initialPinchSize = l.size || 40;
+        const c1 = getCanvasCoordsFromClient(t1.clientX, t1.clientY);
+        const c2 = getCanvasCoordsFromClient(t2.clientX, t2.clientY);
+        initialPinchCenterX = (c1.x + c2.x) / 2;
+        initialPinchCenterY = (c1.y + c2.y) / 2;
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+
+      const pt = getClientPoint(e);
+
+      if (isHandMode) {
+        isPanning = true;
+        panStartX = pt.clientX;
+        panStartY = pt.clientY;
+        panScrollLeft = workspace.scrollLeft;
+        panScrollTop = workspace.scrollTop;
+        canvas.style.cursor = 'grabbing';
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+
+      const coords = getCanvasCoordsFromClient(pt.clientX, pt.clientY);
+      const hitThreshold = getHandleRadius() * (isTouchDevice() ? 3.2 : 2.5);
+
+      if (selectedLayerIndex >= 0) {
+        const layer = layers[selectedLayerIndex];
+        let boxW = layer.w;
+        let boxH = layer.h;
+        if (layer.type === 'text') {
+          ctx.font = `bold ${layer.size}px ${layer.font}`;
+          boxW = ctx.measureText(layer.text).width;
+          boxH = layer.size;
+        }
+
+        const handles = get8AnchorHandles(layer.x, layer.y, boxW, boxH);
+        for (const [key, pos] of Object.entries(handles)) {
+          if (Math.hypot(coords.x - pos.x, coords.y - pos.y) <= hitThreshold) {
+            isResizing = true;
+            activeResizeHandle = key;
+            dragOffsetX = coords.x;
+            dragOffsetY = coords.y;
+            initialLayerX = layer.x;
+            initialLayerY = layer.y;
+            initialLayerW = boxW;
+            initialLayerH = boxH;
+            if (e.cancelable) e.preventDefault();
+            return;
+          }
+        }
+      }
+
+      let foundIndex = -1;
+      for (let i = layers.length - 1; i >= 0; i--) {
+        const l = layers[i];
+        let boxW = l.w;
+        let boxH = l.h;
+        if (l.type === 'text') {
+          ctx.font = `bold ${l.size}px ${l.font}`;
+          boxW = ctx.measureText(l.text).width;
+          boxH = l.size;
+        }
+
+        if (coords.x >= l.x && coords.x <= l.x + boxW && coords.y >= l.y && coords.y <= l.y + boxH) {
+          foundIndex = i;
+          break;
+        }
+      }
+
+      selectedLayerIndex = foundIndex;
+
+      if (selectedLayerIndex >= 0) {
+        const now = Date.now();
+        if (e.type === 'touchstart' && lastTapIndex === selectedLayerIndex && (now - lastTapTime) < 320 && layers[selectedLayerIndex].type === 'text') {
+          lastTapTime = 0;
+          if (e.cancelable) e.preventDefault();
+          openInlineTextEditor(selectedLayerIndex);
+          return;
+        }
+        lastTapTime = now;
+        lastTapIndex = selectedLayerIndex;
+
+        const l = layers[selectedLayerIndex];
+        isDragging = true;
+        dragOffsetX = coords.x - l.x;
+        dragOffsetY = coords.y - l.y;
+        showMeasurementTooltip(l);
+        if (e.cancelable) e.preventDefault();
+      } else {
+        hideMeasurementTooltip();
+      }
+      renderCanvas();
+    }
+
+    function handleInteractionMove(e) {
+      // Escalado y movimiento fluido con dos dedos
+      if (isPinching && e.touches && e.touches.length === 2 && selectedLayerIndex >= 0) {
+        if (e.cancelable) e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const currentDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        if (initialPinchDist > 10) {
+          const scaleFactor = currentDist / initialPinchDist;
+          const l = layers[selectedLayerIndex];
+          if (l.type === 'image') {
+            l.w = Math.max(40, initialPinchW * scaleFactor);
+            l.h = l.w / l.aspect;
+          } else if (l.type === 'text') {
+            l.size = Math.max(16, initialPinchSize * scaleFactor);
+          }
+          const c1 = getCanvasCoordsFromClient(t1.clientX, t1.clientY);
+          const c2 = getCanvasCoordsFromClient(t2.clientX, t2.clientY);
+          const centerX = (c1.x + c2.x) / 2;
+          const centerY = (c1.y + c2.y) / 2;
+          l.x = initialLayerX + (centerX - initialPinchCenterX);
+          l.y = initialLayerY + (centerY - initialPinchCenterY);
+          renderCanvas();
+          showMeasurementTooltip(l);
+        }
+        return;
+      }
+
+      const pt = getClientPoint(e);
+
+      if (isPanning && isHandMode) {
+        const dx = pt.clientX - panStartX;
+        const dy = pt.clientY - panStartY;
+        workspace.scrollLeft = panScrollLeft - dx;
+        workspace.scrollTop = panScrollTop - dy;
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+
+      const rect = cachedCanvasRect || canvas.getBoundingClientRect();
+      const inCanvas = pt.clientX >= rect.left && pt.clientX <= rect.right && pt.clientY >= rect.top && pt.clientY <= rect.bottom;
+      if (inCanvas) {
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const cmX = (((pt.clientX - rect.left) * scaleX) / canvas.width * canvasWidthCm).toFixed(1);
+        const cmY = (((pt.clientY - rect.top) * scaleY) / canvas.height * canvasHeightCm).toFixed(1);
+        cursorCoords.innerText = `X: ${cmX} cm | Y: ${cmY} cm`;
+      }
+
+      if (!isResizing && !isDragging) return;
+      if (e.cancelable) e.preventDefault();
+
+      const coords = getCanvasCoordsFromClient(pt.clientX, pt.clientY);
+
+      if (isResizing && selectedLayerIndex >= 0) {
+        const l = layers[selectedLayerIndex];
+        if (l.type === 'image') {
+          let delta = coords.x - dragOffsetX;
+          if (activeResizeHandle.includes('w')) delta = dragOffsetX - coords.x;
+          const newWidth = Math.max(40, initialLayerW + delta);
+          l.w = newWidth;
+          l.h = newWidth / l.aspect;
+        } else if (l.type === 'text') {
+          const deltaY = coords.y - dragOffsetY;
+          l.size = Math.max(16, initialLayerH + deltaY);
+        }
+        renderCanvas();
+        showMeasurementTooltip(l);
+        return;
+      }
+
+      if (isDragging && selectedLayerIndex >= 0) {
+        const l = layers[selectedLayerIndex];
+        l.x = coords.x - dragOffsetX;
+        l.y = coords.y - dragOffsetY;
+        renderCanvas();
+        showMeasurementTooltip(l);
+      }
+    }
+
+    function handleInteractionEnd() {
+      isDragging = false;
+      isResizing = false;
+      isPinching = false;
+      if (isPanning) {
+        isPanning = false;
+        canvas.style.cursor = isHandMode ? 'grab' : 'crosshair';
+      }
+    }
+
+    canvas.addEventListener('mousedown', handleInteractionStart);
+    window.addEventListener('mousemove', handleInteractionMove);
+    window.addEventListener('mouseup', handleInteractionEnd);
+
+    canvas.addEventListener('touchstart', handleInteractionStart, { passive: false });
+    window.addEventListener('touchmove', handleInteractionMove, { passive: false });
+    window.addEventListener('touchend', handleInteractionEnd);
+    window.addEventListener('touchcancel', handleInteractionEnd);
+
+    canvas.addEventListener('dblclick', () => {
+      if (selectedLayerIndex >= 0 && layers[selectedLayerIndex].type === 'text') {
+        openInlineTextEditor(selectedLayerIndex);
+      }
+    });
+
+    function saveInlineText() {
+      if (editingTextIndex >= 0) {
+        layers[editingTextIndex].text = canvasTextInput.value.trim() || 'TM STORE';
+        editingTextIndex = -1;
+        canvasTextInput.style.display = 'none';
+        renderCanvas();
+        if (selectedLayerIndex >= 0) {
+          showMeasurementTooltip(layers[selectedLayerIndex]);
+        }
+      }
+    }
+
+    canvasTextInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveInlineText();
+    });
+    canvasTextInput.addEventListener('blur', saveInlineText);
+
+    document.getElementById('btnUpload').addEventListener('click', () => imageInput.click());
+    document.getElementById('btnAddText').addEventListener('click', () => addTextLayer('TM STORE'));
+
+    document.getElementById('btnDuplicate').addEventListener('click', () => {
+      if (selectedLayerIndex < 0) return;
+      const origin = layers[selectedLayerIndex];
+      const clone = { ...origin, x: origin.x + 40, y: origin.y + 40 };
+      layers.push(clone);
+      selectedLayerIndex = layers.length - 1;
+      renderCanvas();
+      showMeasurementTooltip(layers[selectedLayerIndex]);
+    });
+
+    document.getElementById('btnDelete').addEventListener('click', () => {
+      if (selectedLayerIndex < 0) return;
+      layers.splice(selectedLayerIndex, 1);
+      selectedLayerIndex = -1;
+      hideMeasurementTooltip();
+      renderCanvas();
+    });
+
+    document.getElementById('btnUndo').addEventListener('click', () => {
+      if (layers.length === 0) return;
+      layers.pop();
+      selectedLayerIndex = layers.length - 1;
+      if (selectedLayerIndex >= 0) {
+        showMeasurementTooltip(layers[selectedLayerIndex]);
+      } else {
+        hideMeasurementTooltip();
+      }
+      renderCanvas();
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      layers = [];
+      selectedLayerIndex = -1;
+      hideMeasurementTooltip();
+      renderCanvas();
+    });
+
+    document.getElementById('btnToggleGrid').addEventListener('click', function() {
+      rulerGuides.classList.toggle('active');
+      this.classList.toggle('!bg-black', rulerGuides.classList.contains('active'));
+      this.classList.toggle('!text-white', rulerGuides.classList.contains('active'));
+    });
+
+    document.getElementById('btnHand').addEventListener('click', function() {
+      isHandMode = !isHandMode;
+      this.classList.toggle('!bg-black', isHandMode);
+      this.classList.toggle('!text-white', isHandMode);
+      canvas.style.cursor = isHandMode ? 'grab' : 'crosshair';
+    });
+
+    document.getElementById('btnCenterView').addEventListener('click', () => {
+      pliegoWrapper.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    });
+
+    function triggerDownloadFromBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function exportPliegoPNG() {
+      hideMeasurementTooltip();
+      const prevSelect = selectedLayerIndex;
+      selectedLayerIndex = -1;
+      renderCanvasImmediate();
+
+      const filename = `pliego-tmstore-${canvasWidthCm}x${canvasHeightCm}cm-300dpi.png`;
+      if (canvas.toBlob) {
+        canvas.toBlob((blob) => {
+          if (blob) triggerDownloadFromBlob(blob, filename);
+        }, 'image/png');
+      } else {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }
+
+      selectedLayerIndex = prevSelect;
+      renderCanvasImmediate();
+      if (selectedLayerIndex >= 0) showMeasurementTooltip(layers[selectedLayerIndex]);
+    }
+
+    document.getElementById('btnDownloadPNG').addEventListener('click', exportPliegoPNG);
+    document.getElementById('btnQuickPng').addEventListener('click', exportPliegoPNG);
+
+    document.getElementById('btnDownloadPDF').addEventListener('click', () => {
+      hideMeasurementTooltip();
+      const prevSelect = selectedLayerIndex;
+      selectedLayerIndex = -1;
+      renderCanvasImmediate();
+
+      const { jsPDF } = window.jspdf;
+      const orientation = canvasHeightCm >= canvasWidthCm ? 'p' : 'l';
+      const pdf = new jsPDF(orientation, 'cm', [canvasWidthCm, canvasHeightCm]);
+      const imgData = canvas.toDataURL('image/png');
+      pdf.addImage(imgData, 'PNG', 0, 0, canvasWidthCm, canvasHeightCm);
+      pdf.save(`pliego-impresion-tmstore-${canvasWidthCm}x${canvasHeightCm}cm.pdf`);
+
+      selectedLayerIndex = prevSelect;
+      renderCanvasImmediate();
+      if (selectedLayerIndex >= 0) showMeasurementTooltip(layers[selectedLayerIndex]);
+    });
+
+    workspace.addEventListener('scroll', updateCachedRect, { passive: true });
+    window.addEventListener('resize', setupPliego);
+    window.addEventListener('orientationchange', () => setTimeout(setupPliego, 120));
+    window.addEventListener('DOMContentLoaded', setupPliego);
+  </script>
+</body>
+</html>
