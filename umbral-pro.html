@@ -1,1982 +1,2126 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Umbral PRO &ndash; Tm Store</title>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    #zank-threshold-tool {
-      --zt-accent: #2962ff;
-      --zt-bg-ws: #c8c8c8;
-      --zt-sidebar-bg: #fff;
-      --zt-border: #ebebeb;
-      --zt-text: #1a1a1a;
-      --zt-font-h: 'Bebas Neue', sans-serif;
-      --zt-font-ui: 'Inter', sans-serif;
-    }
-    #zank-threshold-tool, #zank-threshold-tool *, #zank-threshold-tool *::before, #zank-threshold-tool *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    #zank-threshold-tool {
-      display: flex;
-      width: 100vw;
-      height: 100vh;
-      max-height: 100vh;
-      overflow: hidden;
-      background: var(--zt-bg-ws);
-      color: var(--zt-text);
-      font-family: var(--zt-font-ui);
-      position: relative;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#141414">
+    <title>SEMITONOS PRO - DTF Studio</title>
 
-    /* ── BARRA LATERAL ── */
-    #zank-threshold-tool .zank-sidebar {
-      width: 360px;
-      min-width: 360px;
-      background: var(--zt-sidebar-bg);
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      overflow: hidden;
-      z-index: 15;
-      border-right: 1px solid var(--zt-border);
-      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
-    }
-    #zank-threshold-tool .sidebar-header {
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--zt-border);
-      background: #fafafa;
-      flex-shrink: 0;
-    }
-    #zank-threshold-tool .sidebar-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    #zank-threshold-tool .sidebar-brand h1 {
-      font-family: var(--zt-font-h);
-      font-size: 22px;
-      line-height: 1;
-      letter-spacing: 1px;
-      color: #111;
-    }
-    #zank-threshold-tool .brand-accent {
-      color: var(--zt-accent);
-    }
-    #zank-threshold-tool .sidebar-badge {
-      font-size: 9px;
-      font-weight: 700;
-      font-family: var(--zt-font-ui);
-      background: #111;
-      color: #fff;
-      padding: 2px 7px;
-      border-radius: 3px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
-    #zank-threshold-tool .btn-back-home {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-bottom: 12px;
-      padding: 7px 12px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #ffffff;
-      background: #0f1115;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      text-decoration: none;
-      letter-spacing: 0.2px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    #zank-threshold-tool .btn-back-home svg {
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    #zank-threshold-tool .btn-back-home:hover {
-      background: #1c1f26;
-      border-color: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-      transform: translateY(-1px);
-    }
-    #zank-threshold-tool .btn-back-home:hover svg {
-      transform: translateX(-2px);
-    }
-    #zank-threshold-tool .btn-back-home:active {
-      transform: translateY(0);
-      background: #000000;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    }
-    #zank-threshold-tool .sidebar-content {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      min-height: 0;
-    }
-    #zank-threshold-tool .sidebar-content::-webkit-scrollbar {
-      width: 3px;
-    }
-    #zank-threshold-tool .sidebar-content::-webkit-scrollbar-thumb {
-      background: #ddd;
-      border-radius: 2px;
-    }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    /* Compact Top */
-    #zank-threshold-tool .compact-top {
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--zt-border);
-      background: #fff;
-    }
-    #zank-threshold-tool .compact-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    #zank-threshold-tool .compact-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: #888;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      white-space: nowrap;
-      width: 58px;
-      flex-shrink: 0;
-      font-family: var(--zt-font-ui);
-    }
-    #zank-threshold-tool .compact-inputs {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: 1;
-    }
-    #zank-threshold-tool .zank-input-sm {
-      width: 60px;
-      padding: 6px 8px;
-      border: 1px solid #e0e0e0;
-      border-radius: 4px;
-      font-family: var(--zt-font-ui);
-      font-size: 12px;
-      color: #333;
-      text-align: center;
-      background: #fff;
-    }
-    #zank-threshold-tool .zank-input-sm:focus {
-      outline: none;
-      border-color: var(--zt-accent);
-    }
-    #zank-threshold-tool .compact-sep {
-      font-size: 11px;
-      color: #bbb;
-    }
-    #zank-threshold-tool .shirt-pill-group {
-      display: flex;
-      gap: 8px;
-      flex: 1;
-    }
-    #zank-threshold-tool .shirt-pill {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      font-family: var(--zt-font-ui);
-      transition: all 0.18s;
-      user-select: none;
-      white-space: nowrap;
-    }
-    #zank-threshold-tool .shirt-pill[data-val="white"] {
-      background: #f5f5f5;
-      color: #555;
-      border: 1.5px solid #d8d8d8;
-    }
-    #zank-threshold-tool .shirt-pill[data-val="white"]:hover {
-      border-color: #bbb;
-      background: #eee;
-    }
-    #zank-threshold-tool .shirt-pill[data-val="white"].active {
-      border-color: var(--zt-accent);
-      background: #eef2ff;
-      color: var(--zt-accent);
-      box-shadow: 0 0 0 3px rgba(41,98,255,0.13);
-    }
-    #zank-threshold-tool .shirt-pill[data-val="black"] {
-      background: #111;
-      color: #ccc;
-      border: 1.5px solid #333;
-    }
-    #zank-threshold-tool .shirt-pill[data-val="black"]:hover {
-      background: #1e1e1e;
-      border-color: #555;
-      color: #eee;
-    }
-    #zank-threshold-tool .shirt-pill[data-val="black"].active {
-      border-color: var(--zt-accent);
-      background: #0d0d0d;
-      color: #fff;
-      box-shadow: 0 0 0 3px rgba(41,98,255,0.22);
-    }
-    #zank-threshold-tool .shirt-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: inline-block;
-    }
-    #zank-threshold-tool .shirt-dot--white {
-      background: #fff;
-      border: 1.5px solid #ccc;
-    }
-    #zank-threshold-tool .shirt-dot--black {
-      background: #000;
-      border: 1.5px solid #555;
-    }
-    #zank-threshold-tool .shirt-pill-text {
-      line-height: 1;
-    }
+    <style>
+        /* Reset y soporte de áreas seguras para iPhone / notch */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    /* Acordeones */
-    #zank-threshold-tool .zank-accordion {
-      border-bottom: 1px solid var(--zt-border);
-    }
-    #zank-threshold-tool .accordion-trigger {
-      width: 100%;
-      padding: 11px 20px;
-      background: #fff;
-      border: none;
-      text-align: left;
-      font-family: var(--zt-font-h);
-      font-size: 14px;
-      letter-spacing: 0.8px;
-      color: #555;
-      cursor: pointer;
-      transition: color 0.15s, background 0.15s;
-      display: block;
-    }
-    #zank-threshold-tool .accordion-trigger:hover {
-      background: #f8f8f8;
-      color: var(--zt-accent);
-    }
-    #zank-threshold-tool .accordion-content {
-      padding: 12px 20px;
-      display: none;
-      background: #fff;
-    }
-    #zank-threshold-tool .zank-accordion.open .accordion-content {
-      display: block;
-    }
-    #zank-threshold-tool .section-hint {
-      font-size: 10px;
-      color: #999;
-      margin-bottom: 10px;
-      line-height: 1.5;
-      font-family: var(--zt-font-ui);
-    }
+        :root {
+            --accent-blue: #2563eb;
+            --accent-blue-hover: #1d4ed8;
+            --font-title: 'Bebas Neue', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --black: #181818;
+            --dark-surface: #222222;
+            --sidebar-bg: #ffffff;
+            --gray-border: #e2e8f0;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+        }
 
-    /* Imagen */
-    #zank-threshold-tool .image-name-input {
-      width: 100%;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-      background: #fff;
-      color: #222;
-      border: 1.5px solid #d8d8d8;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      font-family: var(--zt-font-ui);
-    }
-    #zank-threshold-tool .image-name-input:focus {
-      outline: none;
-      border-color: var(--zt-accent);
-    }
-    #zank-threshold-tool .btn-upload {
-      width: 100%;
-      padding: 9px 12px;
-      margin-bottom: 10px;
-      background: #fafafa;
-      color: #444;
-      border: 1.5px solid #d8d8d8;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      font-family: var(--zt-font-ui);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.15s;
-    }
-    #zank-threshold-tool .btn-upload:hover {
-      border-color: #aaa;
-      background: #f2f2f2;
-    }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background: #141414;
+            font-family: var(--font-body);
+            color: #181818;
+            -webkit-font-smoothing: antialiased;
+        }
 
-    /* Borrador / Recuperar */
-    #zank-threshold-tool .eraser-compact {
-      margin-bottom: 6px;
-    }
-    #zank-threshold-tool .eraser-compact-top {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    #zank-threshold-tool .btn-eraser, #zank-threshold-tool .btn-restore {
-      flex: 1;
-      padding: 7px 10px;
-      background: #fafafa;
-      color: #444;
-      border: 1.5px solid #d8d8d8;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      font-family: var(--zt-font-ui);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: all 0.15s;
-    }
-    #zank-threshold-tool .btn-eraser:hover, #zank-threshold-tool .btn-restore:hover {
-      background: #f0f0f0;
-      border-color: #999;
-    }
-    #zank-threshold-tool .btn-eraser.active {
-      background: #111;
-      color: #fff;
-      border-color: #111;
-    }
-    #zank-threshold-tool .btn-restore.active {
-      background: var(--zt-accent);
-      color: #fff;
-      border-color: var(--zt-accent);
-    }
-    #zank-threshold-tool .btn-clear-mask {
-      padding: 7px 10px;
-      background: transparent;
-      color: #bbb;
-      border: 1.5px solid #e4e4e4;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      font-family: var(--zt-font-ui);
-      cursor: pointer;
-      transition: all 0.15s;
-      white-space: nowrap;
-    }
-    #zank-threshold-tool .btn-clear-mask:hover {
-      color: #c0392b;
-      border-color: #e8b4b8;
-      background: #fff5f5;
-    }
+        .dtf-container {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: row;
+            overflow: hidden;
+            position: relative;
+        }
 
-    #zank-threshold-tool .btn-aibg {
-      width: 100%;
-      padding: 9px 12px;
-      margin-bottom: 6px;
-      background: #eef2ff;
-      color: var(--zt-accent);
-      border: 1.5px solid #c7d2fe;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      font-family: var(--zt-font-ui);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.15s;
-      letter-spacing: 0.2px;
-    }
-    #zank-threshold-tool .btn-aibg:hover {
-      background: #e0e7ff;
-      border-color: #818cf8;
-      box-shadow: 0 0 0 3px rgba(41,98,255,0.1);
-    }
-    #zank-threshold-tool .btn-aibg:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+        /* --- BARRA LATERAL (ESCRITORIO: PC / MAC) --- */
+        .dtf-sidebar {
+            width: 380px;
+            min-width: 380px;
+            max-width: 420px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding-top: var(--safe-top);
+            padding-left: var(--safe-left);
+            z-index: 25;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.35);
+            transition: height 0.2s ease;
+        }
 
-    #zank-threshold-tool .mini-slider-row {
-      display: grid;
-      grid-template-columns: 80px 1fr 32px;
-      align-items: center;
-      gap: 8px;
-    }
-    #zank-threshold-tool .mini-slider-row.spaced {
-      margin-bottom: 2px;
-    }
-    #zank-threshold-tool .mini-slider-row label {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #888;
-      letter-spacing: 0.4px;
-      font-family: var(--zt-font-ui);
-    }
-    #zank-threshold-tool .slider-val {
-      font-size: 10px;
-      color: #aaa;
-      text-align: right;
-      font-family: var(--zt-font-ui);
-    }
-    #zank-threshold-tool .zank-slider {
-      width: 100%;
-      cursor: pointer;
-      height: 4px;
-      background: #e0e0e0;
-      border-radius: 2px;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    #zank-threshold-tool .zank-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      background: var(--zt-accent);
-      border-radius: 50%;
-      cursor: pointer;
-      box-shadow: 0 1px 3px rgba(41,98,255,0.3);
-    }
+        .btn-back-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px 16px;
+            background: #000000;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            border-radius: 8px;
+            border: 2px solid #000000;
+            margin-bottom: 14px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
 
-    #zank-threshold-tool .bottom-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    #zank-threshold-tool .shortcuts-trigger-wrap {
-      position: relative;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-    #zank-threshold-tool .shortcuts-info-btn {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 1px solid #ccc;
-      background: #f5f5f5;
-      color: #999;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-    }
-    #zank-threshold-tool .shortcuts-tooltip {
-      display: none;
-      position: absolute;
-      left: 24px;
-      top: 0;
-      background: #fff;
-      border: 1px solid #e8e8e8;
-      border-radius: 8px;
-      padding: 10px 14px;
-      z-index: 50;
-      min-width: 200px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
-      flex-direction: column;
-      gap: 6px;
-    }
-    #zank-threshold-tool .shortcuts-tooltip.visible {
-      display: flex;
-    }
-    #zank-threshold-tool .shortcut-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    #zank-threshold-tool .shortcut-key {
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--zt-accent);
-      background: #eef2ff;
-      padding: 2px 6px;
-      border-radius: 3px;
-      white-space: nowrap;
-    }
-    #zank-threshold-tool .shortcut-desc {
-      font-size: 9px;
-      color: #888;
-      white-space: nowrap;
-    }
-    #zank-threshold-tool .status-msg {
-      font-size: 10px;
-      color: #999;
-      font-weight: 500;
-      font-family: var(--zt-font-ui);
-      flex: 1;
-      text-align: right;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #zank-threshold-tool .status-msg.active {
-      color: var(--zt-accent);
-      font-weight: 600;
-    }
+        .btn-back-header:hover {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
+        }
 
-    /* Umbral Card */
-    #zank-threshold-tool .umbral-card {
-      border: 1.5px solid #d0d0d0;
-      border-radius: 8px;
-      padding: 12px 14px;
-      background: #fafafa;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    #zank-threshold-tool .umbral-card.active {
-      border-color: #111;
-      box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
-      background: #fff;
-    }
-    #zank-threshold-tool .umbral-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    #zank-threshold-tool .umbral-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #111;
-      font-family: var(--zt-font-ui);
-      line-height: 1.2;
-    }
-    #zank-threshold-tool .umbral-sub {
-      font-size: 9px;
-      color: #aaa;
-      margin-top: 2px;
-      font-family: var(--zt-font-ui);
-    }
-    #zank-threshold-tool .invert-row-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 0 2px;
-      margin-top: 12px;
-      border-top: 1px solid #ebebeb;
-    }
-    #zank-threshold-tool .invert-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #333;
-      font-family: var(--zt-font-ui);
-    }
-    #zank-threshold-tool .invert-sub {
-      font-size: 9px;
-      color: #bbb;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-top: 1px;
-    }
+        .btn-back-header:active {
+            transform: translateY(0);
+        }
 
-    /* Switch */
-    #zank-threshold-tool .zank-switch {
-      position: relative;
-      display: inline-block;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    #zank-threshold-tool .zank-switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-      position: absolute;
-    }
-    #zank-threshold-tool .zank-switch-track {
-      display: block;
-      width: 38px;
-      height: 21px;
-      background: #d8d8d8;
-      border-radius: 11px;
-      position: relative;
-      transition: background 0.2s;
-    }
-    #zank-threshold-tool .zank-switch input:checked ~ .zank-switch-track {
-      background: #111;
-    }
-    #zank-threshold-tool .zank-switch-thumb {
-      position: absolute;
-      top: 2.5px;
-      left: 2.5px;
-      width: 16px;
-      height: 16px;
-      background: #fff;
-      border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.28);
-      transition: left 0.2s;
-    }
-    #zank-threshold-tool .zank-switch input:checked ~ .zank-switch-track .zank-switch-thumb {
-      left: 19.5px;
-    }
-    #zank-threshold-tool .zank-switch--lg .zank-switch-track {
-      width: 46px;
-      height: 25px;
-      border-radius: 13px;
-    }
-    #zank-threshold-tool .zank-switch--lg .zank-switch-thumb {
-      width: 19px;
-      height: 19px;
-    }
-    #zank-threshold-tool .zank-switch--lg input:checked ~ .zank-switch-track .zank-switch-thumb {
-      left: 23px;
-    }
-    #zank-threshold-tool #invert-toggle:checked ~ .zank-switch-track {
-      background: var(--zt-accent);
-    }
+        .sidebar-header {
+            padding: 18px 24px 10px 24px;
+            flex-shrink: 0;
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+        }
 
-    /* Texturas */
-    #zank-threshold-tool .texture-card {
-      border: 1.5px solid #111;
-      border-radius: 10px;
-      padding: 12px 14px;
-      background: #fff;
-    }
-    #zank-threshold-tool .texture-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
-    #zank-threshold-tool .texture-btn {
-      padding: 9px 8px;
-      border-radius: 6px;
-      border: 1.5px solid #e3e3e3;
-      background: #fff;
-      cursor: pointer;
-      font-family: var(--zt-font-ui);
-      text-align: center;
-      transition: all 0.15s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    #zank-threshold-tool .texture-btn:hover {
-      border-color: #111;
-      background: #f7f7f7;
-    }
-    #zank-threshold-tool .texture-btn.active {
-      border-color: #111;
-      background: #111;
-      box-shadow: 0 0 0 2px rgba(0,0,0,0.12);
-    }
-    #zank-threshold-tool .texture-btn.active .texture-btn-name {
-      color: #fff;
-    }
-    #zank-threshold-tool .texture-btn-name {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      color: #555;
-    }
-    #zank-threshold-tool #texture-opacity-row {
-      display: none;
-    }
-    #zank-threshold-tool #texture-opacity-row.visible {
-      display: grid;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #ebebeb;
-    }
+        .brand-title {
+            font-family: var(--font-title);
+            font-size: 3.3rem;
+            line-height: 0.9;
+            margin: 0;
+            color: var(--black);
+            letter-spacing: 0.5px;
+        }
 
-    /* Exportar */
-    #zank-threshold-tool .btn-download {
-      width: 100%;
-      padding: 12px 14px;
-      background: var(--zt-accent);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      border-radius: 6px;
-      font-size: 12px;
-      font-family: var(--zt-font-ui);
-      transition: background 0.15s;
-    }
-    #zank-threshold-tool .btn-download:hover:not(:disabled) {
-      background: #1a4fdb;
-    }
-    #zank-threshold-tool .btn-download:disabled {
-      background: #c8c8c8;
-      cursor: not-allowed;
-    }
-    #zank-threshold-tool .export-hint {
-      font-size: 9px;
-      color: #bbb;
-      text-align: center;
-      margin-top: 6px;
-      font-family: var(--zt-font-ui);
-    }
-    #zank-threshold-tool .disabled-panel {
-      opacity: 0.35;
-      pointer-events: none;
-    }
+        .brand-subtitle {
+            font-size: 0.92rem;
+            color: #64748b;
+            margin: 6px 0 0 0;
+            line-height: 1.35;
+        }
 
-    /* ── ESPACIO DE TRABAJO ── */
-    #zank-threshold-tool .zank-workspace {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--zt-bg-ws);
-      overflow: hidden;
-      position: relative;
-      cursor: default;
-      height: 100%;
-    }
-    #zank-threshold-tool .floating-controls {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 8px;
-      z-index: 20;
-    }
-    #zank-threshold-tool .floating-nav, #zank-threshold-tool .floating-pan {
-      background: #fff;
-      border-radius: 7px;
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-    #zank-threshold-tool .floating-pan {
-      flex-direction: column;
-    }
-    #zank-threshold-tool .pan-row {
-      display: flex;
-      gap: 3px;
-    }
-    #zank-threshold-tool .nav-btn, #zank-threshold-tool .pan-btn {
-      width: 27px;
-      height: 27px;
-      border: none;
-      background: #f4f4f4;
-      border-radius: 4px;
-      font-weight: 700;
-      cursor: pointer;
-      color: #444;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s;
-    }
-    #zank-threshold-tool .nav-btn:hover, #zank-threshold-tool .pan-btn:hover {
-      background: #e4e4e4;
-    }
-    #zank-threshold-tool .zoom-level {
-      font-size: 10px;
-      font-weight: 600;
-      width: 38px;
-      text-align: center;
-      font-family: var(--zt-font-ui);
-      color: #666;
-    }
-    #zank-threshold-tool .nav-divider {
-      width: 1px;
-      height: 16px;
-      background: #e0e0e0;
-      margin: 0 2px;
-    }
-    #zank-threshold-tool .btn-render-float {
-      background: var(--zt-accent);
-      border: none;
-      border-radius: 7px;
-      padding: 9px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-      box-shadow: 0 3px 14px rgba(41,98,255,0.45);
-      font-family: var(--zt-font-ui);
-      transition: all 0.15s;
-      letter-spacing: 0.2px;
-    }
-    #zank-threshold-tool .btn-render-float:hover {
-      background: #1a4fdb;
-    }
-    #zank-threshold-tool .btn-render-float.active {
-      background: #111;
-      color: #fff;
-    }
+        .divider {
+            height: 1px;
+            background: #e5e7eb;
+            width: 100%;
+            margin: 14px 0;
+        }
 
-    #zank-threshold-tool #canvas-wrapper {
-      box-shadow: 0 14px 44px rgba(0,0,0,0.25);
-      background-color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform-origin: center center;
-      position: absolute;
-    }
-    #zank-threshold-tool #main-canvas {
-      display: block;
-      background: transparent !important;
-    }
+        .sidebar-scroll {
+            flex: 1 1 auto;
+            padding: 0 24px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            padding-bottom: calc(84px + var(--safe-bottom));
+        }
 
-    #zank-threshold-tool .render-spinner-overlay {
-      display: none;
-      position: absolute;
-      inset: 0;
-      background: rgba(255,255,255,0.7);
-      z-index: 30;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #333;
-      font-family: var(--zt-font-ui);
-    }
-    #zank-threshold-tool .render-spinner-overlay.visible {
-      display: flex;
-    }
-    #zank-threshold-tool .render-spinner {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 3px solid #ddd;
-      border-top-color: #111;
-      animation: zank-spin 0.7s linear infinite;
-    }
-    @keyframes zank-spin { to { transform: rotate(360deg); } }
-  </style>
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        /* Acordeones */
+        .accordion-item {
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .accordion-header {
+            padding: 14px 0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .accordion-header:hover {
+            opacity: 0.85;
+        }
+
+        .section-title {
+            font-family: var(--font-title);
+            font-size: 1.85rem;
+            margin: 0;
+            color: var(--black);
+            letter-spacing: 0.5px;
+        }
+
+        .acc-icon {
+            font-size: 0.85rem;
+            color: #181818;
+            transition: transform 0.25s ease;
+            font-weight: 800;
+        }
+
+        .accordion-item.active .acc-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-body {
+            display: none;
+            padding-bottom: 18px;
+        }
+
+        .accordion-item.active .accordion-body {
+            display: block;
+        }
+
+        /* Botones e Inputs */
+        .btn-black {
+            background: var(--black);
+            color: #fff;
+            border: 1px solid var(--black);
+            padding: 12px 14px;
+            width: 100%;
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 0.98rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.2s;
+            text-align: center;
+            display: block;
+            touch-action: manipulation;
+        }
+
+        .btn-black:hover {
+            background: #2a2a2a;
+        }
+
+        .btn-black:active {
+            transform: scale(0.99);
+        }
+
+        .btn-picker {
+            width: 100%;
+            padding: 11px 12px;
+            min-height: 44px;
+            border: 2px solid #181818;
+            background: #fff;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #181818;
+            transition: 0.2s;
+            touch-action: manipulation;
+        }
+
+        .btn-picker:hover {
+            background: #f3f4f6;
+        }
+
+        .btn-picker.active,
+        #btn-eraser.active,
+        #btn-restore.active {
+            background: #181818 !important;
+            border-color: #181818 !important;
+            color: #fff !important;
+        }
+
+        .sample-presets {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-preset {
+            padding: 10px 10px;
+            min-height: 42px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #334155;
+            transition: 0.15s;
+            touch-action: manipulation;
+        }
+
+        .btn-preset:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+
+        .btn-preset:active {
+            transform: scale(0.98);
+        }
+
+        .slider-box {
+            background: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-top: 10px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .ctrl-label {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .ctrl-value {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+        }
+
+        .range-slider {
+            width: 100%;
+            cursor: pointer;
+            height: 8px;
+            margin: 6px 0;
+            accent-color: var(--accent-blue);
+            touch-action: pan-x;
+        }
+
+        .shape-grid {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .shape-btn {
+            width: 46px;
+            height: 46px;
+            background: #fff;
+            border: 1px solid #181818;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.15s;
+            touch-action: manipulation;
+        }
+
+        .shape-btn.active {
+            background: var(--black);
+            color: #fff;
+            border: 3px solid var(--accent-blue);
+            transform: scale(1.06);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .bg-swatches {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .bg-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            cursor: pointer;
+            transition: 0.15s;
+            outline: none;
+            position: relative;
+            touch-action: manipulation;
+        }
+
+        .bg-swatch:hover {
+            transform: scale(1.08);
+        }
+
+        .bg-swatch.active {
+            border: 3px solid var(--accent-blue);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+            transform: scale(1.08);
+        }
+
+        .bg-swatch.transparent {
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Crect width='8' height='8' fill='%23cbd5e1'/%3E%3Crect x='8' width='8' height='8' fill='%23ffffff'/%3E%3Crect y='8' width='8' height='8' fill='%23ffffff'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23cbd5e1'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+        }
+
+        .bg-swatch.black {
+            background: #000;
+        }
+
+        .bg-swatch.grey {
+            background: #64748b;
+        }
+
+        .bg-swatch.white {
+            background: #fff;
+            border-color: #cbd5e1;
+        }
+
+        .custom-swatch-btn {
+            background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+            border-radius: 50%;
+        }
+
+        /* Lupa Inspector Controls */
+        .lupa-controls-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .btn-download-big {
+            background: var(--accent-blue);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            min-height: 50px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.08rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--accent-blue-hover);
+            transition: 0.15s;
+            letter-spacing: 0.5px;
+            touch-action: manipulation;
+        }
+
+        .btn-download-big:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .btn-download-big:hover {
+            background: #3b82f6;
+        }
+
+        /* --- VISOR CENTRAL: MESA DE TRABAJO --- */
+        .dtf-viewport-area {
+            flex: 1;
+            background: #f1f5f9;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            overscroll-behavior: none;
+            user-select: none;
+            -webkit-user-select: none;
+            padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+        }
+
+        /* Panel flotante de controles */
+        .viewport-toolbar {
+            position: absolute;
+            top: calc(14px + var(--safe-top));
+            right: calc(16px + var(--safe-right));
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .toolbar-group {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .ctrl-btn {
+            width: 38px;
+            height: 38px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #181818;
+            border-radius: 7px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.05rem;
+            transition: 0.15s;
+            touch-action: manipulation;
+        }
+
+        .ctrl-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.95);
+        }
+
+        .ctrl-btn.active {
+            background: var(--accent-blue);
+            color: #fff;
+            border-color: var(--accent-blue);
+        }
+
+        .toolbar-zoom-label {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #475569;
+            padding: 0 6px;
+            min-width: 48px;
+            text-align: center;
+        }
+
+        .nav-dpad-box {
+            display: grid;
+            grid-template-columns: 34px 34px 34px;
+            grid-template-rows: 34px 34px;
+            gap: 3px;
+            padding: 5px !important;
+        }
+
+        .nav-dpad-box .dpad-up {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .nav-dpad-box .dpad-left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .nav-dpad-box .dpad-right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .nav-dpad-box .dpad-down {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .viewport-pan-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+            cursor: grab;
+            position: relative;
+            touch-action: none;
+        }
+
+        .viewport-pan-wrapper:active {
+            cursor: grabbing;
+        }
+
+        .canvas-container {
+            width: fit-content;
+            height: fit-content;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect width='12' height='12' fill='%23e2e8f0'/%3E%3Crect x='12' width='12' height='12' fill='%23ffffff'/%3E%3Crect y='12' width='12' height='12' fill='%23ffffff'/%3E%3Crect x='12' y='12' width='12' height='12' fill='%23e2e8f0'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18), 0 3px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            overflow: hidden;
+            flex-shrink: 0;
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        .canvas-container.eyedropper-active,
+        .canvas-container.brush-active {
+            cursor: crosshair !important;
+        }
+
+        #main-canvas {
+            display: block;
+            max-width: 78vw;
+            max-height: 78vh;
+            max-height: 78dvh;
+            width: 100%;
+            height: auto;
+        }
+
+        /* LUPA INSPECTORA FLOTANTE */
+        .loupe-lens {
+            position: absolute;
+            width: 196px;
+            height: 196px;
+            border: 3px solid var(--accent-blue);
+            border-radius: 50%;
+            overflow: hidden;
+            display: none;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35), inset 0 0 15px rgba(0, 0, 0, 0.2);
+            z-index: 50;
+            cursor: move;
+            touch-action: none;
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Crect width='8' height='8' fill='%23e2e8f0'/%3E%3Crect x='8' width='8' height='8' fill='%23ffffff'/%3E%3Crect y='8' width='8' height='8' fill='%23ffffff'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23e2e8f0'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+        }
+
+        .loupe-close-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            background: #181818;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            z-index: 10;
+            transition: 0.15s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            touch-action: manipulation;
+        }
+
+        .loupe-close-btn:hover {
+            background: #ef4444;
+            transform: scale(1.1);
+        }
+
+        .loupe-close-btn:active {
+            transform: scale(0.95);
+        }
+
+        .loupe-lens canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            pointer-events: none;
+        }
+
+        .loupe-crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 16px;
+            height: 16px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0.65;
+        }
+
+        .loupe-crosshair::before,
+        .loupe-crosshair::after {
+            content: '';
+            position: absolute;
+            background: var(--accent-blue);
+        }
+
+        .loupe-crosshair::before {
+            top: 7px;
+            left: 0;
+            width: 16px;
+            height: 2px;
+        }
+
+        .loupe-crosshair::after {
+            top: 0;
+            left: 7px;
+            width: 2px;
+            height: 16px;
+        }
+
+        /* Pantalla vacía */
+        .empty-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            text-align: center;
+            cursor: pointer;
+            border: 2px dashed #64748b;
+            padding: 36px 28px;
+            width: min(90%, 520px);
+            border-radius: 14px;
+            background: rgba(24, 24, 24, 0.92);
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            transition: 0.2s;
+            touch-action: manipulation;
+        }
+
+        .empty-placeholder:hover {
+            border-color: var(--accent-blue);
+            transform: translate(-50%, -50%) scale(1.015);
+        }
+
+        .empty-placeholder.is-hidden {
+            display: none !important;
+        }
+
+        /* Notificación Toast */
+        .toast-notif {
+            position: fixed;
+            top: calc(20px + var(--safe-top));
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 20px;
+            max-width: 90vw;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            text-align: center;
+            z-index: 120;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            border: 1px solid #334155;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .toast-notif.show {
+            opacity: 1;
+        }
+
+        /* --- RESPONSIVE: TABLETS Y TELÉFONOS (IPHONE / ANDROID) --- */
+        @media (max-width: 900px) {
+            .dtf-container {
+                flex-direction: column;
+            }
+
+            .dtf-sidebar {
+                width: 100%;
+                min-width: 100%;
+                max-width: 100%;
+                height: 52dvh;
+                border-right: none;
+                border-bottom: 1px solid #334155;
+                padding-top: var(--safe-top);
+                padding-left: var(--safe-left);
+                padding-right: var(--safe-right);
+                box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+            }
+
+            .sidebar-header {
+                padding: 12px 18px 8px 18px;
+            }
+
+            .btn-back-header {
+                padding: 10px 12px;
+                margin-bottom: 10px;
+                font-size: 0.85rem;
+            }
+
+            .brand-title {
+                font-size: 2.4rem;
+            }
+
+            .brand-subtitle {
+                font-size: 0.82rem;
+                margin-top: 4px;
+            }
+
+            .divider {
+                margin: 10px 0;
+            }
+
+            .sidebar-scroll {
+                padding: 0 18px;
+                padding-bottom: 24px;
+            }
+
+            .section-title {
+                font-size: 1.55rem;
+            }
+
+            .dtf-viewport-area {
+                height: 48dvh;
+                padding: 10px calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+            }
+
+            #main-canvas {
+                max-width: 86vw;
+                max-height: 38dvh;
+            }
+
+            .viewport-toolbar {
+                top: 10px;
+                right: calc(10px + var(--safe-right));
+                gap: 6px;
+            }
+
+            .ctrl-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 0.95rem;
+            }
+
+            .nav-dpad-box {
+                grid-template-columns: 30px 30px 30px;
+                grid-template-rows: 30px 30px;
+                gap: 2px;
+                padding: 4px !important;
+            }
+
+            .loupe-lens {
+                width: 156px;
+                height: 156px;
+            }
+
+            .empty-placeholder {
+                top: auto;
+                bottom: calc(12px + var(--safe-bottom));
+                left: 50%;
+                transform: translateX(-50%);
+                padding: 18px 16px;
+                width: min(92vw, 480px);
+                gap: 6px;
+            }
+
+            .empty-placeholder:hover {
+                transform: translateX(-50%) scale(1.01);
+            }
+
+            .empty-placeholder h3 {
+                font-size: 1.55rem !important;
+            }
+
+            .empty-placeholder p {
+                font-size: 0.88rem !important;
+            }
+        }
+
+        /* Teléfonos compactos en orientación horizontal */
+        @media (max-height: 520px) and (orientation: landscape) {
+            .dtf-container {
+                flex-direction: row;
+            }
+
+            .dtf-sidebar {
+                width: 330px;
+                min-width: 330px;
+                height: 100dvh;
+                border-top: none;
+                border-right: 1px solid #334155;
+            }
+
+            .dtf-viewport-area {
+                height: 100dvh;
+            }
+
+            #main-canvas {
+                max-height: 82dvh;
+                max-width: 55vw;
+            }
+        }
+    </style>
 </head>
 <body>
 
-<div id="zank-threshold-tool">
-  <!-- SIDEBAR -->
-  <aside class="zank-sidebar">
-    <header class="sidebar-header">
-      <a href="index.html" class="btn-back-home" title="Regresar al inicio">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        <span>Volver al Inicio</span>
-      </a>
-      <div class="sidebar-brand">
-        <h1><span class="brand-accent">UMBRAL</span> PRO</h1>
-        <span class="sidebar-badge">TM STORE</span>
-      </div>
-    </header>
+<div class="dtf-container">
+    <div id="toast" class="toast-notif">Listo</div>
 
-    <div class="sidebar-content">
-      <!-- Medidas y Prenda -->
-      <div class="compact-top">
-        <div class="compact-row">
-          <span class="compact-label">Lienzo (cm)</span>
-          <div class="compact-inputs">
-            <input type="number" id="canvas-width-cm" value="30" class="zank-input-sm" title="Ancho">
-            <span class="compact-sep">&times;</span>
-            <input type="number" id="canvas-height-cm" value="40" class="zank-input-sm" title="Alto">
-          </div>
+    <!-- PANEL LATERAL -->
+    <aside class="dtf-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="btn-back-header" title="Volver a la página principal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                VOLVER AL INICIO
+            </a>
+
+            <h1 class="brand-title">SEMITONOS PRO</h1>
+            <p class="brand-subtitle">Elimina fondos y crea tramas de semitonos en alta definición para DTF.</p>
+            <div class="divider"></div>
         </div>
-        <div class="compact-row" style="margin-top:12px;">
-          <span class="compact-label">Prenda</span>
-          <div class="shirt-pill-group">
-            <button class="shirt-pill active" data-val="white">
-              <span class="shirt-dot shirt-dot--white"></span>
-              <span class="shirt-pill-text">Blanca</span>
-            </button>
-            <button class="shirt-pill" data-val="black">
-              <span class="shirt-dot shirt-dot--black"></span>
-              <span class="shirt-pill-text">Negra</span>
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <!-- 1. Imagen -->
-      <div class="zank-accordion open">
-        <button class="accordion-trigger">1. Imagen</button>
-        <div class="accordion-content">
-          <input type="text" id="image-name-input" class="image-name-input" placeholder="Nombre del diseño" maxlength="60" value="DISEÑO_DTF">
-          <input type="file" id="image-input" accept="image/*" hidden>
-          <button class="btn-upload" onclick="document.getElementById('image-input').click()">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            Subir / cambiar imagen
-          </button>
+        <div class="sidebar-scroll">
 
-          <div class="eraser-compact">
-            <div class="eraser-compact-top">
-              <button class="btn-eraser" id="eraser-btn">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20H7L3 16l13.5-13.5a2 2 0 0 1 2.83 0l2.17 2.17a2 2 0 0 1 0 2.83z"/><path d="M6 17l-3 3"/></svg>
-                Borrar
-              </button>
-              <button class="btn-restore" id="restore-btn">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
-                Recuperar
-              </button>
-              <button class="btn-clear-mask" id="clear-mask-btn">Limpiar</button>
-            </div>
-            <div id="eraser-controls" style="display:none;">
-              <div class="mini-slider-row">
-                <label>Tamaño</label>
-                <input type="range" id="eraser-size-slider" min="10" max="400" value="70" class="zank-slider">
-                <span id="eraser-size-val" class="slider-val">70</span>
-              </div>
-              <div class="mini-slider-row" style="margin-top:6px;">
-                <label>Intensidad</label>
-                <input type="range" id="eraser-strength-slider" min="5" max="100" value="80" class="zank-slider">
-                <span id="eraser-strength-val" class="slider-val">80%</span>
-              </div>
-            </div>
-          </div>
-
-          <button class="btn-aibg" id="btn-aibg">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
-            Eliminar fondo IA
-          </button>
-
-          <div class="bottom-row">
-            <div class="shortcuts-trigger-wrap">
-              <button class="shortcuts-info-btn" id="shortcuts-info-btn" aria-label="Ver atajos">?</button>
-              <div class="shortcuts-tooltip" id="shortcuts-tooltip" role="tooltip">
-                <div class="shortcut-row"><span class="shortcut-key">Alt + Arrastrar</span><span class="shortcut-desc">Mover lienzo</span></div>
-                <div class="shortcut-row"><span class="shortcut-key">Ctrl + Rueda</span><span class="shortcut-desc">Zoom al cursor</span></div>
-              </div>
-            </div>
-            <p id="status-text" class="status-msg active">Imagen lista</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. Efectos -->
-      <div class="zank-accordion open">
-        <button class="accordion-trigger">2. Efectos</button>
-        <div class="accordion-content">
-          <div class="umbral-card active" id="umbral-card">
-            <div class="umbral-card-header">
-              <div>
-                <div class="umbral-title">Umbral</div>
-                <div class="umbral-sub">Convierte la imagen a blanco y negro</div>
-              </div>
-              <label class="zank-switch zank-switch--lg" title="Activar umbral">
-                <input type="checkbox" id="threshold-toggle" checked>
-                <span class="zank-switch-track"><span class="zank-switch-thumb"></span></span>
-              </label>
-            </div>
-            <div id="settings-wrapper">
-              <div class="mini-slider-row spaced" style="margin-top:12px;">
-                <label>Nivel</label>
-                <input type="range" id="threshold-range" min="0" max="255" value="128" class="zank-slider">
-                <span id="threshold-val" class="slider-val">128</span>
-              </div>
-              <div class="mini-slider-row spaced" style="margin-top:10px;">
-                <label>Engrosar</label>
-                <input type="range" id="blur-range" min="0" max="8" step="0.5" value="0" class="zank-slider">
-                <span id="blur-val" class="slider-val">0</span>
-              </div>
-              <div class="invert-row-inner">
-                <div class="invert-row-left">
-                  <span class="invert-label">Invertir colores</span>
-                  <span class="invert-sub">Negro &rarr; Blanco</span>
+            <!-- 01. ARCHIVO -->
+            <div class="accordion-item active">
+                <div class="accordion-header" onclick="toggleAcc(this)">
+                    <h2 class="section-title">01. ARCHIVO</h2>
+                    <span class="acc-icon">▼</span>
                 </div>
-                <label class="zank-switch" title="Invertir colores">
-                  <input type="checkbox" id="invert-toggle">
-                  <span class="zank-switch-track"><span class="zank-switch-thumb"></span></span>
-                </label>
-              </div>
+                <div class="accordion-body">
+                    <label class="btn-black" style="cursor:pointer; display:block; text-align:center;">
+                        📁 + SELECCIONAR IMAGEN
+                        <input type="file" id="file-input" accept="image/*" style="display:none;">
+                    </label>
+
+                    <div style="margin-top: 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px;">
+                        <label for="export-filename" style="font-size: 0.8rem; font-weight: 800; color: #1e293b; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px;">
+                            Nombre del archivo al guardar:
+                        </label>
+                        <div style="display: flex; align-items: center; background: #ffffff; border: 1px solid #94a3b8; border-radius: 6px; padding: 0 10px;">
+                            <input type="text" id="export-filename" value="semitono_dtf" placeholder="Escribe el nombre del archivo..." style="width: 100%; border: none; outline: none; padding: 9px 0; font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; color: #0f172a; background: transparent;">
+                            <span style="font-size: 0.85rem; font-weight: 700; color: #64748b; margin-left: 4px;">.png</span>
+                        </div>
+
+                        <div id="zank-dimensions-box" style="margin-top: 10px; display: none; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px;">
+                            <div style="font-size: 0.72rem; font-weight: 800; color: var(--accent-blue); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+                                <span>DIMENSIONES DEL DISEÑO</span>
+                                <span style="background: #e0f2fe; color: #0284c7; padding: 2px 6px; border-radius: 4px; font-size: 0.68rem;">300 DPI</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.82rem;">
+                                <div style="background: #f8fafc; padding: 6px 8px; border-radius: 4px; border: 1px solid #f1f5f9;">
+                                    <span style="color: #64748b; font-size: 0.72rem; display: block; font-weight: 600;">CENTÍMETROS:</span>
+                                    <strong id="dim-cm" style="color: #0f172a; font-size: 0.88rem;">0.0 x 0.0 cm</strong>
+                                </div>
+                                <div style="background: #f8fafc; padding: 6px 8px; border-radius: 4px; border: 1px solid #f1f5f9;">
+                                    <span style="color: #64748b; font-size: 0.72rem; display: block; font-weight: 600;">PULGADAS:</span>
+                                    <strong id="dim-in" style="color: #0f172a; font-size: 0.88rem;">0.0" x 0.0"</strong>
+                                </div>
+                                <div style="background: #f8fafc; padding: 6px 8px; border-radius: 4px; border: 1px solid #f1f5f9; grid-column: span 2;">
+                                    <span style="color: #64748b; font-size: 0.72rem; display: block; font-weight: 600;">RESOLUCIÓN REAL:</span>
+                                    <strong id="dim-px" style="color: #0f172a; font-size: 0.88rem;">0 x 0 px</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <span style="font-size:0.8rem; font-weight:700; color:#64748b; text-transform:uppercase;">O prueba con una muestra:</span>
+                        <div class="sample-presets">
+                            <button type="button" class="btn-preset" onclick="loadSample('skull_fire')">🔥 Calavera Fuego</button>
+                            <button type="button" class="btn-preset" onclick="loadSample('gradient_sphere')">🟠 Esfera Degradada</button>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- 3. Sombras / Iluminaciones -->
-      <div class="zank-accordion open">
-        <button class="accordion-trigger">3. Sombras / Iluminaciones</button>
-        <div class="accordion-content">
-          <p class="section-hint">Ajusta el contraste antes de aplicar el umbral.</p>
-          <div id="shadows-wrapper">
-            <div class="mini-slider-row spaced">
-              <label>Sombras</label>
-              <input type="range" id="shadows-range" min="-100" max="100" value="0" class="zank-slider">
-              <span id="shadows-val" class="slider-val">0</span>
+            <!-- 02. EDICIÓN Y SEMITONO -->
+            <div class="accordion-item active">
+                <div class="accordion-header" onclick="toggleAcc(this)">
+                    <h2 class="section-title">02. EDICIÓN Y SEMITONO</h2>
+                    <span class="acc-icon">▼</span>
+                </div>
+                <div class="accordion-body">
+
+                    <label style="font-size: 0.92rem; font-weight: 800; color: #181818; display: block; margin-bottom: 6px;">COLOR A ELIMINAR / FUNDIR:</label>
+                    <div style="display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px;">
+                        <button type="button" id="btn-eyedropper" class="btn-picker" style="flex:2;" onclick="toggleEyedropper()">TOMAR MUESTRA</button>
+                        <div style="flex:1.25; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 8px; display:flex; align-items:center; justify-content:center; gap:6px; background:#f8fafc;">
+                            <input type="color" id="cfg-color" value="#000000" style="width:28px; height:28px; border:none; padding:0; cursor:pointer; border-radius:4px; background:transparent;">
+                            <span id="color-hex-text" style="font-size:0.82rem; font-weight:800;">SIN MUESTRA</span>
+                        </div>
+                    </div>
+
+                    <!-- Fuerza de Borrado (Tolerancia) -->
+                    <div class="slider-box">
+                        <div class="slider-header">
+                            <span class="ctrl-label">FUERZA DE BORRADO</span>
+                            <span class="ctrl-value" id="val-tolerance">35%</span>
+                        </div>
+                        <input type="range" id="cfg-tolerance" min="0" max="100" value="35" class="range-slider">
+                    </div>
+
+                    <!-- Limpieza Mínima DTF (6 a 15 px) -->
+                    <div class="slider-box" style="border: 1.5px solid var(--accent-blue); background: #eff6ff;">
+                        <div class="slider-header">
+                            <span class="ctrl-label" style="color: #1e3a8a;">🛡️ LIMPIEZA MÍNIMA DTF</span>
+                            <span class="ctrl-value" id="val-min-cluster">6 px</span>
+                        </div>
+                        <input type="range" id="cfg-min-cluster" min="6" max="15" value="6" step="1" class="range-slider">
+                        <small style="font-size: 0.72rem; color: #1e40af; display:block; font-weight: 600; margin-top: 4px;">
+                            Elimina automáticamente micropuntos o islas menores al grosor seleccionado.
+                        </small>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <!-- Forma del Punto -->
+                    <label style="font-size: 0.92rem; font-weight: 800; color: #181818; display: block; margin-top: 12px;">FORMA DEL PUNTO:</label>
+                    <div class="shape-grid">
+                        <button type="button" class="shape-btn" onclick="setShape('none', this)" title="Sin trama (Corte plano)">SIN</button>
+                        <button type="button" class="shape-btn active" onclick="setShape('circle', this)" title="Punto Redondo">𒊹</button>
+                        <button type="button" class="shape-btn" onclick="setShape('round_square', this)" title="Cuadrado Suave">■</button>
+                        <button type="button" class="shape-btn" onclick="setShape('line', this)" title="Línea">≡</button>
+                        <button type="button" class="shape-btn" onclick="setShape('ellipse', this)" title="Elipse">⬮</button>
+                    </div>
+
+                    <!-- LPI y Ángulo -->
+                    <div id="halftone-sliders" style="margin-top: 14px;">
+                        <div class="slider-box">
+                            <div class="slider-header">
+                                <span class="ctrl-label">LINEATURA (LPI)</span>
+                                <span class="ctrl-value" id="val-lpi">22 LPI</span>
+                            </div>
+                            <input type="range" id="cfg-lpi" min="5" max="80" value="22" class="range-slider">
+                        </div>
+
+                        <div class="slider-box">
+                            <div class="slider-header">
+                                <span class="ctrl-label">ÁNGULO</span>
+                                <span class="ctrl-value" id="val-angle">40°</span>
+                            </div>
+                            <input type="range" id="cfg-angle" min="-180" max="180" value="40" class="range-slider">
+                        </div>
+                    </div>
+
+                    <!-- Goma y Recuperar -->
+                    <div style="display:flex; gap:10px; margin-top: 15px;">
+                        <button type="button" id="btn-eraser" class="btn-picker" onclick="toggleTool('eraser')">GOMA</button>
+                        <button type="button" id="btn-restore" class="btn-picker" onclick="toggleTool('restore')">RECUPERAR</button>
+                    </div>
+
+                    <div class="slider-box" id="brush-size-box" style="display:none; margin-top: 10px;">
+                        <div class="slider-header">
+                            <span class="ctrl-label">TAMAÑO PINCEL</span>
+                            <span class="ctrl-value" id="val-brush-size">25px</span>
+                        </div>
+                        <input type="range" id="cfg-brush-size" min="5" max="150" value="25" class="range-slider">
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <!-- Previsualización de fondo -->
+                    <label style="font-size: 0.92rem; font-weight: 800; color: #181818; display: block; margin-top: 10px;">VISTA PREVIA DEL FONDO (MESA):</label>
+                    <div class="bg-swatches">
+                        <button type="button" class="bg-swatch transparent active" onclick="setViewerBg('transparent', this)" title="Cuadros de Transparencia"></button>
+                        <button type="button" class="bg-swatch black" onclick="setViewerBg('black', this)" title="Prenda Negra"></button>
+                        <button type="button" class="bg-swatch grey" onclick="setViewerBg('grey', this)" title="Prenda Gris"></button>
+                        <button type="button" class="bg-swatch white" onclick="setViewerBg('white', this)" title="Prenda Blanca"></button>
+                        <div style="position: relative; display: inline-block; width: 40px; height: 40px;">
+                            <input type="color" id="custom-mesa-color" value="#ff0000" style="opacity: 0; position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: pointer; z-index: 2;" oninput="setCustomViewerBg(this.value)">
+                            <button type="button" class="bg-swatch custom-swatch-btn" id="custom-swatch-btn" title="Color Personalizado" style="position: absolute; left: 0; top: 0; z-index: 1;"></button>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <!-- Lupa para inspeccionar semitransparencias -->
+                    <div class="lupa-controls-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <label style="font-size:0.92rem; font-weight:800; color:#181818; display:flex; align-items:center; gap:6px; cursor:pointer;">
+                                <input type="checkbox" id="toggle-loupe" checked style="width:18px; height:18px; accent-color:var(--accent-blue); cursor:pointer;">
+                                🔍 LUPA DE DETALLE
+                            </label>
+                            <span id="val-loupe-zoom" style="font-size:0.9rem; font-weight:800; color:var(--accent-blue);">4x</span>
+                        </div>
+                        <input type="range" id="cfg-loupe-zoom" min="2" max="16" value="4" step="1" class="range-slider">
+                        <small style="color:#64748b; font-size:0.75rem; display:block; margin-top:4px;">Arrastra o desliza sobre el lienzo para inspeccionar puntos y bordes.</small>
+                    </div>
+                </div>
             </div>
-            <div class="mini-slider-row spaced" style="margin-top:10px;">
-              <label>Iluminaciones</label>
-              <input type="range" id="highlights-range" min="-100" max="100" value="0" class="zank-slider">
-              <span id="highlights-val" class="slider-val">0</span>
+
+            <!-- 03. EXPORTAR -->
+            <div class="accordion-item active">
+                <div class="accordion-header" onclick="toggleAcc(this)">
+                    <h2 class="section-title">03. EXPORTAR</h2>
+                    <span class="acc-icon">▼</span>
+                </div>
+                <div class="accordion-body">
+                    <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:10px; border-radius:8px; font-size:0.8rem; font-weight:700; text-align:center; margin-bottom:12px;">
+                        SEMITONO DPI • CMYK READY • SIN SEMITRANSPARENCIAS
+                    </div>
+                    <button type="button" class="btn-download-big" onclick="exportPNG()">DESCARGAR PNG A 300 DPI</button>
+                </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- 4. Texturas Halftone -->
-      <div class="zank-accordion open">
-        <button class="accordion-trigger">4. Texturas halftone</button>
-        <div class="accordion-content">
-          <p class="section-hint">La textura se mezcla con la imagen ANTES del umbral, generando el efecto bitmap.</p>
-          <div class="texture-card" id="texture-card">
-            <div class="mini-slider-row spaced" id="texture-opacity-row">
-              <label>Intensidad</label>
-              <input type="range" id="texture-opacity-slider" min="0" max="100" value="100" class="zank-slider">
-              <span id="texture-opacity-val" class="slider-val">100%</span>
+        </div>
+    </aside>
+
+    <!-- AREA DEL LIENZO -->
+    <main class="dtf-viewport-area" id="drop-area">
+        <div class="viewport-toolbar" id="viewport-toolbar" style="display:none;">
+            <div class="toolbar-group">
+                <button type="button" class="ctrl-btn" id="btn-toggle-loupe" onclick="toggleLoupeMode()" title="Activar / Desactivar Lupa (L)">🔍</button>
+                <div style="width:1px; height:20px; background:#e2e8f0; margin:0 2px;"></div>
+                <button type="button" class="ctrl-btn" onclick="adjustZoom(-0.15)" title="Alejar (Zoom Out)">－</button>
+                <span class="toolbar-zoom-label" id="zoom-percent-badge">100%</span>
+                <button type="button" class="ctrl-btn" onclick="adjustZoom(0.15)" title="Acercar (Zoom In)">＋</button>
+                <button type="button" class="ctrl-btn" onclick="resetCanvasTransform()" title="Centrar y reajustar (C)">C</button>
             </div>
-            <div class="texture-grid" id="texture-grid"></div>
-          </div>
+
+            <div class="toolbar-group nav-dpad-box">
+                <button type="button" class="ctrl-btn dpad-up" onclick="panBy(0, 50)" title="Mover Arriba">↑</button>
+                <button type="button" class="ctrl-btn dpad-left" onclick="panBy(50, 0)" title="Mover Izquierda">←</button>
+                <button type="button" class="ctrl-btn dpad-right" onclick="panBy(-50, 0)" title="Mover Derecha">→</button>
+                <button type="button" class="ctrl-btn dpad-down" onclick="panBy(0, -50)" title="Mover Abajo">↓</button>
+            </div>
         </div>
-      </div>
 
-      <!-- 5. Exportar -->
-      <div class="zank-accordion open">
-        <button class="accordion-trigger">5. Exportar</button>
-        <div class="accordion-content">
-          <button id="download-btn" class="btn-download">⬇ Descargar PNG</button>
-          <p class="export-hint">300 DPI &middot; PNG Transparente &middot; Listo para Imprimir</p>
+        <div class="empty-placeholder" id="placeholder-box" onclick="document.getElementById('file-input').click()">
+            <h3 style="margin: 0; font-family: var(--font-title); font-size: 2.3rem; color: #fff; letter-spacing: 1px;">Toca o haz clic para subir tu imagen</h3>
+            <p style="margin: 0; font-size: 1.02rem; color: #cbd5e1;">O elige una muestra en el panel de edición</p>
         </div>
-      </div>
-    </div>
-  </aside>
 
-  <!-- MAIN WORKSPACE -->
-  <main class="zank-workspace" id="workspace-container">
-    <div class="floating-controls">
-      <div class="floating-nav">
-        <button class="nav-btn" id="zoom-out" title="Alejar">&minus;</button>
-        <span class="zoom-level" id="zoom-display">100%</span>
-        <button class="nav-btn" id="zoom-in" title="Acercar">+</button>
-        <div class="nav-divider"></div>
-        <button class="nav-btn" id="reset-view" title="Ajustar a pantalla">&#x21f2;</button>
-      </div>
-
-      <div class="floating-pan">
-        <button class="pan-btn" id="pan-up" title="Mover arriba">&#x25b2;</button>
-        <div class="pan-row">
-          <button class="pan-btn" id="pan-left" title="Mover izquierda">&#x25c0;</button>
-          <button class="pan-btn" id="pan-right" title="Mover derecha">&#x25b6;</button>
+        <div class="viewport-pan-wrapper" id="viewport-pan-wrapper">
+            <div class="canvas-container" id="canvas-container" style="display:none;">
+                <canvas id="main-canvas"></canvas>
+            </div>
         </div>
-        <button class="pan-btn" id="pan-down" title="Mover abajo">&#x25bc;</button>
-      </div>
 
-      <button id="render-btn" class="btn-render-float" title="Renderizar vista previa en calidad final">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        Renderizar
-      </button>
-    </div>
-
-    <div id="canvas-wrapper">
-      <canvas id="main-canvas"></canvas>
-    </div>
-
-    <div id="render-spinner-overlay" class="render-spinner-overlay">
-      <div class="render-spinner"></div>
-      <span>Renderizando...</span>
-    </div>
-  </main>
+        <div class="loupe-lens" id="loupe-lens">
+            <button type="button" class="loupe-close-btn" id="loupe-close-btn" title="Cerrar Lupa">✕</button>
+            <canvas id="loupe-canvas" width="220" height="220"></canvas>
+            <div class="loupe-crosshair"></div>
+        </div>
+    </main>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  // Configuración de renderizado ligero: 45 px por cm en viewport interactivo
-  // Resolución completa para exportación = 118.11 px/cm (300 DPI)
-  const PPCM_PREVIEW = 45;
-  const PPCM_EXPORT = 118.11;
-  const HANDLE_RADIUS = 7;
-  const HANDLE_HIT = 20;
+    // --- ESTADO Y CAPAS DE PROCESAMIENTO ---
+    let rawImage = null;
+    const baseCanvas = document.createElement('canvas');
+    const baseCtx = baseCanvas.getContext('2d', { willReadFrequently: true });
 
-  const TEXTURE_LIST = [
-    { url: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Dolar_1.png?v=1779995771', name: 'Dólar 1', type: 'dolar1' },
-    { url: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Reticulacion_2.png?v=1779995776', name: 'Retícula 2', type: 'reticula2' },
-    { url: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Halftone_1.png?v=1779995775', name: 'Halftone 1', type: 'halftone1' },
-    { url: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Reticulacion_1.png?v=1779995771', name: 'Retícula 1', type: 'reticula1' },
-    { url: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Halftone_3.png?v=1779995772', name: 'Halftone 3', type: 'halftone3' },
-    { url: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Halftone_2.png?v=1779995771', name: 'Halftone 2', type: 'halftone2' },
-    { url: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Dolar_2.png?v=1779995771', name: 'Dólar 2', type: 'dolar2' }
-  ];
+    const maskCanvas = document.createElement('canvas');
+    const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
 
-  const workspace = document.getElementById('workspace-container');
-  const canvas = document.getElementById('main-canvas');
-  const ctx = canvas.getContext('2d');
-  const wrapper = document.getElementById('canvas-wrapper');
+    const workCanvas = document.createElement('canvas');
+    const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
 
-  const canvasWInput = document.getElementById('canvas-width-cm');
-  const canvasHInput = document.getElementById('canvas-height-cm');
-  const thresholdSlider = document.getElementById('threshold-range');
-  const blurSlider = document.getElementById('blur-range');
-  const shadowsSlider = document.getElementById('shadows-range');
-  const highlightsSlider = document.getElementById('highlights-range');
-  const thresholdToggle = document.getElementById('threshold-toggle');
-  const invertToggle = document.getElementById('invert-toggle');
-  const thresholdValEl = document.getElementById('threshold-val');
-  const blurValEl = document.getElementById('blur-val');
-  const shadowsValEl = document.getElementById('shadows-val');
-  const highlightsValEl = document.getElementById('highlights-val');
-  const shirtPills = document.querySelectorAll('#zank-threshold-tool .shirt-pill');
-  const imageInput = document.getElementById('image-input');
-  const imageNameInput = document.getElementById('image-name-input');
-  const downloadBtn = document.getElementById('download-btn');
-  const renderBtn = document.getElementById('render-btn');
-  const renderOverlay = document.getElementById('render-spinner-overlay');
-  const statusText = document.getElementById('status-text');
-  const textureGrid = document.getElementById('texture-grid');
-  const texOpacityRow = document.getElementById('texture-opacity-row');
-  const texOpacitySlider = document.getElementById('texture-opacity-slider');
-  const texOpacityVal = document.getElementById('texture-opacity-val');
+    const mainCanvas = document.getElementById('main-canvas');
+    const mainCtx = mainCanvas.getContext('2d', { willReadFrequently: true });
 
-  const eraserBtn = document.getElementById('eraser-btn');
-  const restoreBtn = document.getElementById('restore-btn');
-  const clearMaskBtn = document.getElementById('clear-mask-btn');
-  const eraserControls = document.getElementById('eraser-controls');
-  const eraserSizeSlider = document.getElementById('eraser-size-slider');
-  const eraserStrSlider = document.getElementById('eraser-strength-slider');
-  const eraserSizeVal = document.getElementById('eraser-size-val');
-  const eraserStrVal = document.getElementById('eraser-strength-val');
+    const container = document.getElementById('canvas-container');
+    const panWrapper = document.getElementById('viewport-pan-wrapper');
+    const viewportArea = document.getElementById('drop-area');
+    const placeholder = document.getElementById('placeholder-box');
+    const toolbar = document.getElementById('viewport-toolbar');
 
-  let state = {
-    canvasW: 30 * PPCM_PREVIEW,
-    canvasH: 40 * PPCM_PREVIEW,
-    img: null,
-    preAiImg: null,
-    x: 0, y: 0, w: 0, h: 0, aspectRatio: 1,
-    removeMode: 'white',
-    effectActive: true,
-    invertActive: false,
-    shadows: 0,
-    highlights: 0,
-    threshold: 128,
-    blur: 0,
-    selectedTexIndex: -1,
-    textureActive: false,
-    textureOpacity: 1,
-    textureCanvas: null,
-    eraserMode: null, // null | 'erase' | 'restore'
-    eraserSize: 70,
-    eraserStrength: 0.8,
-    isErasing: false,
-    cursorPos: null,
-    imgSelected: true,
-    dragging: false,
-    resizing: false,
-    resizeHandle: null,
-    lastMouse: { x: 0, y: 0 },
-    viewScale: 1,
-    viewX: 0,
-    viewY: 0,
-    isPanning: false,
-    altKeyDown: false,
-    renderMode: false
-  };
+    let rafId = null;
+    let isScrubbingSlider = false;
+    let scrubEndTimer = null;
 
-  let maskStrokes = [];
-  let restoreStrokes = [];
-
-  function setStatus(msg, active = false) {
-    statusText.innerText = msg;
-    statusText.classList.toggle('active', active);
-  }
-
-  // Generador de texturas de alta definición fiel al efecto de grabado de billete de dólar y tramas
-  function generateProceduralTexture(type, w = 1800, h = 2400) {
-    const pc = document.createElement('canvas');
-    pc.width = w; pc.height = h;
-    const pctx = pc.getContext('2d');
-    
-    // Fondo neutro al 50% de gris para que el modo overlay interactúe simétricamente
-    pctx.fillStyle = '#808080';
-    pctx.fillRect(0, 0, w, h);
-
-    if (type === 'dolar1' || type === 'dolar2') {
-      // Efecto grabado billete de dólar: líneas onduladas cruzadas con variación sinusoidal
-      const spacing = type === 'dolar1' ? 7 : 11;
-      const waveFreq = type === 'dolar1' ? 0.035 : 0.022;
-      const waveAmp = type === 'dolar1' ? 7 : 12;
-
-      pctx.strokeStyle = '#000000';
-      pctx.lineWidth = type === 'dolar1' ? 2.6 : 3.8;
-      
-      // Primera capa de líneas onduladas en diagonal
-      for (let y = -h; y < h * 2; y += spacing) {
-        pctx.beginPath();
-        for (let x = 0; x < w; x += 4) {
-          const dy = y + Math.sin(x * waveFreq) * waveAmp + (x * 0.35);
-          if (x === 0) pctx.moveTo(x, dy);
-          else pctx.lineTo(x, dy);
-        }
-        pctx.stroke();
-      }
-
-      // Segunda pasada en contrapendiente suave para crear el grabado numismático
-      pctx.lineWidth = type === 'dolar1' ? 1.5 : 2.2;
-      for (let y = -h; y < h * 2; y += spacing * 1.5) {
-        pctx.beginPath();
-        for (let x = 0; x < w; x += 5) {
-          const dy = y + Math.cos(x * (waveFreq * 1.2)) * (waveAmp * 0.7) - (x * 0.3);
-          if (x === 0) pctx.moveTo(x, dy);
-          else pctx.lineTo(x, dy);
-        }
-        pctx.stroke();
-      }
-    } else if (type === 'reticula1' || type === 'reticula2') {
-      const step = type === 'reticula1' ? 6 : 10;
-      pctx.strokeStyle = '#000000';
-      pctx.lineWidth = type === 'reticula1' ? 1.4 : 2.5;
-
-      for (let x = 0; x < w; x += step) {
-        pctx.beginPath(); pctx.moveTo(x, 0); pctx.lineTo(x, h); pctx.stroke();
-      }
-      for (let y = 0; y < h; y += step) {
-        pctx.beginPath(); pctx.moveTo(0, y); pctx.lineTo(w, y); pctx.stroke();
-      }
-    } else {
-      // Halftone de medios tonos (puntos circulares distribuidos con precisión)
-      const step = type === 'halftone3' ? 15 : type === 'halftone2' ? 10 : 7;
-      const rad = type === 'halftone3' ? 4.8 : type === 'halftone2' ? 3.4 : 2.2;
-      pctx.fillStyle = '#000000';
-
-      for (let y = 0; y < h; y += step) {
-        const offset = (Math.floor(y / step) % 2 === 0) ? 0 : step / 2;
-        for (let x = -step; x < w + step; x += step) {
-          pctx.beginPath();
-          pctx.arc(x + offset, y, rad, 0, Math.PI * 2);
-          pctx.fill();
-        }
-      }
-    }
-    return pc;
-  }
-
-  // Cargar texturas con soporte CORS y generación procedural instantánea
-  async function loadTexture(index) {
-    const item = TEXTURE_LIST[index];
-    return new Promise((resolve) => {
-      // Crear inmediatamente la textura procedural para respuesta instantánea
-      const fallback = generateProceduralTexture(item.type, 1600, 2000);
-      state.textureCanvas = fallback;
-
-      // Intentar descargar la imagen oficial de Shopify en paralelo
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        try {
-          const pc = document.createElement('canvas');
-          pc.width = img.width; pc.height = img.height;
-          pc.getContext('2d').drawImage(img, 0, 0);
-          pc.getContext('2d').getImageData(0, 0, 1, 1);
-          state.textureCanvas = pc;
-          requestUpdate();
-        } catch(e) {}
-      };
-      img.src = item.url;
-      resolve(true);
-    });
-  }
-
-  // Renderizar grid de texturas
-  const texButtons = [];
-  TEXTURE_LIST.forEach((tex, i) => {
-    const b = document.createElement('button');
-    b.className = 'texture-btn';
-    b.innerHTML = `<span class="texture-btn-name">${tex.name}</span>`;
-    b.onclick = async () => {
-      if (b.classList.contains('active')) {
-        b.classList.remove('active');
-        state.textureActive = false;
-        state.selectedTexIndex = -1;
-        state.textureCanvas = null;
-        texOpacityRow.classList.remove('visible');
-      } else {
-        texButtons.forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-        state.selectedTexIndex = i;
-        setStatus('Cargando textura...', true);
-        await loadTexture(i);
-        state.textureActive = true;
-        texOpacityRow.classList.add('visible');
-        setStatus('Textura aplicada', true);
-      }
-      requestUpdate();
+    const state = {
+        chromaColor: null,
+        tolerance: 35,
+        minCluster: 6,
+        lpi: 22,
+        ppi: 300,
+        angle: 40,
+        shape: 'circle',
+        tool: null, // null | 'eyedropper' | 'eraser' | 'restore'
+        brushSize: 25,
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        loupeEnabled: true,
+        loupeZoom: 4
     };
-    textureGrid.appendChild(b);
-    texButtons.push(b);
-  });
 
-  texOpacitySlider.oninput = () => {
-    state.textureOpacity = parseInt(texOpacitySlider.value) / 100;
-    texOpacityVal.innerText = texOpacitySlider.value + '%';
-    if (state.textureActive) requestUpdate();
-  };
+    // --- LUPA INSPECTORA ---
+    const loupeLens = document.getElementById('loupe-lens');
+    const loupeCanvas = document.getElementById('loupe-canvas');
+    const loupeCloseBtn = document.getElementById('loupe-close-btn');
+    const loupeCtx = loupeCanvas.getContext('2d', { willReadFrequently: true });
+    loupeCtx.imageSmoothingEnabled = false;
 
-  // Ajuste y transformación del Lienzo
-  function initCanvas() {
-    state.canvasW = parseFloat(canvasWInput.value) * PPCM_PREVIEW;
-    state.canvasH = parseFloat(canvasHInput.value) * PPCM_PREVIEW;
-    canvas.width = state.canvasW;
-    canvas.height = state.canvasH;
-    wrapper.style.width = state.canvasW + 'px';
-    wrapper.style.height = state.canvasH + 'px';
-    fitCanvasToScreen();
-    requestUpdate();
-  }
+    let isDraggingLoupe = false;
+    let loupeDragOffsetX = 0;
+    let loupeDragOffsetY = 0;
 
-  function fitCanvasToScreen() {
-    const margin = 50;
-    const availW = Math.max(100, workspace.clientWidth - margin);
-    const availH = Math.max(100, workspace.clientHeight - margin);
-    state.viewScale = Math.min(availW / state.canvasW, availH / state.canvasH);
-    state.viewX = 0;
-    state.viewY = 0;
-    updateViewTransform();
-  }
+    // --- GESTOS MULTITÁCTILES Y PUNTEROS (MÓVIL + ESCRITORIO) ---
+    const activePointers = new Map();
+    let isPanningCanvas = false;
+    let isBrushing = false;
+    let lastPanX = 0;
+    let lastPanY = 0;
+    let lastBrushPos = null;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    let pointerDownPos = { x: 0, y: 0 };
 
-  function updateViewTransform() {
-    wrapper.style.transform = `translate(${state.viewX}px, ${state.viewY}px) scale(${state.viewScale})`;
-    document.getElementById('zoom-display').innerText = Math.round(state.viewScale * 100) + '%';
-  }
-
-  // Núcleo de Procesamiento Bitmap
-  function buildProcessedArt(targetW, targetH) {
-    const pw = Math.max(1, Math.round(targetW));
-    const ph = Math.max(1, Math.round(targetH));
-    const off = document.createElement('canvas');
-    off.width = pw; off.height = ph;
-    const octx = off.getContext('2d');
-
-    // 1. Tono y desenfoque
-    if (state.blur > 0) octx.filter = `blur(${state.blur}px)`;
-    octx.drawImage(state.img, 0, 0, pw, ph);
-    octx.filter = 'none';
-
-    // 2. Sombras e Iluminaciones
-    if (state.shadows !== 0 || state.highlights !== 0) {
-      const idata = octx.getImageData(0, 0, pw, ph);
-      const d = idata.data;
-      const sAdj = state.shadows / 100;
-      const hAdj = state.highlights / 100;
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i+3] === 0) continue;
-        const lum = (d[i] + d[i+1] + d[i+2]) / (3 * 255);
-        const adj = sAdj * Math.pow(1 - lum, 0.6) * 140 + hAdj * Math.pow(lum, 0.6) * 140;
-        d[i] = Math.min(255, Math.max(0, d[i] + adj));
-        d[i+1] = Math.min(255, Math.max(0, d[i+1] + adj));
-        d[i+2] = Math.min(255, Math.max(0, d[i+2] + adj));
-      }
-      octx.putImageData(idata, 0, 0);
+    function applyTransform() {
+        if (!container) return;
+        container.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom})`;
+        const badge = document.getElementById('zoom-percent-badge');
+        if (badge) badge.innerText = `${Math.round(state.zoom * 100)}%`;
     }
 
-    // 3. Mezcla con Textura Halftone (mapeo proyectivo original según el lienzo)
-    if (state.textureActive && state.textureCanvas) {
-      const texL = document.createElement('canvas');
-      texL.width = pw; texL.height = ph;
-      const tlctx = texL.getContext('2d');
+    window.adjustZoom = function(delta) {
+        if (!rawImage) return;
+        state.zoom = Math.max(0.15, Math.min(10, state.zoom + delta));
+        applyTransform();
+        refreshLoupeIfVisible();
+    };
 
-      // Copiar la base con tono
-      tlctx.drawImage(off, 0, 0);
+    window.panBy = function(dx, dy) {
+        if (!rawImage) return;
+        state.panX += dx;
+        state.panY += dy;
+        applyTransform();
+        refreshLoupeIfVisible();
+    };
 
-      // Mapear la textura según el área relativa al lienzo como en el código fuente
-      const texW = state.textureCanvas.width;
-      const texH = state.textureCanvas.height;
-      const scaleX = texW / state.canvasW;
-      const scaleY = texH / state.canvasH;
-      const sx = state.x * scaleX;
-      const sy = state.y * scaleY;
-      const sw = state.w * scaleX;
-      const sh = state.h * scaleY;
+    window.resetCanvasTransform = function() {
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        applyTransform();
+        refreshLoupeIfVisible();
+    };
 
-      tlctx.globalCompositeOperation = 'overlay';
-      tlctx.drawImage(state.textureCanvas, sx, sy, sw, sh, 0, 0, pw, ph);
-
-      // Restringir la textura únicamente a los píxeles opacos de la ilustración original
-      tlctx.globalCompositeOperation = 'destination-in';
-      tlctx.drawImage(off, 0, 0);
-
-      // Componer con la opacidad seleccionada
-      octx.globalAlpha = state.textureOpacity;
-      octx.drawImage(texL, 0, 0);
-      octx.globalAlpha = 1;
+    function getTouchDistance(p1, p2) {
+        const dx = p1.x - p2.x;
+        const dy = p1.y - p2.y;
+        return Math.hypot(dx, dy);
     }
 
-    // 4. Borrador y Recuperación
-    if (maskStrokes.length > 0) {
-      octx.globalCompositeOperation = 'destination-out';
-      maskStrokes.forEach(s => {
-        const lx = (s.x - state.x) * (pw / state.w);
-        const ly = (s.y - state.y) * (ph / state.h);
-        const r = (s.size / 2) * (pw / state.w);
-        octx.beginPath();
-        octx.arc(lx, ly, r, 0, Math.PI * 2);
-        octx.fillStyle = `rgba(0,0,0,${s.strength})`;
-        octx.fill();
-      });
-      octx.globalCompositeOperation = 'source-over';
+    function clientToImageCoords(clientX, clientY) {
+        const rect = mainCanvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return null;
+        const x = Math.floor((clientX - rect.left) * (baseCanvas.width / rect.width));
+        const y = Math.floor((clientY - rect.top) * (baseCanvas.height / rect.height));
+        return { x, y, inside: x >= 0 && y >= 0 && x < baseCanvas.width && y < baseCanvas.height };
     }
 
-    // 5. Umbral con separación de color para Prenda
-    if (state.effectActive) {
-      const idata = octx.getImageData(0, 0, pw, ph);
-      const d = idata.data;
-      const th = state.threshold;
-      const inv = state.invertActive;
-      const mode = state.removeMode;
+    function applyBrushStroke(fromPt, toPt) {
+        if (!rawImage || (state.tool !== 'eraser' && state.tool !== 'restore')) return;
 
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i+3] === 0) continue;
-        const lum = (d[i] + d[i+1] + d[i+2]) / 3;
-        let v = lum >= th ? 255 : 0;
-        if (inv) v = 255 - v;
+        const scaleFactor = baseCanvas.width / Math.max(1, mainCanvas.getBoundingClientRect().width);
+        const radiusPx = Math.max(2, (state.brushSize * scaleFactor) / 2);
 
-        d[i] = d[i+1] = d[i+2] = v;
-        if ((mode === 'white' && v === 255) || (mode === 'black' && v === 0)) {
-          d[i+3] = 0;
+        maskCtx.save();
+        maskCtx.lineCap = 'round';
+        maskCtx.lineJoin = 'round';
+        maskCtx.lineWidth = radiusPx * 2;
+
+        if (state.tool === 'eraser') {
+            // Pintar en máscara indica área borrada permanentemente
+            maskCtx.globalCompositeOperation = 'source-over';
+            maskCtx.strokeStyle = '#ff0000';
+            maskCtx.fillStyle = '#ff0000';
+        } else if (state.tool === 'restore') {
+            // Borrar de máscara recupera el píxel original
+            maskCtx.globalCompositeOperation = 'destination-out';
+            maskCtx.strokeStyle = 'rgba(0,0,0,1)';
+            maskCtx.fillStyle = 'rgba(0,0,0,1)';
+        }
+
+        maskCtx.beginPath();
+        if (fromPt) {
+            maskCtx.moveTo(fromPt.x, fromPt.y);
+            maskCtx.lineTo(toPt.x, toPt.y);
+            maskCtx.stroke();
         } else {
-          d[i+3] = d[i+3] >= 128 ? 255 : 0;
+            maskCtx.arc(toPt.x, toPt.y, radiusPx, 0, Math.PI * 2);
+            maskCtx.fill();
         }
-      }
-      octx.putImageData(idata, 0, 0);
+        maskCtx.restore();
+
+        scheduleRender(false);
     }
 
-    return off;
-  }
+    panWrapper.addEventListener('pointerdown', (e) => {
+        if (!rawImage) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        pointerDownPos = { x: e.clientX, y: e.clientY };
 
-  let rafUpdate = null;
-  function requestUpdate() {
-    if (rafUpdate) cancelAnimationFrame(rafUpdate);
-    rafUpdate = requestAnimationFrame(draw);
-  }
-
-  function drawGizmo() {
-    if (!state.img) return;
-    ctx.save();
-    ctx.strokeStyle = '#2962ff';
-    ctx.lineWidth = 2 / state.viewScale;
-    ctx.strokeRect(state.x, state.y, state.w, state.h);
-
-    // Etiqueta de dimensiones en cm
-    const label = `${(state.w / PPCM_PREVIEW).toFixed(1)} × ${(state.h / PPCM_PREVIEW).toFixed(1)} cm`;
-    const fontSize = 11 / state.viewScale;
-    ctx.font = `600 ${fontSize}px 'Inter', sans-serif`;
-    const tw = ctx.measureText(label).width + (10 / state.viewScale);
-    const th = fontSize + (6 / state.viewScale);
-    ctx.fillStyle = 'rgba(41,98,255,0.9)';
-    ctx.fillRect(state.x, state.y - th - 4, tw, th);
-    ctx.fillStyle = '#fff';
-    ctx.fillText(label, state.x + 5, state.y - 6);
-
-    // Puntos de esquina
-    const handles = [
-      { x: state.x, y: state.y },
-      { x: state.x + state.w, y: state.y },
-      { x: state.x, y: state.y + state.h },
-      { x: state.x + state.w, y: state.y + state.h }
-    ];
-    handles.forEach(h => {
-      ctx.beginPath();
-      ctx.arc(h.x, h.y, HANDLE_RADIUS / state.viewScale, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.strokeStyle = '#2962ff';
-      ctx.lineWidth = 2 / state.viewScale;
-      ctx.stroke();
-    });
-    ctx.restore();
-  }
-
-  function drawCursorIndicator() {
-    if (!state.cursorPos) return;
-    const { x, y } = state.cursorPos;
-    const r = (state.eraserSize / 2);
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.strokeStyle = state.eraserMode === 'restore' ? 'rgba(41,98,255,0.9)' : 'rgba(255,255,255,0.9)';
-    ctx.lineWidth = 2 / state.viewScale;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-    ctx.lineWidth = 1 / state.viewScale;
-    ctx.setLineDash([3 / state.viewScale, 3 / state.viewScale]);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (!state.img) return;
-
-    const rendered = buildProcessedArt(state.w, state.h);
-    ctx.drawImage(rendered, state.x, state.y);
-
-    if (state.imgSelected && !state.eraserMode) drawGizmo();
-    if (state.eraserMode && state.cursorPos) drawCursorIndicator();
-  }
-
-  // Gráfico inicial de prueba
-  function initDefaultGraphic() {
-    const off = document.createElement('canvas');
-    off.width = 900; off.height = 900;
-    const octx = off.getContext('2d');
-
-    // Fondo blanco y círculo con degradado para que las texturas y el umbral muestren todos sus efectos
-    octx.fillStyle = '#ffffff';
-    octx.fillRect(0, 0, 900, 900);
-
-    const grad = octx.createRadialGradient(450, 450, 40, 450, 450, 360);
-    grad.addColorStop(0, '#111111');
-    grad.addColorStop(0.5, '#555555');
-    grad.addColorStop(0.85, '#999999');
-    grad.addColorStop(1, '#ffffff');
-
-    octx.fillStyle = grad;
-    octx.beginPath();
-    octx.arc(450, 450, 360, 0, Math.PI * 2);
-    octx.fill();
-
-    octx.fillStyle = '#ffffff';
-    octx.font = 'bold 160px sans-serif';
-    octx.textAlign = 'center';
-    octx.textBaseline = 'middle';
-    octx.fillText('DTF', 450, 450);
-
-    const img = new Image();
-    img.onload = () => {
-      state.img = img;
-      state.aspectRatio = img.width / img.height;
-      state.w = state.canvasW * 0.7;
-      state.h = state.w / state.aspectRatio;
-      state.x = (state.canvasW - state.w) / 2;
-      state.y = (state.canvasH - state.h) / 2;
-      requestUpdate();
-    };
-    img.src = off.toDataURL();
-  }
-
-  // Carga de archivo
-  imageInput.onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        state.img = img;
-        state.aspectRatio = img.width / img.height;
-        state.w = state.canvasW * 0.75;
-        state.h = state.w / state.aspectRatio;
-        state.x = (state.canvasW - state.w) / 2;
-        state.y = (state.canvasH - state.h) / 2;
-        maskStrokes = [];
-        restoreStrokes = [];
-        if (!imageNameInput.value.trim() || imageNameInput.value === 'DISEÑO_DTF') {
-          imageNameInput.value = file.name.replace(/\.[^/.]+$/, '');
+        if (activePointers.size === 2) {
+            const pts = Array.from(activePointers.values());
+            pinchStartDist = getTouchDistance(pts[0], pts[1]);
+            pinchStartZoom = state.zoom;
+            isPanningCanvas = false;
+            isBrushing = false;
+            return;
         }
-        setStatus('Imagen cargada ✓', true);
-        requestUpdate();
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
 
-  // Eventos de interfaz
-  shirtPills.forEach(p => {
-    p.onclick = () => {
-      shirtPills.forEach(x => x.classList.remove('active'));
-      p.classList.add('active');
-      state.removeMode = p.dataset.val;
-      wrapper.style.backgroundColor = state.removeMode === 'white' ? '#ffffff' : '#111111';
-      requestUpdate();
-    };
-  });
-
-  thresholdSlider.oninput = (e) => {
-    state.threshold = parseInt(e.target.value);
-    thresholdValEl.innerText = state.threshold;
-    requestUpdate();
-  };
-  blurSlider.oninput = (e) => {
-    state.blur = parseFloat(e.target.value);
-    blurValEl.innerText = state.blur;
-    requestUpdate();
-  };
-  shadowsSlider.oninput = (e) => {
-    state.shadows = parseInt(e.target.value);
-    shadowsValEl.innerText = state.shadows;
-    requestUpdate();
-  };
-  highlightsSlider.oninput = (e) => {
-    state.highlights = parseInt(e.target.value);
-    highlightsValEl.innerText = state.highlights;
-    requestUpdate();
-  };
-
-  thresholdToggle.onchange = (e) => {
-    state.effectActive = e.target.checked;
-    document.getElementById('umbral-card').classList.toggle('active', state.effectActive);
-    downloadBtn.disabled = !state.effectActive;
-    requestUpdate();
-  };
-  invertToggle.onchange = (e) => {
-    state.invertActive = e.target.checked;
-    requestUpdate();
-  };
-
-  // Borrador
-  eraserBtn.onclick = () => {
-    const isNow = state.eraserMode !== 'erase';
-    state.eraserMode = isNow ? 'erase' : null;
-    eraserBtn.classList.toggle('active', isNow);
-    restoreBtn.classList.remove('active');
-    eraserControls.style.display = isNow ? 'block' : 'none';
-    requestUpdate();
-  };
-  restoreBtn.onclick = () => {
-    const isNow = state.eraserMode !== 'restore';
-    state.eraserMode = isNow ? 'restore' : null;
-    restoreBtn.classList.toggle('active', isNow);
-    eraserBtn.classList.remove('active');
-    eraserControls.style.display = isNow ? 'block' : 'none';
-    requestUpdate();
-  };
-  clearMaskBtn.onclick = () => {
-    maskStrokes = [];
-    restoreStrokes = [];
-    requestUpdate();
-  };
-  eraserSizeSlider.oninput = (e) => {
-    state.eraserSize = parseInt(e.target.value);
-    eraserSizeVal.innerText = state.eraserSize;
-    if (state.cursorPos) requestUpdate();
-  };
-  eraserStrSlider.oninput = (e) => {
-    state.eraserStrength = parseInt(e.target.value) / 100;
-    eraserStrVal.innerText = e.target.value + '%';
-  };
-
-  // Coordenadas locales en Canvas
-  function getPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: (e.clientX - rect.left) / state.viewScale,
-      y: (e.clientY - rect.top) / state.viewScale
-    };
-  }
-
-  function getHandleAt(mx, my) {
-    const handles = [
-      { id: 'tl', x: state.x, y: state.y },
-      { id: 'tr', x: state.x + state.w, y: state.y },
-      { id: 'bl', x: state.x, y: state.y + state.h },
-      { id: 'br', x: state.x + state.w, y: state.y + state.h }
-    ];
-    for (const h of handles) {
-      if (Math.abs(mx - h.x) <= HANDLE_HIT && Math.abs(my - h.y) <= HANDLE_HIT) return h.id;
-    }
-    return null;
-  }
-
-  canvas.onmousedown = (e) => {
-    if (state.altKeyDown) return;
-    const m = getPos(e);
-    state.lastMouse = m;
-
-    if (state.eraserMode) {
-      state.isErasing = true;
-      maskStrokes.push({ x: m.x, y: m.y, size: state.eraserSize, strength: state.eraserStrength });
-      requestUpdate();
-      return;
-    }
-
-    const hid = getHandleAt(m.x, m.y);
-    if (hid) {
-      state.resizing = true;
-      state.resizeHandle = hid;
-      state.imgSelected = true;
-    } else if (m.x >= state.x && m.x <= state.x + state.w && m.y >= state.y && m.y <= state.y + state.h) {
-      state.dragging = true;
-      state.imgSelected = true;
-    } else {
-      state.imgSelected = false;
-    }
-    requestUpdate();
-  };
-
-  window.onmousemove = (e) => {
-    if (state.isPanning) {
-      state.viewX += e.clientX - state.lastPanMouse.x;
-      state.viewY += e.clientY - state.lastPanMouse.y;
-      state.lastPanMouse = { x: e.clientX, y: e.clientY };
-      updateViewTransform();
-      return;
-    }
-
-    const m = getPos(e);
-    if (state.eraserMode) {
-      state.cursorPos = m;
-      if (state.isErasing) {
-        maskStrokes.push({ x: m.x, y: m.y, size: state.eraserSize, strength: state.eraserStrength });
-      }
-      requestUpdate();
-      return;
-    }
-
-    if (state.dragging) {
-      state.x += m.x - state.lastMouse.x;
-      state.y += m.y - state.lastMouse.y;
-      state.lastMouse = m;
-      requestUpdate();
-    } else if (state.resizing) {
-      const h = state.resizeHandle;
-      if (h === 'br') {
-        let nw = m.x - state.x;
-        let nh = nw / state.aspectRatio;
-        if (nw > 20 && nh > 20) { state.w = nw; state.h = nh; }
-      } else if (h === 'bl') {
-        let rightEdge = state.x + state.w;
-        let nw = rightEdge - m.x;
-        let nh = nw / state.aspectRatio;
-        if (nw > 20 && nh > 20) { state.x = rightEdge - nw; state.w = nw; state.h = nh; }
-      } else if (h === 'tr') {
-        let bottomEdge = state.y + state.h;
-        let nw = m.x - state.x;
-        let nh = nw / state.aspectRatio;
-        if (nw > 20 && nh > 20) { state.w = nw; state.h = nh; state.y = bottomEdge - nh; }
-      } else if (h === 'tl') {
-        let rightEdge = state.x + state.w;
-        let bottomEdge = state.y + state.h;
-        let nw = rightEdge - m.x;
-        let nh = nw / state.aspectRatio;
-        if (nw > 20 && nh > 20) { state.x = rightEdge - nw; state.y = bottomEdge - nh; state.w = nw; state.h = nh; }
-      }
-      requestUpdate();
-    }
-  };
-
-  window.onmouseup = () => {
-    state.dragging = false;
-    state.resizing = false;
-    state.isErasing = false;
-    state.isPanning = false;
-  };
-
-  canvas.onmouseleave = () => {
-    state.cursorPos = null;
-    requestUpdate();
-  };
-
-  // Controles de Paneo y Zoom
-  window.onkeydown = (e) => {
-    if (e.key === 'Alt') {
-      state.altKeyDown = true;
-      workspace.style.cursor = 'grab';
-    }
-  };
-  window.onkeyup = (e) => {
-    if (e.key === 'Alt') {
-      state.altKeyDown = false;
-      workspace.style.cursor = 'default';
-    }
-  };
-
-  workspace.onmousedown = (e) => {
-    if (state.altKeyDown) {
-      state.isPanning = true;
-      state.lastPanMouse = { x: e.clientX, y: e.clientY };
-      workspace.style.cursor = 'grabbing';
-      e.preventDefault();
-    }
-  };
-
-  workspace.addEventListener('wheel', (e) => {
-    if (!e.ctrlKey) return;
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.1 : 0.9;
-    state.viewScale = Math.max(0.1, Math.min(10, state.viewScale * factor));
-    updateViewTransform();
-  }, { passive: false });
-
-  document.getElementById('zoom-in').onclick = () => { state.viewScale *= 1.15; updateViewTransform(); };
-  document.getElementById('zoom-out').onclick = () => { state.viewScale /= 1.15; updateViewTransform(); };
-  document.getElementById('reset-view').onclick = fitCanvasToScreen;
-
-  const PAN_PX = 30;
-  document.getElementById('pan-up').onclick = () => { state.viewY += PAN_PX; updateViewTransform(); };
-  document.getElementById('pan-down').onclick = () => { state.viewY -= PAN_PX; updateViewTransform(); };
-  document.getElementById('pan-left').onclick = () => { state.viewX += PAN_PX; updateViewTransform(); };
-  document.getElementById('pan-right').onclick = () => { state.viewX -= PAN_PX; updateViewTransform(); };
-
-  // Inyección de 300 DPI y Descarga Directa
-  function inject300DPI(blob, filename) {
-    blob.arrayBuffer().then(buf => {
-      const bytes = new Uint8Array(buf);
-      if (bytes[0] !== 0x89 || bytes[1] !== 0x50) { triggerFileSave(blob, filename); return; }
-      const physChunk = new Uint8Array([0,0,0,9,112,72,89,115,0,0,46,35,0,0,46,35,1,252,15,226,224]);
-      const nb = new Uint8Array(bytes.length + physChunk.length);
-      nb.set(bytes.subarray(0, 33), 0);
-      nb.set(physChunk, 33);
-      nb.set(bytes.subarray(33), 33 + physChunk.length);
-      triggerFileSave(new Blob([nb], { type: 'image/png' }), filename);
-    }).catch(() => triggerFileSave(blob, filename));
-  }
-
-  function triggerFileSave(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.download = filename;
-    a.href = url;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  // Descarga en Alta Resolución
-  downloadBtn.onclick = () => {
-    if (!state.img) return;
-    renderOverlay.classList.add('visible');
-    setTimeout(() => {
-      try {
-        const fullW = state.canvasW * (PPCM_EXPORT / PPCM_PREVIEW);
-        const fullH = state.canvasH * (PPCM_EXPORT / PPCM_PREVIEW);
-        const temp = document.createElement('canvas');
-        temp.width = fullW; temp.height = fullH;
-        const tctx = temp.getContext('2d');
-
-        const ratio = PPCM_EXPORT / PPCM_PREVIEW;
-        const fullArt = buildProcessedArt(state.w * ratio, state.h * ratio);
-        tctx.drawImage(fullArt, state.x * ratio, state.y * ratio);
-
-        // Auto recorte de bordes transparentes
-        const idata = tctx.getImageData(0, 0, fullW, fullH);
-        const d = idata.data;
-        let minX = fullW, maxX = 0, minY = fullH, maxY = 0, found = false;
-
-        for (let ey = 0; ey < fullH; ey++) {
-          for (let ex = 0; ex < fullW; ex++) {
-            if (d[(ey * fullW + ex) * 4 + 3] > 0) {
-              if (ex < minX) minX = ex;
-              if (ex > maxX) maxX = ex;
-              if (ey < minY) minY = ey;
-              if (ey > maxY) maxY = ey;
-              found = true;
+        if (state.tool === 'eraser' || state.tool === 'restore') {
+            const pt = clientToImageCoords(e.clientX, e.clientY);
+            if (pt && pt.inside) {
+                isBrushing = true;
+                lastBrushPos = pt;
+                applyBrushStroke(null, pt);
+                return;
             }
-          }
         }
 
-        const outCanvas = document.createElement('canvas');
-        if (found) {
-          outCanvas.width = (maxX - minX + 1);
-          outCanvas.height = (maxY - minY + 1);
-          outCanvas.getContext('2d').drawImage(temp, minX, minY, outCanvas.width, outCanvas.height, 0, 0, outCanvas.width, outCanvas.height);
-        } else {
-          outCanvas.width = fullW;
-          outCanvas.height = fullH;
-          outCanvas.getContext('2d').drawImage(temp, 0, 0);
+        if (state.tool !== 'eyedropper') {
+            isPanningCanvas = true;
+            lastPanX = e.clientX - state.panX;
+            lastPanY = e.clientY - state.panY;
+        }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (isDraggingLoupe) {
+            const areaRect = viewportArea.getBoundingClientRect();
+            const lensW = loupeLens.offsetWidth || 196;
+            const lensH = loupeLens.offsetHeight || 196;
+            let nextX = e.clientX - areaRect.left - loupeDragOffsetX;
+            let nextY = e.clientY - areaRect.top - loupeDragOffsetY;
+            nextX = Math.max(4, Math.min(areaRect.width - lensW - 4, nextX));
+            nextY = Math.max(4, Math.min(areaRect.height - lensH - 4, nextY));
+            loupeLens.style.left = `${nextX}px`;
+            loupeLens.style.top = `${nextY}px`;
+            renderLoupeAt(nextX, nextY);
+            return;
         }
 
-        const exportName = (imageNameInput.value.trim() || 'diseno') + '_tmstore_300dpi.png';
-        outCanvas.toBlob(b => inject300DPI(b, exportName), 'image/png');
-        setStatus('PNG Exportado a 300 DPI ✓', true);
-      } finally {
-        renderOverlay.classList.remove('visible');
-      }
-    }, 40);
-  };
+        if (!rawImage) return;
 
-  // Botón Renderizar
-  renderBtn.onclick = () => {
-    renderBtn.classList.add('active');
-    renderOverlay.classList.add('visible');
-    setTimeout(() => {
-      requestUpdate();
-      renderOverlay.classList.remove('visible');
-      renderBtn.classList.remove('active');
-      setStatus('Vista renderizada ✓', true);
-    }, 150);
-  };
+        if (activePointers.has(e.pointerId)) {
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
 
-  // Botón IA de Eliminación de fondo
-  document.getElementById('btn-aibg').onclick = async () => {
-    if (!state.img) return;
-    const btn = document.getElementById('btn-aibg');
-    const oldText = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerText = 'Eliminando fondo...';
-    setStatus('Procesando con IA...', true);
+        if (activePointers.size === 2 && pinchStartDist > 0) {
+            const pts = Array.from(activePointers.values());
+            const dist = getTouchDistance(pts[0], pts[1]);
+            const ratio = dist / pinchStartDist;
+            state.zoom = Math.max(0.15, Math.min(10, pinchStartZoom * ratio));
+            applyTransform();
+            refreshLoupeIfVisible();
+            return;
+        }
 
-    try {
-      const tc = document.createElement('canvas');
-      tc.width = 1000; tc.height = 1000 / state.aspectRatio;
-      tc.getContext('2d').drawImage(state.img, 0, 0, tc.width, tc.height);
-      const b64 = tc.toDataURL('image/jpeg', 0.85);
+        if (isBrushing && (state.tool === 'eraser' || state.tool === 'restore')) {
+            const pt = clientToImageCoords(e.clientX, e.clientY);
+            if (pt) {
+                applyBrushStroke(lastBrushPos, pt);
+                lastBrushPos = pt;
+            }
+            return;
+        }
 
-      const resp = await fetch('https://zank-bridge.vercel.app/api/remove-bg', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image_data: b64 })
-      });
+        if (isPanningCanvas) {
+            state.panX = e.clientX - lastPanX;
+            state.panY = e.clientY - lastPanY;
+            applyTransform();
+            refreshLoupeIfVisible();
+            return;
+        }
 
-      if (!resp.ok) throw new Error('Servidor IA no disponible.');
-      const data = await resp.json();
-      const url = data.image_url || data.image?.url || data.image;
+        // Seguimiento de lupa en ratón o lápiz/dedo sobre el lienzo
+        if (state.loupeEnabled && state.tool !== 'eyedropper' && e.pointerType !== 'touch') {
+            updateLoupeFromClientPoint(e.clientX, e.clientY);
+        }
+    });
 
-      const newImg = new Image();
-      newImg.crossOrigin = 'anonymous';
-      newImg.onload = () => {
-        state.preAiImg = state.img;
-        state.img = newImg;
-        requestUpdate();
-        setStatus('Fondo removido con IA ✓', true);
-      };
-      newImg.src = url;
-    } catch (err) {
-      setStatus('Modo local (IA externa sin conexión)');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = oldText;
+    function handlePointerRelease(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+            pinchStartDist = 0;
+        }
+
+        const movedDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+
+        // Gotero (funciona en click y tap sin arrastrar)
+        if (state.tool === 'eyedropper' && movedDist < 12) {
+            const pt = clientToImageCoords(e.clientX, e.clientY);
+            if (pt && pt.inside) {
+                const pixel = baseCtx.getImageData(pt.x, pt.y, 1, 1).data;
+                const hex = "#" + ((1 << 24) + (pixel[0] << 16) + (pixel[1] << 8) + pixel[2]).toString(16).slice(1);
+                document.getElementById('cfg-color').value = hex;
+                document.getElementById('color-hex-text').innerText = hex.toUpperCase();
+                state.chromaColor = { r: pixel[0], g: pixel[1], b: pixel[2] };
+                toggleEyedropper();
+                scheduleRender(false);
+                showToast("¡Color capturado! Generando semitonos...");
+            }
+        }
+
+        if (e.pointerType === 'touch' && state.loupeEnabled && state.tool !== 'eyedropper' && movedDist < 10) {
+            const pt = clientToImageCoords(e.clientX, e.clientY);
+            if (pt && pt.inside) {
+                updateLoupeFromClientPoint(e.clientX, e.clientY);
+            }
+        }
+
+        isPanningCanvas = false;
+        isBrushing = false;
+        lastBrushPos = null;
+        isDraggingLoupe = false;
     }
-  };
 
-  // Acordeones interactivos
-  document.querySelectorAll('#zank-threshold-tool .accordion-trigger').forEach(b => {
-    b.onclick = () => b.parentElement.classList.toggle('open');
-  });
+    window.addEventListener('pointerup', handlePointerRelease);
+    window.addEventListener('pointercancel', handlePointerRelease);
 
-  // Tooltip
-  const infoBtn = document.getElementById('shortcuts-info-btn');
-  const tooltip = document.getElementById('shortcuts-tooltip');
-  infoBtn.onclick = (e) => {
-    e.stopPropagation();
-    tooltip.classList.toggle('visible');
-  };
-  document.onclick = (e) => {
-    if (!infoBtn.contains(e.target)) tooltip.classList.remove('visible');
-  };
+    panWrapper.addEventListener('wheel', (e) => {
+        if (!rawImage) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.15 : -0.15;
+        state.zoom = Math.max(0.15, Math.min(10, state.zoom + delta));
+        applyTransform();
+        refreshLoupeIfVisible();
+    }, { passive: false });
 
-  window.onresize = fitCanvasToScreen;
-  canvasWInput.oninput = initCanvas;
-  canvasHInput.oninput = initCanvas;
+    window.addEventListener('keydown', (e) => {
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key.toLowerCase() === 'l') {
+            toggleLoupeMode();
+        } else if (e.key.toLowerCase() === 'c') {
+            resetCanvasTransform();
+        }
+    });
 
-  initCanvas();
-  initDefaultGraphic();
+    // --- CARGA DE ARCHIVOS Y MUESTRAS ---
+    const fileInput = document.getElementById('file-input');
+    const exportFilenameInput = document.getElementById('export-filename');
+    const zankDimensionsBox = document.getElementById('zank-dimensions-box');
+    const dimCm = document.getElementById('dim-cm');
+    const dimIn = document.getElementById('dim-in');
+    const dimPx = document.getElementById('dim-px');
+
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        if (exportFilenameInput && file.name) {
+            const dotIdx = file.name.lastIndexOf('.');
+            const cleanName = dotIdx > 0 ? file.name.substring(0, dotIdx) : file.name;
+            exportFilenameInput.value = `${cleanName}_semitono`;
+        }
+
+        loadFile(file);
+        this.value = '';
+    });
+
+    function loadFile(file) {
+        showToast("Cargando imagen...");
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const img = new Image();
+            img.onload = function() {
+                initLoadedImage(img);
+            };
+            img.onerror = function() {
+                showToast("Error al abrir la imagen");
+            };
+            img.src = evt.target.result;
+        };
+        reader.onerror = function() {
+            showToast("No se pudo leer el archivo");
+        };
+        reader.readAsDataURL(file);
+    }
+
+    viewportArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+    });
+
+    viewportArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            loadFile(e.dataTransfer.files[0]);
+        }
+    });
+
+    window.addEventListener('paste', (e) => {
+        const clip = e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData);
+        if (!clip || !clip.items) return;
+        for (let i = 0; i < clip.items.length; i++) {
+            const item = clip.items[i];
+            if (item.type && item.type.indexOf('image') === 0) {
+                loadFile(item.getAsFile());
+                break;
+            }
+        }
+    });
+
+    window.loadSample = function(type) {
+        showToast("Cargando muestra...");
+        const sampleC = document.createElement('canvas');
+        sampleC.width = 1000;
+        sampleC.height = 1000;
+        const sCtx = sampleC.getContext('2d');
+
+        sCtx.fillStyle = '#000000';
+        sCtx.fillRect(0, 0, 1000, 1000);
+
+        if (type === 'skull_fire') {
+            const grad = sCtx.createRadialGradient(500, 500, 50, 500, 500, 450);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.25, '#f59e0b');
+            grad.addColorStop(0.6, '#ef4444');
+            grad.addColorStop(0.85, '#7f1d1d');
+            grad.addColorStop(1, '#000000');
+            sCtx.fillStyle = grad;
+            sCtx.beginPath();
+            sCtx.arc(500, 500, 450, 0, Math.PI * 2);
+            sCtx.fill();
+
+            sCtx.fillStyle = '#ffffff';
+            sCtx.beginPath();
+            sCtx.arc(500, 450, 180, 0, Math.PI * 2);
+            sCtx.fill();
+            sCtx.fillRect(380, 540, 240, 160);
+
+            sCtx.fillStyle = '#000000';
+            sCtx.beginPath();
+            sCtx.arc(430, 450, 50, 0, Math.PI * 2);
+            sCtx.arc(570, 450, 50, 0, Math.PI * 2);
+            sCtx.fill();
+        } else {
+            const radGrad = sCtx.createRadialGradient(380, 380, 50, 500, 500, 420);
+            radGrad.addColorStop(0, '#38bdf8');
+            radGrad.addColorStop(0.35, '#6366f1');
+            radGrad.addColorStop(0.7, '#d946ef');
+            radGrad.addColorStop(0.95, '#000000');
+            sCtx.fillStyle = radGrad;
+            sCtx.beginPath();
+            sCtx.arc(500, 500, 420, 0, Math.PI * 2);
+            sCtx.fill();
+        }
+
+        const img = new Image();
+        img.onload = () => {
+            if (exportFilenameInput) {
+                exportFilenameInput.value = type === 'skull_fire' ? 'calavera_fuego_semitono' : 'esfera_degradada_semitono';
+            }
+            initLoadedImage(img);
+        };
+        img.src = sampleC.toDataURL();
+    };
+
+    function initLoadedImage(img) {
+        rawImage = img;
+        placeholder.classList.add('is-hidden');
+        placeholder.style.display = 'none';
+        toolbar.style.display = 'flex';
+
+        const w = Math.max(1, img.naturalWidth || img.width);
+        const h = Math.max(1, img.naturalHeight || img.height);
+
+        mainCanvas.width = w;
+        mainCanvas.height = h;
+        mainCanvas.style.width = '100%';
+        mainCanvas.style.height = '100%';
+        mainCanvas.style.maxWidth = 'none';
+        mainCanvas.style.maxHeight = 'none';
+
+        baseCanvas.width = w;
+        baseCanvas.height = h;
+        baseCtx.clearRect(0, 0, w, h);
+        baseCtx.drawImage(img, 0, 0, w, h);
+
+        maskCanvas.width = w;
+        maskCanvas.height = h;
+        maskCtx.clearRect(0, 0, w, h);
+
+        // Dibujar de inmediato la imagen original en el lienzo principal
+        mainCtx.clearRect(0, 0, w, h);
+        mainCtx.drawImage(baseCanvas, 0, 0, w, h);
+
+        // Ajustar tamaño visual del contenedor al aspecto real de la imagen
+        const aspect = w / h;
+        const maxW = window.innerWidth <= 900 ? window.innerWidth * 0.86 : window.innerWidth * 0.62;
+        const maxH = window.innerWidth <= 900 ? window.innerHeight * 0.38 : window.innerHeight * 0.76;
+        let visW = maxW;
+        let visH = visW / aspect;
+        if (visH > maxH) {
+            visH = maxH;
+            visW = visH * aspect;
+        }
+        container.style.width = `${Math.max(80, Math.round(visW))}px`;
+        container.style.height = `${Math.max(80, Math.round(visH))}px`;
+        container.style.display = 'inline-flex';
+
+        const cmW = ((w / state.ppi) * 2.54).toFixed(1);
+        const cmH = ((h / state.ppi) * 2.54).toFixed(1);
+        const inW = (w / state.ppi).toFixed(1);
+        const inH = (h / state.ppi).toFixed(1);
+
+        if (dimCm) dimCm.innerText = `${cmW} x ${cmH} cm`;
+        if (dimIn) dimIn.innerText = `${inW}" x ${inH}"`;
+        if (dimPx) dimPx.innerText = `${w} x ${h} px`;
+        if (zankDimensionsBox) zankDimensionsBox.style.display = 'block';
+
+        state.chromaColor = null;
+        document.getElementById('color-hex-text').innerText = 'SIN MUESTRA';
+        document.getElementById('cfg-color').value = '#000000';
+
+        resetCanvasTransform();
+        renderEngine(false);
+        showToast("Imagen cargada. Toca 'TOMAR MUESTRA' para elegir el color");
+    }
+
+    // --- ALGORITMO MORFOLÓGICO BFS: ELIMINA ISLAS AISLADAS MENORES A MINCLUSTER ---
+    function cleanIsolatedSmallPixels(data, w, h, minSize) {
+        if (minSize <= 1) return;
+        const visited = new Uint8Array(w * h);
+        const queueX = new Int32Array(minSize + 4);
+        const queueY = new Int32Array(minSize + 4);
+
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const idx = y * w + x;
+                const pIdx = idx * 4;
+
+                if (data[pIdx + 3] === 0 || visited[idx] === 1) continue;
+
+                let count = 0;
+                let head = 0, tail = 0;
+
+                queueX[tail] = x;
+                queueY[tail] = y;
+                tail++;
+                visited[idx] = 1;
+
+                const clusterIndices = [];
+
+                while (head < tail) {
+                    const cx = queueX[head];
+                    const cy = queueY[head];
+                    head++;
+
+                    const cIdx = cy * w + cx;
+                    clusterIndices.push(cIdx);
+                    count++;
+
+                    if (count >= minSize) break;
+
+                    const neighbors = [
+                        [cx + 1, cy], [cx - 1, cy],
+                        [cx, cy + 1], [cx, cy - 1]
+                    ];
+
+                    for (let n = 0; n < 4; n++) {
+                        const nx = neighbors[n][0];
+                        const ny = neighbors[n][1];
+
+                        if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                            const nIdx = ny * w + nx;
+                            if (visited[nIdx] === 0 && data[nIdx * 4 + 3] > 0) {
+                                visited[nIdx] = 1;
+                                if (tail < queueX.length) {
+                                    queueX[tail] = nx;
+                                    queueY[tail] = ny;
+                                    tail++;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (count < minSize) {
+                    for (let k = 0; k < clusterIndices.length; k++) {
+                        data[clusterIndices[k] * 4 + 3] = 0;
+                    }
+                }
+            }
+        }
+    }
+
+    // --- MOTOR DE RENDERIZADO DE SEMITONO (CON ESCALA DINÁMICA DURANTE ARRASTRE DE SLIDER) ---
+    function renderEngine(fastDraft = false) {
+        if (!rawImage) return;
+
+        const fullW = baseCanvas.width;
+        const fullH = baseCanvas.height;
+
+        // Durante el arrastre de un slider en imágenes grandes (>1100px), usa resolución de vista previa rápida
+        const maxDraftDim = 1100;
+        let scale = 1.0;
+        if (fastDraft && Math.max(fullW, fullH) > maxDraftDim) {
+            scale = maxDraftDim / Math.max(fullW, fullH);
+        }
+
+        const w = Math.max(1, Math.round(fullW * scale));
+        const h = Math.max(1, Math.round(fullH * scale));
+
+        workCanvas.width = w;
+        workCanvas.height = h;
+        workCtx.clearRect(0, 0, w, h);
+        workCtx.drawImage(baseCanvas, 0, 0, w, h);
+        workCtx.imageSmoothingEnabled = false;
+        const imgData = workCtx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        const maskTmpCanvas = document.createElement('canvas');
+        maskTmpCanvas.width = w;
+        maskTmpCanvas.height = h;
+        const maskTmpCtx = maskTmpCanvas.getContext('2d', { willReadFrequently: true });
+        maskTmpCtx.drawImage(maskCanvas, 0, 0, w, h);
+        const maskData = maskTmpCtx.getImageData(0, 0, w, h).data;
+
+        const dotSize = (state.ppi / state.lpi) * scale;
+        const angleRad = (state.angle * Math.PI) / 180;
+        const cos = Math.cos(angleRad);
+        const sin = Math.sin(angleRad);
+
+        const hasChroma = Boolean(state.chromaColor);
+        const tr = hasChroma ? state.chromaColor.r : 0;
+        const tg = hasChroma ? state.chromaColor.g : 0;
+        const tb = hasChroma ? state.chromaColor.b : 0;
+
+        const maxDist = 441.67;
+        const tolDist = (state.tolerance / 100) * maxDist;
+        const antiHalo = (state.tolerance / 100) * 0.04;
+        const invDot = (Math.PI * 2) / Math.max(0.5, dotSize);
+        const invEllipseY = (Math.PI * 2) / Math.max(0.5, dotSize * 0.6);
+
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const i = (y * w + x) * 4;
+
+                if (maskData[i] > 0) {
+                    data[i + 3] = 0;
+                    continue;
+                }
+
+                if (data[i + 3] < 10) {
+                    data[i + 3] = 0;
+                    continue;
+                }
+
+                if (!hasChroma) {
+                    data[i + 3] = 255;
+                    continue;
+                }
+
+                const r = data[i], g = data[i + 1], b = data[i + 2];
+                const distRGB = Math.hypot(r - tr, g - tg, b - tb);
+
+                let diff = distRGB > tolDist ? 1 : Math.pow(distRGB / Math.max(1e-5, tolDist), 1.3);
+                diff = Math.min(diff, data[i + 3] / 255.0);
+
+                if (state.shape === 'none') {
+                    data[i + 3] = diff < 0.5 ? 0 : 255;
+                    continue;
+                }
+
+                if (diff >= 0.99) {
+                    data[i + 3] = 255;
+                    continue;
+                }
+                if (diff <= antiHalo) {
+                    data[i + 3] = 0;
+                    continue;
+                }
+
+                const rx = x * cos - y * sin;
+                const ry = x * sin + y * cos;
+                const vScaled = diff * 2 - 1;
+                let inside = false;
+
+                if (state.shape === 'circle') {
+                    const spot = (Math.cos(rx * invDot) + Math.cos(ry * invDot)) * 0.5;
+                    inside = vScaled >= spot;
+                } else if (state.shape === 'round_square') {
+                    const cx = Math.floor(rx / dotSize) * dotSize + dotSize * 0.5;
+                    const cy = Math.floor(ry / dotSize) * dotSize + dotSize * 0.5;
+                    const dotRadius = (dotSize * 0.5) * Math.SQRT2 * diff;
+                    const dist4 = Math.pow(Math.abs(rx - cx), 4) + Math.pow(Math.abs(ry - cy), 4);
+                    inside = dist4 < Math.pow(dotRadius, 4);
+                } else if (state.shape === 'line') {
+                    const spot = Math.cos(ry * invDot);
+                    inside = vScaled >= spot;
+                } else if (state.shape === 'ellipse') {
+                    const spot = (Math.cos(rx * invDot) + Math.cos(ry * invEllipseY)) * 0.5;
+                    inside = vScaled >= spot;
+                }
+
+                data[i + 3] = inside ? 255 : 0;
+            }
+        }
+
+        const scaledCluster = Math.max(2, Math.round(state.minCluster * scale));
+        cleanIsolatedSmallPixels(data, w, h, scaledCluster);
+
+        workCtx.putImageData(imgData, 0, 0);
+
+        mainCanvas.width = fullW;
+        mainCanvas.height = fullH;
+        mainCtx.clearRect(0, 0, fullW, fullH);
+        mainCtx.imageSmoothingEnabled = false;
+        mainCtx.drawImage(workCanvas, 0, 0, fullW, fullH);
+
+        refreshLoupeIfVisible();
+    }
+
+    function scheduleRender(fastDraft = false) {
+        if (!rawImage) return;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+            rafId = null;
+            renderEngine(fastDraft);
+        });
+    }
+
+    function bindSliderWithDraft(sliderId, onUpdate) {
+        const el = document.getElementById(sliderId);
+        if (!el) return;
+
+        el.addEventListener('pointerdown', () => {
+            isScrubbingSlider = true;
+            clearTimeout(scrubEndTimer);
+        });
+
+        el.addEventListener('input', (e) => {
+            onUpdate(e.target.value);
+            scheduleRender(isScrubbingSlider);
+            clearTimeout(scrubEndTimer);
+            scrubEndTimer = setTimeout(() => {
+                isScrubbingSlider = false;
+                scheduleRender(false);
+            }, 140);
+        });
+
+        const finishScrub = () => {
+            if (isScrubbingSlider) {
+                isScrubbingSlider = false;
+                scheduleRender(false);
+            }
+        };
+        el.addEventListener('pointerup', finishScrub);
+        el.addEventListener('change', finishScrub);
+    }
+
+    // --- CONTROLES DE UI ---
+    window.toggleAcc = function(h) {
+        h.parentElement.classList.toggle('active');
+    };
+
+    window.setShape = function(s, btn) {
+        state.shape = s;
+        document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        scheduleRender(false);
+    };
+
+    window.setViewerBg = function(bg, btn) {
+        document.querySelectorAll('.bg-swatches .bg-swatch').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        if (bg === 'transparent') {
+            container.style.backgroundColor = '#ffffff';
+            container.style.backgroundImage = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect width='12' height='12' fill='%23e2e8f0'/%3E%3Crect x='12' width='12' height='12' fill='%23ffffff'/%3E%3Crect y='12' width='12' height='12' fill='%23ffffff'/%3E%3Crect x='12' y='12' width='12' height='12' fill='%23e2e8f0'/%3E%3C/svg%3E\")";
+            container.style.backgroundRepeat = "repeat";
+        } else if (bg === 'black') {
+            container.style.backgroundImage = 'none';
+            container.style.backgroundColor = '#000000';
+        } else if (bg === 'grey') {
+            container.style.backgroundImage = 'none';
+            container.style.backgroundColor = '#64748b';
+        } else {
+            container.style.backgroundImage = 'none';
+            container.style.backgroundColor = '#ffffff';
+        }
+    };
+
+    window.setCustomViewerBg = function(hex) {
+        document.querySelectorAll('.bg-swatches .bg-swatch').forEach(b => b.classList.remove('active'));
+        const customBtn = document.getElementById('custom-swatch-btn');
+        if (customBtn) customBtn.classList.add('active');
+        container.style.backgroundImage = 'none';
+        container.style.backgroundColor = hex;
+    };
+
+    document.getElementById('cfg-color').addEventListener('input', (e) => {
+        const hex = e.target.value;
+        document.getElementById('color-hex-text').innerText = hex.toUpperCase();
+        state.chromaColor = {
+            r: parseInt(hex.substr(1, 2), 16),
+            g: parseInt(hex.substr(3, 2), 16),
+            b: parseInt(hex.substr(5, 2), 16)
+        };
+        scheduleRender(false);
+    });
+
+    bindSliderWithDraft('cfg-tolerance', (val) => {
+        state.tolerance = parseInt(val, 10);
+        document.getElementById('val-tolerance').innerText = `${state.tolerance}%`;
+    });
+
+    bindSliderWithDraft('cfg-min-cluster', (val) => {
+        state.minCluster = parseInt(val, 10);
+        document.getElementById('val-min-cluster').innerText = `${state.minCluster} px`;
+    });
+
+    bindSliderWithDraft('cfg-lpi', (val) => {
+        state.lpi = parseInt(val, 10);
+        document.getElementById('val-lpi').innerText = `${state.lpi} LPI`;
+    });
+
+    bindSliderWithDraft('cfg-angle', (val) => {
+        state.angle = parseInt(val, 10);
+        document.getElementById('val-angle').innerText = `${state.angle}°`;
+    });
+
+    document.getElementById('cfg-brush-size').addEventListener('input', (e) => {
+        state.brushSize = parseInt(e.target.value, 10);
+        document.getElementById('val-brush-size').innerText = `${state.brushSize}px`;
+    });
+
+    window.toggleEyedropper = function() {
+        if (!rawImage) return showToast("Carga una imagen primero");
+        state.tool = state.tool === 'eyedropper' ? null : 'eyedropper';
+        syncToolButtons();
+        if (state.tool === 'eyedropper') {
+            loupeLens.style.display = 'none';
+            showToast("Toca o haz clic sobre el color a desvanecer");
+        }
+    };
+
+    window.toggleTool = function(toolName) {
+        if (!rawImage) return showToast("Carga una imagen primero");
+        state.tool = state.tool === toolName ? null : toolName;
+        syncToolButtons();
+        if (state.tool === 'eraser') {
+            showToast("Goma activa: arrastra sobre el lienzo para borrar");
+        } else if (state.tool === 'restore') {
+            showToast("Recuperar activo: arrastra para restaurar");
+        }
+    };
+
+    function syncToolButtons() {
+        document.getElementById('btn-eyedropper').classList.toggle('active', state.tool === 'eyedropper');
+        document.getElementById('btn-eraser').classList.toggle('active', state.tool === 'eraser');
+        document.getElementById('btn-restore').classList.toggle('active', state.tool === 'restore');
+        container.classList.toggle('eyedropper-active', state.tool === 'eyedropper');
+        container.classList.toggle('brush-active', state.tool === 'eraser' || state.tool === 'restore');
+        document.getElementById('brush-size-box').style.display =
+            (state.tool === 'eraser' || state.tool === 'restore') ? 'block' : 'none';
+    }
+
+    // --- LUPA INSPECTORA (ARRASTRABLE + TÁCTIL + RATÓN) ---
+    const toggleLoupeEl = document.getElementById('toggle-loupe');
+    const cfgLoupeZoomEl = document.getElementById('cfg-loupe-zoom');
+    const valLoupeZoomEl = document.getElementById('val-loupe-zoom');
+    const btnToggleLoupe = document.getElementById('btn-toggle-loupe');
+
+    function renderLoupeAt(lensX, lensY) {
+        if (!rawImage || !mainCanvas) return;
+        const canvasRect = mainCanvas.getBoundingClientRect();
+        const areaRect = viewportArea.getBoundingClientRect();
+        const lensW = loupeLens.offsetWidth || 196;
+        const lensH = loupeLens.offsetHeight || 196;
+
+        const centerX = areaRect.left + lensX + lensW / 2;
+        const centerY = areaRect.top + lensY + lensH / 2;
+
+        const mouseXOnCanvas = centerX - canvasRect.left;
+        const mouseYOnCanvas = centerY - canvasRect.top;
+        const imgX = (mouseXOnCanvas / Math.max(1, canvasRect.width)) * mainCanvas.width;
+        const imgY = (mouseYOnCanvas / Math.max(1, canvasRect.height)) * mainCanvas.height;
+
+        const sampleSize = loupeCanvas.width / state.loupeZoom;
+        const sampleHalf = sampleSize / 2;
+
+        loupeCtx.clearRect(0, 0, loupeCanvas.width, loupeCanvas.height);
+        loupeCtx.imageSmoothingEnabled = false;
+        loupeCtx.drawImage(
+            mainCanvas,
+            imgX - sampleHalf, imgY - sampleHalf, sampleSize, sampleSize,
+            0, 0, loupeCanvas.width, loupeCanvas.height
+        );
+    }
+
+    function refreshLoupeIfVisible() {
+        if (state.loupeEnabled && loupeLens.style.display !== 'none') {
+            const curX = parseFloat(loupeLens.style.left) || 0;
+            const curY = parseFloat(loupeLens.style.top) || 0;
+            renderLoupeAt(curX, curY);
+        }
+    }
+
+    function updateLoupeFromClientPoint(clientX, clientY) {
+        if (!rawImage || !state.loupeEnabled) return;
+        const canvasRect = mainCanvas.getBoundingClientRect();
+        const pad = 28;
+        if (
+            clientX < canvasRect.left - pad || clientX > canvasRect.right + pad ||
+            clientY < canvasRect.top - pad || clientY > canvasRect.bottom + pad
+        ) {
+            return;
+        }
+
+        const areaRect = viewportArea.getBoundingClientRect();
+        const lensW = loupeLens.offsetWidth || 196;
+        const lensH = loupeLens.offsetHeight || 196;
+
+        // Coloca la lupa desplazada para no tapar el dedo o cursor en móviles
+        let nextX = clientX - areaRect.left - lensW / 2;
+        let nextY = clientY - areaRect.top - lensH - 18;
+        if (nextY < 8) {
+            nextY = clientY - areaRect.top + 18;
+        }
+        nextX = Math.max(6, Math.min(areaRect.width - lensW - 6, nextX));
+        nextY = Math.max(6, Math.min(areaRect.height - lensH - 6, nextY));
+
+        loupeLens.style.display = 'block';
+        loupeLens.style.left = `${nextX}px`;
+        loupeLens.style.top = `${nextY}px`;
+        renderLoupeAt(nextX, nextY);
+    }
+
+    function placeLoupeDefault() {
+        const areaRect = viewportArea.getBoundingClientRect();
+        const lensW = loupeLens.offsetWidth || 196;
+        const lensH = loupeLens.offsetHeight || 196;
+        const defX = Math.max(12, (areaRect.width - lensW) / 2);
+        const defY = Math.max(12, (areaRect.height - lensH) / 2);
+        loupeLens.style.left = `${defX}px`;
+        loupeLens.style.top = `${defY}px`;
+        loupeLens.style.display = 'block';
+        renderLoupeAt(defX, defY);
+    }
+
+    loupeLens.addEventListener('pointerdown', (e) => {
+        if (e.target === loupeCloseBtn) return;
+        e.stopPropagation();
+        isDraggingLoupe = true;
+        const rect = loupeLens.getBoundingClientRect();
+        loupeDragOffsetX = e.clientX - rect.left;
+        loupeDragOffsetY = e.clientY - rect.top;
+    });
+
+    if (loupeCloseBtn) {
+        loupeCloseBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleLoupeMode();
+        });
+    }
+
+    window.toggleLoupeMode = function() {
+        state.loupeEnabled = !state.loupeEnabled;
+        toggleLoupeEl.checked = state.loupeEnabled;
+        btnToggleLoupe.classList.toggle('active', state.loupeEnabled);
+        if (!state.loupeEnabled) {
+            loupeLens.style.display = 'none';
+            showToast("Lupa desactivada");
+        } else {
+            if (rawImage) placeLoupeDefault();
+            showToast("Lupa activada. ¡Arrástrala para inspeccionar!");
+        }
+    };
+    btnToggleLoupe.classList.add('active');
+
+    toggleLoupeEl.addEventListener('change', (e) => {
+        state.loupeEnabled = e.target.checked;
+        btnToggleLoupe.classList.toggle('active', state.loupeEnabled);
+        if (!state.loupeEnabled) {
+            loupeLens.style.display = 'none';
+        } else if (rawImage) {
+            placeLoupeDefault();
+        }
+    });
+
+    cfgLoupeZoomEl.addEventListener('input', (e) => {
+        state.loupeZoom = parseInt(e.target.value, 10);
+        valLoupeZoomEl.innerText = `${state.loupeZoom}x`;
+        refreshLoupeIfVisible();
+    });
+
+    // --- EXPORTACIÓN PNG COMPATIBLE CON MÓVILES Y ESCRITORIO ---
+    window.exportPNG = function() {
+        if (!rawImage) return showToast("Carga una imagen primero");
+
+        // Asegurar renderizado a resolución completa antes de exportar
+        renderEngine(false);
+
+        let filename = 'semitono_dtf';
+        if (exportFilenameInput && exportFilenameInput.value.trim() !== '') {
+            filename = exportFilenameInput.value.trim().replace(/[^a-zA-Z0-9_\-\s]/g, '_') || 'semitono_dtf';
+        }
+
+        const fullFileName = `${filename}.png`;
+
+        if (mainCanvas.toBlob) {
+            mainCanvas.toBlob((blob) => {
+                if (!blob) {
+                    fallbackDataUrlExport(fullFileName);
+                    return;
+                }
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fullFileName;
+                a.rel = 'noopener';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 1500);
+                showToast(`¡Guardado como ${fullFileName}!`);
+            }, 'image/png');
+        } else {
+            fallbackDataUrlExport(fullFileName);
+        }
+    };
+
+    function fallbackDataUrlExport(fullFileName) {
+        const a = document.createElement('a');
+        a.download = fullFileName;
+        a.href = mainCanvas.toDataURL('image/png');
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`¡Guardado como ${fullFileName}!`);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
 });
 </script>
 </body>
