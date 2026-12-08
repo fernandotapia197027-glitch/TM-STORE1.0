@@ -2,10 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- viewport-fit=cover permite usar safe-area-inset en iPhone/Android con notch o barras del sistema -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>TM STORE - DTF / DTG / Sublimación</title>
 
-  <!-- Google Fonts -->
+  <!-- Google Fonts para tipografías del estudio -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almendra+Display&family=Audiowide&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Bruno+Ace&family=Bungee&family=Butcherman&family=Caesar+Dressing&family=Chakra+Petch:wght@400;700&family=Creepster&family=Diplomata&family=Eater&family=Ewert&family=Fascinate+Inline&family=Faster+One&family=Flavors&family=FrederickatheGreat&family=Frijole&family=Germania+One&family=Grenze+Gotisch:wght@400;700&family=Griffy&family=Henny+Penny&family=Inter:wght@300;400;600;700;800&family=Jolly+Lodger&family=Kanit:wght@400;900&family=Kirang+Haerang&family=Kranky&family=Londrina+Outline&family=Major+Mono+Display&family=MedievalSharp&family=Megrim&family=Metal&family=Metal+Mania&family=Miniver&family=Monoton&family=Montserrat:wght@400;700;900&family=Mystery+Quest&family=New+Rocker&family=Nosifer&family=Orbitron:wght@400;800&family=Oswald:wght@400;700&family=Permanent+Marker&family=Piedra&family=Pirata+One&family=Plaster&family=Poppins:wght@400;700&family=Raleway:wght@400;800&family=Risque&family=Roboto:wght@400;700&family=Rock+Salt&family=Rubik+Glitch&family=Rubik+Mono+One&family=Rye&family=Saira+Stencil+One&family=Sancreek&family=Seaweed+Script&family=Shojumaru&family=Silkscreen&family=Sirin+Stencil&family=Snowburst+One&family=Special+Elite&family=Stalemate&family=Stardos+Stencil&family=Syne:wght@400;800&family=Texturina:opsz,wght@12..72,400;12..72,900&family=Trade+Winds&family=UnifrakturCook:wght@700&family=UnifrakturMaguntia&family=Vast+Shadow&family=Wallpoet&display=swap" rel="stylesheet">
@@ -26,8 +27,22 @@
       --c-text-muted: #6b7280;
       --c-blue-action: #2563eb;
       --c-border: #e5e7eb;
-      --f-main: 'Inter', sans-serif;
+      --f-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --f-title: 'Bebas Neue', sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      height: 100%;
+      overscroll-behavior: none;
     }
 
     body {
@@ -36,45 +51,59 @@
       background-color: var(--c-bg-app);
       color: var(--c-text);
       font-family: var(--f-main);
+      height: 100dvh;
+      width: 100%;
       overflow: hidden;
-      height: 100vh;
-      width: 100vw;
       user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+    }
+
+    /* Permite selección de texto en inputs de texto */
+    input[type="text"], textarea {
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     #ms-app-wrapper {
       width: 100%;
-      height: 100vh;
+      height: 100dvh;
       display: flex;
       position: relative;
       overflow: hidden;
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
     }
 
+    /* Barra lateral en escritorio (PC / Mac) */
     .studio-sidebar {
-      width: 370px;
-      min-width: 370px;
+      width: 380px;
+      min-width: 340px;
+      max-width: 42vw;
       background: var(--c-panel);
       border-right: 1px solid var(--c-border);
       display: flex;
       flex-direction: column;
       height: 100%;
       z-index: 30;
-      box-shadow: 4px 0 24px rgba(0,0,0,0.06);
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.06);
     }
 
     .sidebar-header-area {
-      padding: 16px 20px;
+      padding: calc(14px + var(--safe-top)) 20px 14px 20px;
       background: var(--c-panel-header);
       border-bottom: 1px solid var(--c-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
     }
 
     .sidebar-header-area h1 {
       font-family: var(--f-title);
       font-size: 28px;
       letter-spacing: 1.5px;
+      line-height: 1;
       margin: 0;
       color: #111827;
     }
@@ -82,6 +111,8 @@
     .sidebar-scroll-area {
       flex: 1;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
 
     .sidebar-scroll-area::-webkit-scrollbar {
@@ -96,13 +127,14 @@
       border-bottom: 1px solid var(--c-border);
     }
 
-    details.am-section[open] summary.am-summary {
+    details.am-section[open] > summary.am-summary {
       background: rgba(37, 99, 235, 0.05);
       color: #2563eb;
     }
 
     summary.am-summary {
       padding: 14px 20px;
+      min-height: 46px;
       cursor: pointer;
       list-style: none;
       font-weight: 700;
@@ -113,7 +145,8 @@
       justify-content: space-between;
       align-items: center;
       text-transform: uppercase;
-      transition: all 0.2s;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
     }
 
     summary.am-summary:hover {
@@ -129,9 +162,10 @@
       font-size: 9px;
       transition: transform 0.2s ease;
       color: var(--c-text-muted);
+      margin-left: 8px;
     }
 
-    details[open] summary.am-summary::after {
+    details[open] > summary.am-summary::after {
       transform: rotate(180deg);
       color: #2563eb;
     }
@@ -152,31 +186,37 @@
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 
     .btn-ui {
       background: #ffffff;
       border: 1px solid #d1d5db;
       color: #111827;
-      padding: 9px 4px;
-      font-size: 10px;
+      padding: 10px 6px;
+      min-height: 44px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       cursor: pointer;
-      border-radius: 6px;
+      border-radius: 8px;
       width: 100%;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       text-align: center;
+      touch-action: manipulation;
     }
 
     .btn-ui:hover {
       background: #f3f4f6;
       border-color: #9ca3af;
       color: #000000;
+    }
+
+    .btn-ui:active {
+      transform: scale(0.98);
     }
 
     .btn-ui.active {
@@ -194,15 +234,17 @@
 
     .am-select, .am-input {
       width: 100%;
-      padding: 9px 12px;
+      min-height: 44px;
+      padding: 10px 12px;
       border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-size: 12px;
+      border-radius: 8px;
+      font-size: 13px;
       margin-bottom: 8px;
       background: #ffffff;
       color: #111827;
       outline: none;
-      transition: border 0.2s;
+      transition: border-color 0.15s ease;
+      touch-action: manipulation;
     }
 
     .am-select:focus, .am-input:focus {
@@ -213,22 +255,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      min-height: 46px;
       border: 1px solid #d1d5db;
       padding: 8px 12px;
-      border-radius: 6px;
+      border-radius: 8px;
       margin-bottom: 8px;
       background: #ffffff;
     }
 
     input[type="color"] {
       -webkit-appearance: none;
+      appearance: none;
       border: none;
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 8px;
       cursor: pointer;
       background: none;
       padding: 0;
+      touch-action: manipulation;
     }
 
     input[type="color"]::-webkit-color-swatch-wrapper {
@@ -236,32 +282,35 @@
     }
     input[type="color"]::-webkit-color-swatch {
       border: 1px solid #d1d5db;
-      border-radius: 4px;
+      border-radius: 6px;
     }
 
     .sidebar-footer-area {
-      padding: 16px 20px;
+      padding: 14px 20px calc(14px + var(--safe-bottom)) 20px;
       border-top: 1px solid var(--c-border);
       background: var(--c-panel-header);
+      flex-shrink: 0;
     }
 
     .btn-blue-action {
       background: #111827;
       color: #fff;
       width: 100%;
-      padding: 14px;
+      min-height: 48px;
+      padding: 12px 16px;
       font-family: var(--f-title);
       font-size: 20px;
       letter-spacing: 1px;
       border: none;
       cursor: pointer;
-      border-radius: 8px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: all 0.2s;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      touch-action: manipulation;
     }
 
     .btn-blue-action:hover {
@@ -270,117 +319,243 @@
     }
 
     .btn-blue-action:active {
-      transform: translateY(0);
+      transform: scale(0.99);
     }
 
+    /* Visor principal del lienzo */
     .studio-viewport {
       flex: 1;
+      height: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
       background: #e5e7eb;
       position: relative;
       overflow: hidden;
-      padding: 24px;
+      padding: 20px;
     }
 
     .viewport-grid-bg {
       position: absolute;
       inset: 0;
       background-size: 24px 24px;
-      background-image: 
+      background-image:
         linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
       pointer-events: none;
     }
 
+    /* Wrapper de Fabric.js: escalado fluido en GPU */
     .canvas-scaler {
-      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.22);
       background: #ffffff;
       transform-origin: center center;
-      transition: transform 0.12s ease-out;
-      border-radius: 4px;
-      overflow: hidden;
+      will-change: transform;
+      border-radius: 6px;
+      overflow: visible;
+      position: relative;
+      z-index: 5;
+      flex-shrink: 0;
+      cursor: grab;
+    }
+
+    .canvas-scaler.panning {
+      cursor: grabbing;
+    }
+
+    /* Barra flotante de zoom dentro del visor */
+    .zoom-toolbar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #111827;
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease;
+    }
+
+    .zoom-btn:hover {
+      background: #f3f4f6;
+    }
+
+    .zoom-btn:active {
+      background: #e5e7eb;
+    }
+
+    .zoom-reset-btn {
+      min-width: 54px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease;
+    }
+
+    .zoom-reset-btn:hover {
+      background: #f3f4f6;
+    }
+
+    /* Asegura que Fabric.js mantenga el ancho y alto exactos del lienzo sin recortes */
+    .studio-viewport .canvas-container {
+      touch-action: none !important;
+      max-width: none !important;
+      max-height: none !important;
+    }
+
+    /* Bloquea gestos de scroll nativo solo dentro del lienzo interactivo */
+    .studio-viewport .canvas-container {
+      touch-action: none !important;
     }
 
     .mobile-only-header {
       display: none;
     }
 
-    /* Notification Toast */
+    /* Notificación Toast */
     #toast-msg {
       position: fixed;
-      bottom: 24px;
-      right: 24px;
+      bottom: calc(20px + var(--safe-bottom));
+      right: calc(20px + var(--safe-right));
       background: #111827;
       color: #fff;
-      padding: 10px 18px;
-      border-radius: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
       font-size: 13px;
+      font-weight: 500;
       display: flex;
       align-items: center;
       gap: 8px;
       border: 1px solid #374151;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.25);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.28);
       opacity: 0;
       pointer-events: none;
       transform: translateY(12px);
-      transition: all 0.25s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease;
       z-index: 999;
+      max-width: calc(100vw - 40px);
     }
     #toast-msg.show {
       opacity: 1;
       transform: translateY(0);
     }
 
-    /* Range slider custom styling */
-    input[type=range] {
+    input[type="range"] {
       accent-color: #111827;
+      height: 28px;
+      cursor: pointer;
+      touch-action: manipulation;
     }
 
-    /* Responsive adjustments */
-    @media (max-width: 1100px) {
+    /* Adaptación móvil / tablet (iPhone, Android, pantallas <= 1024px) */
+    @media (max-width: 1024px) {
       body {
-        overflow-y: auto !important;
-        height: auto !important;
+        height: 100dvh;
+        overflow: hidden;
       }
+
       #ms-app-wrapper {
-        flex-direction: column !important;
-        height: auto !important;
-        overflow: visible !important;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+        padding-left: var(--safe-left);
+        padding-right: var(--safe-right);
       }
+
       .mobile-only-header {
-        display: flex !important;
+        display: flex;
         justify-content: space-between;
         align-items: center;
-        order: 1 !important;
+        order: 1;
+        flex-shrink: 0;
         background: var(--c-panel-header);
-        padding: 14px 20px;
+        padding: calc(10px + var(--safe-top)) 14px 10px 14px;
         border-bottom: 1px solid var(--c-border);
+        z-index: 35;
       }
+
       .mobile-only-header h2 {
         font-family: var(--f-title);
         font-size: 24px;
+        line-height: 1;
         margin: 0;
         color: #111827;
       }
+
       .studio-viewport {
-        order: 2 !important;
-        width: 100% !important;
-        height: 480px !important;
-        flex: none !important;
-        padding: 12px !important;
+        order: 2;
+        width: 100%;
+        height: 44dvh;
+        min-height: 240px;
+        max-height: 55dvh;
+        flex: 0 0 auto;
+        padding: 10px;
       }
+
       .studio-sidebar {
-        order: 3 !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        height: auto !important;
-        border-right: none !important;
+        order: 3;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+        border-right: none;
         border-top: 1px solid var(--c-border);
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.06);
       }
+
       .studio-sidebar .sidebar-header-area {
-        display: none !important;
+        display: none;
+      }
+
+      .sidebar-footer-area {
+        padding: 10px 14px calc(10px + var(--safe-bottom)) 14px;
+      }
+
+      #toast-msg {
+        bottom: calc(74px + var(--safe-bottom));
+        left: 14px;
+        right: 14px;
+        justify-content: center;
+      }
+    }
+
+    /* Ajustes para pantallas pequeñas en orientación horizontal (landscape móvil) */
+    @media (max-height: 500px) and (max-width: 1024px) {
+      .studio-viewport {
+        height: 62dvh;
       }
     }
   </style>
@@ -388,10 +563,10 @@
 <body>
 
   <div id="ms-app-wrapper">
-    <!-- Header para dispositivos móviles -->
+    <!-- Encabezado superior para móviles (iPhone / Android) -->
     <div class="mobile-only-header">
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-[11px] font-semibold rounded-lg hover:bg-neutral-800 transition-all shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] bg-black text-white text-[11px] font-semibold rounded-lg hover:bg-neutral-800 transition-all shadow-sm touch-manipulation">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
@@ -399,14 +574,14 @@
         </a>
         <h2>TM STORE</h2>
       </div>
-      <span class="text-xs text-blue-600 font-bold uppercase tracking-wider">DTF / SUBLIMACIÓN</span>
+      <span class="text-[11px] text-blue-600 font-bold uppercase tracking-wider">DTF / SUBLIMACIÓN</span>
     </div>
 
     <!-- Barra lateral de controles -->
-    <div class="studio-sidebar">
+    <aside class="studio-sidebar" aria-label="Controles del estudio">
       <div class="sidebar-header-area">
         <div class="flex items-center gap-3">
-          <a href="index.html" title="Regresar al inicio" class="group flex items-center justify-center w-8 h-8 rounded-lg bg-black text-white hover:bg-neutral-800 transition-all duration-200 shadow-sm active:scale-95">
+          <a href="index.html" title="Regresar al inicio" class="group flex items-center justify-center w-9 h-9 rounded-lg bg-black text-white hover:bg-neutral-800 transition-all duration-200 shadow-sm active:scale-95 touch-manipulation">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
@@ -418,24 +593,24 @@
         <span class="px-2 py-0.5 text-[10px] bg-blue-50 text-blue-700 rounded font-semibold border border-blue-200">PRO V2.5</span>
       </div>
 
-      <div class="sidebar-scroll-area">
+      <div class="sidebar-scroll-area" id="sidebarScroll">
         <!-- 01. Formato y Layout -->
         <details class="am-section" open>
           <summary class="am-summary">01. Formato y Layout</summary>
           <div class="am-content">
             <span class="section-header">Resolución de Exportación</span>
             <div class="grid-3" id="format-buttons">
-              <button class="btn-ui active" onclick="setFormat(1080, 1080, this)">1:1 POST</button>
-              <button class="btn-ui" onclick="setFormat(1080, 1350, this)">4:5 REEL/POST</button>
-              <button class="btn-ui" onclick="setFormat(1080, 1920, this)">9:16 HISTORIA</button>
+              <button type="button" class="btn-ui active" onclick="setFormat(1080, 1080, this)">1:1 POST</button>
+              <button type="button" class="btn-ui" onclick="setFormat(1080, 1350, this)">4:5 REEL/POST</button>
+              <button type="button" class="btn-ui" onclick="setFormat(1080, 1920, this)">9:16 HISTORIA</button>
             </div>
 
             <span class="section-header" style="margin-top:16px;">Layout de Prendas</span>
             <div class="grid-4" id="group-layout">
-              <button class="btn-ui active" onclick="changeLayout('row', this)">FILA</button>
-              <button class="btn-ui" onclick="changeLayout('diagonal', this)">DIAG.</button>
-              <button class="btn-ui" onclick="changeLayout('col', this)">VERT.</button>
-              <button class="btn-ui" onclick="changeLayout('free', this)">LIBRE</button>
+              <button type="button" class="btn-ui active" onclick="changeLayout('row', this)">FILA</button>
+              <button type="button" class="btn-ui" onclick="changeLayout('diagonal', this)">DIAG.</button>
+              <button type="button" class="btn-ui" onclick="changeLayout('col', this)">VERT.</button>
+              <button type="button" class="btn-ui" onclick="changeLayout('free', this)">LIBRE</button>
             </div>
           </div>
         </details>
@@ -452,7 +627,7 @@
                 <span class="section-header" style="margin:0; color:#111827;">Color de Tela</span>
                 <div class="flex items-center gap-2">
                   <span id="garmentColorHex" class="text-xs text-gray-500 font-mono">#ffffff</span>
-                  <input type="color" id="garmentColor" value="#ffffff" oninput="changeGarmentColor(this.value)">
+                  <input type="color" id="garmentColor" value="#ffffff" aria-label="Color de tela" oninput="changeGarmentColor(this.value)">
                 </div>
               </div>
             </div>
@@ -465,34 +640,34 @@
           <div class="am-content">
             <span class="section-header">Logotipo de Marca</span>
             <div class="grid-2" style="margin-bottom:14px;">
-              <button class="btn-ui" onclick="document.getElementById('logoUpload').click()">+ Subir Logo</button>
-              <button class="btn-ui" onclick="toggleLogoInvert()">Invertir Color</button>
+              <button type="button" class="btn-ui" onclick="document.getElementById('logoUpload').click()">+ Subir Logo</button>
+              <button type="button" class="btn-ui" onclick="toggleLogoInvert()">Invertir Color</button>
             </div>
             <input type="file" id="logoUpload" hidden accept="image/*">
 
             <span class="section-header">Título Superior</span>
-            <div style="display:flex; gap:6px; margin-bottom:6px;">
+            <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
               <input type="text" id="textTop" class="am-input" style="margin:0;" placeholder="Ej: STREETWEAR DROP..." oninput="updateTexts()">
-              <input type="color" id="colorTop" value="#111111" oninput="updateTexts()">
+              <input type="color" id="colorTop" value="#111111" aria-label="Color título superior" oninput="updateTexts()">
             </div>
-            <select id="fontTop" class="am-select scroll-enabled" onchange="updateTexts()"></select>
+            <select id="fontTop" class="am-select scroll-enabled" aria-label="Fuente título superior" onchange="updateTexts()"></select>
 
             <span class="section-header">Subtítulo</span>
-            <div style="display:flex; gap:6px; margin-bottom:6px;">
+            <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
               <input type="text" id="textSub" class="am-input" style="margin:0;" placeholder="Ej: HEAVYWEIGHT 280 GSM..." oninput="updateTexts()">
-              <input type="color" id="colorSub" value="#111111" oninput="updateTexts()">
+              <input type="color" id="colorSub" value="#111111" aria-label="Color subtítulo" oninput="updateTexts()">
             </div>
-            <select id="fontSub" class="am-select scroll-enabled" onchange="updateTexts()"></select>
+            <select id="fontSub" class="am-select scroll-enabled" aria-label="Fuente subtítulo" onchange="updateTexts()"></select>
 
             <span class="section-header">Pie / Marca</span>
-            <div style="display:flex; gap:6px; margin-bottom:6px;">
+            <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
               <input type="text" id="textBot" class="am-input" style="margin:0;" placeholder="Ej: @TM_STORE" oninput="updateTexts()">
-              <input type="color" id="colorBot" value="#111111" oninput="updateTexts()">
+              <input type="color" id="colorBot" value="#111111" aria-label="Color pie de marca" oninput="updateTexts()">
             </div>
-            <select id="fontBot" class="am-select scroll-enabled" onchange="updateTexts()"></select>
+            <select id="fontBot" class="am-select scroll-enabled" aria-label="Fuente pie de marca" onchange="updateTexts()"></select>
 
             <span class="section-header" style="margin-top:14px;">Stickers y Sellos (80+)</span>
-            <select id="stickerSelect" class="am-select scroll-enabled" onchange="changeSticker(this.value)">
+            <select id="stickerSelect" class="am-select scroll-enabled" aria-label="Seleccionar sticker" onchange="changeSticker(this.value)">
               <option value="">Seleccionar Sello / Sticker...</option>
             </select>
           </div>
@@ -502,7 +677,7 @@
         <details class="am-section">
           <summary class="am-summary">04. Fondo Personalizado</summary>
           <div class="am-content">
-            <button class="btn-ui" style="border: 1px dashed #9ca3af; padding: 12px;" onclick="document.getElementById('bgUpload').click()">
+            <button type="button" class="btn-ui" style="border: 1px dashed #9ca3af; padding: 12px;" onclick="document.getElementById('bgUpload').click()">
               + CARGAR IMAGEN DE FONDO
             </button>
             <input type="file" id="bgUpload" hidden accept="image/*">
@@ -511,7 +686,7 @@
               <span class="section-header" style="margin:0; color:#111827;">Color Plano</span>
               <div class="flex items-center gap-2">
                 <span id="bgColorHex" class="text-xs text-gray-500 font-mono">#f4f4f4</span>
-                <input type="color" id="bgColor" value="#f4f4f4" oninput="changeBgColor(this.value)">
+                <input type="color" id="bgColor" value="#f4f4f4" aria-label="Color de fondo" oninput="changeBgColor(this.value)">
               </div>
             </div>
 
@@ -520,7 +695,7 @@
                 <span class="section-header" style="margin:0;">Desenfoque (Blur)</span>
                 <span class="section-header" id="blurVal" style="margin:0; color:#2563eb;">0%</span>
               </div>
-              <input type="range" min="0" max="1" step="0.02" value="0" style="width:100%" oninput="updateBlur(this.value)">
+              <input type="range" min="0" max="1" step="0.02" value="0" aria-label="Desenfoque de fondo" style="width:100%" oninput="updateBlur(this.value)">
             </div>
           </div>
         </details>
@@ -530,13 +705,13 @@
           <summary class="am-summary">05. Diseños Multi-Capa</summary>
           <div class="am-content">
             <p class="text-xs text-gray-500 mb-3">Sube tus gráficos en PNG con transparencia. Puedes colocar múltiples estampados sobre frente y espalda.</p>
-            <button class="btn-blue-action" style="font-size:14px; padding:12px; background:#111827;" onclick="document.getElementById('designUpload').click()">
+            <button type="button" class="btn-blue-action" style="font-size:14px; padding:12px; background:#111827;" onclick="document.getElementById('designUpload').click()">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
               SUBIR ESTAMPADOS
             </button>
             <input type="file" id="designUpload" hidden accept="image/*" multiple>
 
-            <button id="btnDelete" class="btn-ui" style="color:#dc2626; border-color:#fca5a5; margin-top:10px; opacity:0.4;" onclick="deleteSelected()" disabled>
+            <button type="button" id="btnDelete" class="btn-ui" style="color:#dc2626; border-color:#fca5a5; margin-top:10px; opacity:0.4;" onclick="deleteSelected()" disabled>
               ELIMINAR SELECCIONADO (SUPR)
             </button>
           </div>
@@ -544,23 +719,28 @@
       </div>
 
       <div class="sidebar-footer-area">
-        <button class="btn-blue-action" onclick="downloadImage()">
+        <button type="button" class="btn-blue-action" onclick="downloadImage()">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           DESCARGAR MOCKUP
         </button>
       </div>
-    </div>
+    </aside>
 
-    <!-- Visor del Lienzo -->
-    <div class="studio-viewport">
+    <!-- Visor principal del lienzo -->
+    <main class="studio-viewport" id="studioViewport" aria-label="Vista previa del mockup">
       <div class="viewport-grid-bg"></div>
-      <div class="canvas-scaler">
+      <div class="canvas-scaler" id="canvasScaler">
         <canvas id="c"></canvas>
       </div>
-    </div>
+      <div class="zoom-toolbar" role="group" aria-label="Controles de zoom">
+        <button type="button" class="zoom-btn" onclick="adjustZoom(-0.2)" aria-label="Alejar zoom">−</button>
+        <button type="button" class="zoom-reset-btn" id="zoomResetBtn" onclick="resetZoom()" title="Ajustar a pantalla" aria-label="Restablecer zoom">100%</button>
+        <button type="button" class="zoom-btn" onclick="adjustZoom(0.2)" aria-label="Acercar zoom">+</button>
+      </div>
+    </main>
   </div>
 
-  <div id="toast-msg">Notificación</div>
+  <div id="toast-msg" role="status" aria-live="polite">Notificación</div>
 
   <script>
     // --- BASES DE DATOS OFICIALES DE PRODUCTOS ---
@@ -579,7 +759,7 @@
       { id: 'sud_3',  name: 'SUD 3',  front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_3_frente.png?v=1768367276', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/sudadera_3_espalda.png?v=1768367276' }
     ];
 
-    // PRENDAS CON TEXTURA REAL NEGRA (Optimización fotográfica)
+    // PRENDAS CON TEXTURA REAL NEGRA
     const BLACK_GARMENTS = {
       'over_1': { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/1_Over_FRENTE_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/1_Over_ESPALDA_negro.png?v=1777261669' },
       'over_2': { front: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/over_2_frente_negro.png?v=1777261669', back: 'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/over_2_espalda_negro.png?v=1777261669' },
@@ -597,14 +777,14 @@
 
     // FUENTES TIPOGRÁFICAS
     const FONT_DB = [
-      'Inter', 'Bebas Neue', 'Oswald', 'Montserrat', 'Roboto', 'UnifrakturMaguntia', 'Pirata One', 'New Rocker', 
-      'Creepster', 'Butcherman', 'Nosifer', 'Metal Mania', 'Sancreek', 'Rye', 'Diplomata', 'Ewert', 'Flavors', 
-      'Frijole', 'Jolly Lodger', 'Kranky', 'Orbitron', 'Audiowide', 'Syne', 'Bruno Ace', 'Chakra Petch', 'Wallpoet', 
-      'Megrim', 'Plaster', 'Permanent Marker', 'Rock Salt', 'Rubik Glitch', 'Rubik Mono One', 'Bungee', 
-      'Black Ops One', 'Special Elite', 'Saira Stencil One', 'Sirin Stencil', 'Stardos Stencil', 'Shojumaru', 
-      'FrederickatheGreat', 'Germania One', 'Caesar Dressing', 'Grenze Gotisch', 'Texturina', 'Almendra Display', 
-      'Eater', 'Griffy', 'Henny Penny', 'Kirang Haerang', 'Metal', 'Miniver', 'Mystery Quest', 'Risque', 
-      'Seaweed Script', 'Snowburst One', 'Stalemate', 'Trade Winds', 'UnifrakturCook', 'Vast Shadow', 'Londrina Outline', 
+      'Inter', 'Bebas Neue', 'Oswald', 'Montserrat', 'Roboto', 'UnifrakturMaguntia', 'Pirata One', 'New Rocker',
+      'Creepster', 'Butcherman', 'Nosifer', 'Metal Mania', 'Sancreek', 'Rye', 'Diplomata', 'Ewert', 'Flavors',
+      'Frijole', 'Jolly Lodger', 'Kranky', 'Orbitron', 'Audiowide', 'Syne', 'Bruno Ace', 'Chakra Petch', 'Wallpoet',
+      'Megrim', 'Plaster', 'Permanent Marker', 'Rock Salt', 'Rubik Glitch', 'Rubik Mono One', 'Bungee',
+      'Black Ops One', 'Special Elite', 'Saira Stencil One', 'Sirin Stencil', 'Stardos Stencil', 'Shojumaru',
+      'FrederickatheGreat', 'Germania One', 'Caesar Dressing', 'Grenze Gotisch', 'Texturina', 'Almendra Display',
+      'Eater', 'Griffy', 'Henny Penny', 'Kirang Haerang', 'Metal', 'Miniver', 'Mystery Quest', 'Risque',
+      'Seaweed Script', 'Snowburst One', 'Stalemate', 'Trade Winds', 'UnifrakturCook', 'Vast Shadow', 'Londrina Outline',
       'Silkscreen', 'Fascinate Inline', 'Major Mono Display'
     ].sort();
 
@@ -650,17 +830,19 @@
       'https://cdn.shopify.com/s/files/1/0941/6920/3057/files/Sticker_70.png?v=1768531510'
     ];
 
-    // --- CONFIGURACIÓN DE FABRIC Y ESTADOS ---
-    const isTouch = window.innerWidth <= 1100;
+    // --- DETECCIÓN TÁCTIL Y CONFIGURACIÓN DE FABRIC.JS ---
+    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 1024);
+
     fabric.Object.prototype.set({
       transparentCorners: false,
       cornerColor: '#2563eb',
       borderColor: '#3b82f6',
       cornerStrokeColor: '#ffffff',
       cornerStyle: 'circle',
-      cornerSize: isTouch ? 28 : 12,
-      borderScaleFactor: isTouch ? 3 : 2,
-      padding: isTouch ? 10 : 6,
+      cornerSize: isTouchDevice ? 28 : 13,
+      touchCornerSize: isTouchDevice ? 44 : 20,
+      borderScaleFactor: isTouchDevice ? 3 : 2,
+      padding: isTouchDevice ? 12 : 6,
       centeredScaling: true
     });
 
@@ -669,8 +851,12 @@
       height: 1080,
       backgroundColor: '#f4f4f4',
       preserveObjectStacking: true,
-      selection: !isTouch
+      selection: !isTouchDevice,
+      allowTouchScrolling: false
     });
+
+    // Caché en memoria de elementos HTMLImageElement cargados con CORS para evitar recargas y bloqueos de exportación
+    const imageCache = new Map();
 
     let fObj = null;
     let bObj = null;
@@ -684,22 +870,95 @@
     let currentLayout = 'row';
     let isLogoInverted = false;
     let stickerTimer = null;
+    let toastTimer = null;
+    let resizeRafId = null;
+    let userZoomMultiplier = 1;
+    let panOffsetX = 0;
+    let panOffsetY = 0;
+    let isPanningView = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let panOriginX = 0;
+    let panOriginY = 0;
+    let pinchStartDist = null;
+    let pinchStartZoom = 1;
 
-    // Toast de feedback
+    // Toast de feedback no bloqueante
     function showToast(msg) {
       const toast = document.getElementById('toast-msg');
+      if (!toast) return;
       toast.innerText = msg;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2500);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    // Genera un fallback visual en dataURL si una imagen remota falla por red o CORS
+    function createFallbackDataURL(label = 'MOCKUP') {
+      try {
+        const fbCanvas = document.createElement('canvas');
+        fbCanvas.width = 600;
+        fbCanvas.height = 600;
+        const ctx = fbCanvas.getContext('2d');
+        ctx.fillStyle = '#e5e7eb';
+        ctx.fillRect(0, 0, 600, 600);
+        ctx.strokeStyle = '#9ca3af';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(24, 24, 552, 552);
+        ctx.fillStyle = '#374151';
+        ctx.font = 'bold 34px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 300, 290);
+        ctx.font = '20px Inter, sans-serif';
+        ctx.fillText('Vista de respaldo', 300, 330);
+        return fbCanvas.toDataURL('image/png');
+      } catch (err) {
+        return '';
+      }
+    }
+
+    // Carga segura con caché y crossOrigin para garantizar que canvas.toDataURL() nunca falle
+    function loadCachedFabricImage(url, fallbackLabel = 'ITEM') {
+      return new Promise((resolve) => {
+        if (!url) {
+          resolve(null);
+          return;
+        }
+        if (imageCache.has(url)) {
+          const cachedEl = imageCache.get(url);
+          const fabricImg = new fabric.Image(cachedEl, { objectCaching: true });
+          resolve(fabricImg);
+          return;
+        }
+
+        const imgEl = new Image();
+        imgEl.crossOrigin = 'anonymous';
+        imgEl.onload = () => {
+          imageCache.set(url, imgEl);
+          const fabricImg = new fabric.Image(imgEl, { objectCaching: true });
+          resolve(fabricImg);
+        };
+        imgEl.onerror = () => {
+          const fallbackUrl = createFallbackDataURL(fallbackLabel);
+          if (fallbackUrl) {
+            fabric.Image.fromURL(fallbackUrl, (fbImg) => {
+              resolve(fbImg || null);
+            });
+          } else {
+            resolve(null);
+          }
+        };
+        imgEl.src = url;
+      });
     }
 
     // Inicializar Controles e Interfaz
     function initUI() {
-      // Poblar selector de productos
       const pCont = document.getElementById('product-container');
       pCont.innerHTML = '';
       PRODUCT_DB.forEach((p, i) => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = `btn-ui ${i === 0 ? 'active' : ''}`;
         b.innerText = p.name;
         b.onclick = () => {
@@ -710,7 +969,6 @@
         pCont.appendChild(b);
       });
 
-      // Poblar tipografías
       const selects = [
         document.getElementById('fontTop'),
         document.getElementById('fontSub'),
@@ -722,13 +980,12 @@
         s.value = s.id === 'fontTop' ? 'Bebas Neue' : (s.id === 'fontSub' ? 'Montserrat' : 'Inter');
       });
 
-      // Poblar stickers
       const sSel = document.getElementById('stickerSelect');
       RAW_STICKERS.forEach((url, i) => {
         sSel.add(new Option(`Sticker #${i + 1}`, `${url}${url.includes('?') ? '&' : '?'}width=400`));
       });
 
-      // Soporte para cambiar fuente al girar la rueda del ratón
+      // Soporte para cambiar fuente al girar la rueda del ratón en escritorio
       document.querySelectorAll('.scroll-enabled').forEach(sel => {
         sel.addEventListener('wheel', e => {
           e.preventDefault();
@@ -736,47 +993,56 @@
           else if (e.deltaY < 0 && sel.selectedIndex > 0) sel.selectedIndex--;
           sel.dispatchEvent(new Event('change'));
           updateTexts();
-        });
+        }, { passive: false });
       });
     }
 
     // Cambiar modelo de producto base
-    function changeBaseProduct(id) {
-      currentGarmentId = id;
-      // Eliminar prendas existentes
-      const toRem = canvas.getObjects().filter(o => o.isGarment);
-      toRem.forEach(o => canvas.remove(o));
+    async function changeBaseProduct(id) {
+      try {
+        currentGarmentId = id;
+        const toRem = canvas.getObjects().filter(o => o.isGarment);
+        toRem.forEach(o => canvas.remove(o));
 
-      const p = PRODUCT_DB.find(x => x.id === id);
-      let fUrl = p.front;
-      let bUrl = p.back;
-      let tintColor = shirtColor;
+        const p = PRODUCT_DB.find(x => x.id === id) || PRODUCT_DB[0];
+        let fUrl = p.front;
+        let bUrl = p.back;
+        let tintColor = shirtColor;
 
-      if (shirtColor.toLowerCase() === '#000000' && BLACK_GARMENTS[id]) {
-        fUrl = BLACK_GARMENTS[id].front;
-        bUrl = BLACK_GARMENTS[id].back;
-        tintColor = '#ffffff';
-        isShowingBlackGarment = true;
-      } else {
-        isShowingBlackGarment = false;
-      }
+        if (shirtColor.toLowerCase() === '#000000' && BLACK_GARMENTS[id]) {
+          fUrl = BLACK_GARMENTS[id].front;
+          bUrl = BLACK_GARMENTS[id].back;
+          tintColor = '#ffffff';
+          isShowingBlackGarment = true;
+        } else {
+          isShowingBlackGarment = false;
+        }
 
-      fabric.Image.fromURL(bUrl, (imgB) => {
-        bObj = imgB;
-        imgB.isGarment = true;
-        imgB.set({ selectable: false, evented: false });
-        applyTint(imgB, tintColor);
-        canvas.insertAt(imgB, 1, false);
+        const [imgB, imgF] = await Promise.all([
+          loadCachedFabricImage(bUrl, `${p.name} ESPALDA`),
+          loadCachedFabricImage(fUrl, `${p.name} FRENTE`)
+        ]);
 
-        fabric.Image.fromURL(fUrl, (imgF) => {
+        if (imgB) {
+          bObj = imgB;
+          imgB.isGarment = true;
+          imgB.set({ selectable: false, evented: false });
+          applyTint(imgB, tintColor);
+          canvas.insertAt(imgB, 1, false);
+        }
+
+        if (imgF) {
           fObj = imgF;
           imgF.isGarment = true;
           imgF.set({ selectable: false, evented: false });
           applyTint(imgF, tintColor);
           canvas.insertAt(imgF, 2, false);
-          applyLayout(true);
-        }, { crossOrigin: 'anonymous' });
-      }, { crossOrigin: 'anonymous' });
+        }
+
+        applyLayout(true);
+      } catch (err) {
+        showToast('Error al cargar la prenda');
+      }
     }
 
     // Aplicar tinte a las prendas mediante filtro de multiplicación
@@ -803,7 +1069,7 @@
         } else {
           applyTint(fObj, '#ffffff');
           applyTint(bObj, '#ffffff');
-          canvas.renderAll();
+          canvas.requestRenderAll();
         }
       } else {
         if (isShowingBlackGarment) {
@@ -813,21 +1079,27 @@
         } else {
           applyTint(fObj, val);
           applyTint(bObj, val);
-          canvas.renderAll();
+          canvas.requestRenderAll();
         }
       }
     };
 
-    function swapToRealGarment(frontUrl, backUrl, tintColor) {
+    async function swapToRealGarment(frontUrl, backUrl, tintColor) {
       if (!fObj || !bObj) return;
-      fObj.setSrc(frontUrl, () => {
+      const [newF, newB] = await Promise.all([
+        loadCachedFabricImage(frontUrl, 'FRENTE'),
+        loadCachedFabricImage(backUrl, 'ESPALDA')
+      ]);
+      if (newF && newF._element) {
+        fObj.setElement(newF._element);
         applyTint(fObj, tintColor);
-        canvas.renderAll();
-      }, { crossOrigin: 'anonymous' });
-      bObj.setSrc(backUrl, () => {
+      }
+      if (newB && newB._element) {
+        bObj.setElement(newB._element);
         applyTint(bObj, tintColor);
-        canvas.renderAll();
-      }, { crossOrigin: 'anonymous' });
+      }
+      applyLayout(false);
+      canvas.requestRenderAll();
     }
 
     // Color de fondo
@@ -837,14 +1109,14 @@
         canvas.remove(bgLayer);
         bgLayer = null;
       }
-      canvas.setBackgroundColor(val, canvas.renderAll.bind(canvas));
+      canvas.setBackgroundColor(val, () => canvas.requestRenderAll());
     };
 
     // Layouts
     window.changeLayout = (mode, btn) => {
       currentLayout = mode;
       document.getElementById('group-layout').querySelectorAll('.btn-ui').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       applyLayout(true);
     };
 
@@ -854,10 +1126,13 @@
       const H = canvas.height;
       const isFree = (currentLayout === 'free');
 
-      fObj.set({ selectable: isFree, evented: isFree });
-      bObj.set({ selectable: isFree, evented: isFree });
+      fObj.set({ selectable: isFree, evented: isFree, originX: 'center', originY: 'center' });
+      bObj.set({ selectable: isFree, evented: isFree, originX: 'center', originY: 'center' });
 
-      if (isFree && !animate) return;
+      if (isFree && !animate) {
+        syncResolution();
+        return;
+      }
 
       let sc = 0.46, posF = { x: 0.28, y: 0.5 }, posB = { x: 0.72, y: 0.5 };
       if (currentLayout === 'diagonal') {
@@ -870,13 +1145,19 @@
         posB = { x: 0.5, y: 0.72 };
       }
 
-      const s = (W * sc) / fObj.width;
-      const conf = { onChange: canvas.renderAll.bind(canvas), duration: 250 };
+      const baseWidth = fObj.width || 1000;
+      const s = (W * sc) / baseWidth;
 
-      fObj.animate({ left: W * posF.x, top: H * posF.y, scaleX: s, scaleY: s }, conf);
-      bObj.animate({ left: W * posB.x, top: H * posB.y, scaleX: s, scaleY: s }, conf);
-      fObj.set({ originX: 'center', originY: 'center' });
-      bObj.set({ originX: 'center', originY: 'center' });
+      if (animate) {
+        const conf = { onChange: () => canvas.requestRenderAll(), duration: 220 };
+        fObj.animate({ left: W * posF.x, top: H * posF.y, scaleX: s, scaleY: s }, conf);
+        bObj.animate({ left: W * posB.x, top: H * posB.y, scaleX: s, scaleY: s }, conf);
+      } else {
+        fObj.set({ left: W * posF.x, top: H * posF.y, scaleX: s, scaleY: s });
+        bObj.set({ left: W * posB.x, top: H * posB.y, scaleX: s, scaleY: s });
+        fObj.setCoords();
+        bObj.setCoords();
+      }
 
       syncResolution();
     }
@@ -886,16 +1167,20 @@
       const H = canvas.height;
 
       if (bgLayer && bgLayer._element) {
-        const scale = Math.max(W / bgLayer._element.width, H / bgLayer._element.height) * 1.01;
+        const elW = bgLayer._element.width || W;
+        const elH = bgLayer._element.height || H;
+        const scale = Math.max(W / elW, H / elH) * 1.01;
         bgLayer.set({ scaleX: scale, scaleY: scale, left: W / 2, top: H / 2 });
         bgLayer.setCoords();
       }
       if (logoLayer) {
         logoLayer.set({ left: W * 0.94, top: H * 0.94 });
+        logoLayer.setCoords();
         logoLayer.bringToFront();
       }
       if (stickerLayer) {
         stickerLayer.set({ left: W * 0.06, top: H * 0.94, originX: 'left', originY: 'bottom' });
+        stickerLayer.setCoords();
         stickerLayer.bringToFront();
       }
 
@@ -903,9 +1188,10 @@
       canvas.getObjects().forEach(o => {
         if (!o.isGarment && o !== bgLayer) o.bringToFront();
       });
+      canvas.requestRenderAll();
     }
 
-    // Actualización de textos con fuentes Google Web Fonts y FontFaceObserver
+    // Actualización de textos con Google Web Fonts y FontFaceObserver
     async function updateTexts() {
       const W = canvas.width;
       const H = canvas.height;
@@ -928,64 +1214,60 @@
           continue;
         }
 
+        let appliedFont = 'sans-serif';
         try {
-          await new FontFaceObserver(fnt).load(null, 3000);
-          if (!window[d.layer]) {
-            window[d.layer] = new fabric.Text('', { originX: 'center', selectable: true, evented: true });
-            canvas.add(window[d.layer]);
+          if (document.fonts && document.fonts.check) {
+            await new FontFaceObserver(fnt).load(null, 2000);
           }
-          window[d.layer].set({
-            text: val.toUpperCase(),
-            fontFamily: fnt,
-            fontSize: W * d.sz,
-            left: W / 2,
-            top: H * d.y,
-            fill: cVal
-          });
-          window[d.layer].bringToFront();
+          appliedFont = fnt;
         } catch (e) {
-          if (!window[d.layer]) {
-            window[d.layer] = new fabric.Text('', { originX: 'center', selectable: true, evented: true });
-            canvas.add(window[d.layer]);
-          }
-          window[d.layer].set({
-            text: val.toUpperCase(),
-            fontFamily: 'sans-serif',
-            fontSize: W * d.sz,
-            left: W / 2,
-            top: H * d.y,
-            fill: cVal
-          });
+          appliedFont = fnt;
         }
+
+        if (!window[d.layer]) {
+          window[d.layer] = new fabric.Text('', { originX: 'center', selectable: true, evented: true });
+          canvas.add(window[d.layer]);
+        }
+        window[d.layer].set({
+          text: val.toUpperCase(),
+          fontFamily: appliedFont,
+          fontSize: W * d.sz,
+          left: W / 2,
+          top: H * d.y,
+          fill: cVal
+        });
+        window[d.layer].setCoords();
+        window[d.layer].bringToFront();
       }
-      canvas.renderAll();
+      canvas.requestRenderAll();
     }
 
-    // Stickers
+    // Stickers con caché
     function changeSticker(url) {
       if (stickerTimer) clearTimeout(stickerTimer);
       if (stickerLayer) {
         canvas.remove(stickerLayer);
         stickerLayer = null;
+        canvas.requestRenderAll();
       }
       if (!url) return;
 
-      stickerTimer = setTimeout(() => {
-        fabric.Image.fromURL(url, (img) => {
-          stickerLayer = img;
-          img.scaleToWidth(canvas.width * 0.16);
-          img.set({
-            left: canvas.width * 0.06,
-            top: canvas.height * 0.94,
-            originX: 'left',
-            originY: 'bottom',
-            selectable: true
-          });
-          canvas.add(img);
-          img.bringToFront();
-          canvas.renderAll();
-        }, { crossOrigin: 'anonymous' });
-      }, 250);
+      stickerTimer = setTimeout(async () => {
+        const img = await loadCachedFabricImage(url, 'STICKER');
+        if (!img) return;
+        stickerLayer = img;
+        img.scaleToWidth(canvas.width * 0.16);
+        img.set({
+          left: canvas.width * 0.06,
+          top: canvas.height * 0.94,
+          originX: 'left',
+          originY: 'bottom',
+          selectable: true
+        });
+        canvas.add(img);
+        img.bringToFront();
+        canvas.requestRenderAll();
+      }, 180);
     }
 
     // Logotipo de Marca
@@ -995,8 +1277,10 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         fabric.Image.fromURL(ev.target.result, (img) => {
+          if (!img) return;
           if (logoLayer) canvas.remove(logoLayer);
           logoLayer = img;
+          isLogoInverted = false;
           img.scaleToWidth(canvas.width * 0.14);
           img.set({
             left: canvas.width * 0.94,
@@ -1007,10 +1291,12 @@
           });
           canvas.add(img);
           img.bringToFront();
+          canvas.requestRenderAll();
           showToast('Logo cargado correctamente');
-        });
+        }, { crossOrigin: 'anonymous' });
       };
       reader.readAsDataURL(file);
+      e.target.value = '';
     });
 
     window.toggleLogoInvert = () => {
@@ -1021,7 +1307,7 @@
       isLogoInverted = !isLogoInverted;
       logoLayer.filters = isLogoInverted ? [new fabric.Image.filters.Invert()] : [];
       logoLayer.applyFilters();
-      canvas.renderAll();
+      canvas.requestRenderAll();
     };
 
     // Subir Diseños / Estampados múltiples
@@ -1033,6 +1319,7 @@
         const reader = new FileReader();
         reader.onload = (ev) => {
           fabric.Image.fromURL(ev.target.result, (img) => {
+            if (!img) return;
             img.scaleToWidth(canvas.width * 0.28);
             img.set({
               left: canvas.width / 2,
@@ -1045,8 +1332,9 @@
             canvas.add(img);
             img.bringToFront();
             canvas.setActiveObject(img);
+            canvas.requestRenderAll();
             showToast('Estampado añadido al lienzo');
-          });
+          }, { crossOrigin: 'anonymous' });
         };
         reader.readAsDataURL(f);
       });
@@ -1060,6 +1348,7 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         fabric.Image.fromURL(ev.target.result, (img) => {
+          if (!img) return;
           if (bgLayer) canvas.remove(bgLayer);
           bgLayer = img;
           img.set({
@@ -1074,9 +1363,10 @@
           canvas.insertAt(img, 0, false);
           syncResolution();
           showToast('Fondo aplicado');
-        });
+        }, { crossOrigin: 'anonymous' });
       };
       reader.readAsDataURL(file);
+      e.target.value = '';
     });
 
     // Filtro Blur en fondo
@@ -1094,36 +1384,170 @@
     // Formato de exportación
     window.setFormat = (w, h, btn) => {
       document.getElementById('format-buttons').querySelectorAll('.btn-ui').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       canvas.setDimensions({ width: w, height: h });
       syncResolution();
-      applyLayout(true);
-      resizeCanvasToFit();
+      applyLayout(false);
+      scheduleResizeCanvasToFit();
       showToast(`Formato cambiado a ${w}x${h}`);
     };
 
-    // Auto-escalado de vista (responsive)
+    // Escalado fluido sincronizado con requestAnimationFrame y ResizeObserver
     function resizeCanvasToFit() {
-      const vp = document.querySelector('.studio-viewport');
-      if (!vp) return;
-      const availableW = vp.clientWidth - 48;
-      const availableH = vp.clientHeight - 48;
-      const sc = Math.min(availableW / canvas.width, availableH / canvas.height);
-      const scaler = document.querySelector('.canvas-scaler');
-      if (scaler) {
-        scaler.style.transform = `scale(${Math.max(0.15, sc)})`;
+      const vp = document.getElementById('studioViewport');
+      const scaler = document.getElementById('canvasScaler');
+      if (!vp || !scaler) return;
+
+      const isMobile = window.innerWidth <= 1024;
+      const pad = isMobile ? 16 : 48;
+      const availableW = Math.max(120, vp.clientWidth - pad);
+      const availableH = Math.max(120, vp.clientHeight - pad);
+
+      const canvasW = canvas.getWidth() || canvas.width || 1080;
+      const canvasH = canvas.getHeight() || canvas.height || 1080;
+
+      const fitScale = Math.min(availableW / canvasW, availableH / canvasH);
+      const finalScale = Math.max(0.08, Math.min(fitScale * userZoomMultiplier, 4));
+
+      // Limita el desplazamiento para que la prenda nunca se pierda fuera del visor
+      const maxPanX = Math.max(80, (canvasW * finalScale) * 0.65);
+      const maxPanY = Math.max(80, (canvasH * finalScale) * 0.65);
+      panOffsetX = Math.max(-maxPanX, Math.min(maxPanX, panOffsetX));
+      panOffsetY = Math.max(-maxPanY, Math.min(maxPanY, panOffsetY));
+
+      scaler.style.width = `${canvasW}px`;
+      scaler.style.height = `${canvasH}px`;
+      scaler.style.transform = `translate3d(${panOffsetX}px, ${panOffsetY}px, 0) scale(${finalScale})`;
+
+      const zoomBtn = document.getElementById('zoomResetBtn');
+      if (zoomBtn) {
+        zoomBtn.innerText = `${Math.round(userZoomMultiplier * 100)}%`;
       }
     }
 
-    // Descarga en Alta Resolución
+    // Ajustar nivel de zoom relativo (0.5x a 3.5x sobre el encuadre base)
+    window.adjustZoom = (delta) => {
+      userZoomMultiplier = Math.max(0.5, Math.min(3.5, Number((userZoomMultiplier + delta).toFixed(2))));
+      if (userZoomMultiplier <= 1.01) {
+        panOffsetX = 0;
+        panOffsetY = 0;
+      }
+      scheduleResizeCanvasToFit();
+    };
+
+    // Restablecer zoom y desplazamiento al encuadre completo
+    window.resetZoom = () => {
+      userZoomMultiplier = 1;
+      panOffsetX = 0;
+      panOffsetY = 0;
+      scheduleResizeCanvasToFit();
+      showToast('Vista restablecida');
+    };
+
+    function scheduleResizeCanvasToFit() {
+      if (resizeRafId) cancelAnimationFrame(resizeRafId);
+      resizeRafId = requestAnimationFrame(() => {
+        resizeCanvasToFit();
+        resizeRafId = null;
+      });
+    }
+
+    // Deslizar / mover la vista de la prenda con mouse o dedo cuando no se arrastra un estampado/texto
+    const viewportEl = document.getElementById('studioViewport');
+    const scalerEl = document.getElementById('canvasScaler');
+    if (viewportEl && scalerEl) {
+      viewportEl.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        // Solo panea la vista si no hay un objeto editable seleccionado en el punto tocado o si hay zoom activo
+        const activeObj = canvas.getActiveObject();
+        const clickedEditableObj = activeObj && activeObj.selectable && canvas.findTarget(e, false) === activeObj;
+        if (clickedEditableObj && e.button !== 1) return;
+
+        isPanningView = true;
+        panStartX = e.clientX;
+        panStartY = e.clientY;
+        panOriginX = panOffsetX;
+        panOriginY = panOffsetY;
+        scalerEl.classList.add('panning');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isPanningView || pinchStartDist) return;
+        const dx = e.clientX - panStartX;
+        const dy = e.clientY - panStartY;
+        if (Math.hypot(dx, dy) > 2) {
+          panOffsetX = panOriginX + dx;
+          panOffsetY = panOriginY + dy;
+          scheduleResizeCanvasToFit();
+        }
+      }, { passive: true });
+
+      const stopPanning = () => {
+        if (isPanningView) {
+          isPanningView = false;
+          scalerEl.classList.remove('panning');
+        }
+      };
+
+      window.addEventListener('pointerup', stopPanning, { passive: true });
+      window.addEventListener('pointercancel', stopPanning, { passive: true });
+
+      viewportEl.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.metaKey || e.deltaY !== 0) {
+          e.preventDefault();
+          const step = e.deltaY < 0 ? 0.12 : -0.12;
+          window.adjustZoom(step);
+        }
+      }, { passive: false });
+
+      viewportEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          isPanningView = false;
+          scalerEl.classList.remove('panning');
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy);
+          pinchStartZoom = userZoomMultiplier;
+        }
+      }, { passive: true });
+
+      viewportEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (pinchStartDist > 0) {
+            const ratio = dist / pinchStartDist;
+            userZoomMultiplier = Math.max(0.5, Math.min(3.5, Number((pinchStartZoom * ratio).toFixed(2))));
+            scheduleResizeCanvasToFit();
+          }
+        }
+      }, { passive: false });
+
+      viewportEl.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) {
+          pinchStartDist = null;
+        }
+      }, { passive: true });
+    }
+
+    // Descarga en Alta Resolución con manejo seguro de errores
     window.downloadImage = () => {
-      canvas.discardActiveObject();
-      canvas.renderAll();
-      const link = document.createElement('a');
-      link.download = `TM_STORE_MOCKUP_${Date.now()}.png`;
-      link.href = canvas.toDataURL({ format: 'png', quality: 1.0, multiplier: 1 });
-      link.click();
-      showToast('Descargando imagen PNG en alta calidad...');
+      try {
+        canvas.discardActiveObject();
+        canvas.renderAll();
+        const dataUrl = canvas.toDataURL({ format: 'png', quality: 1.0, multiplier: 1 });
+        const link = document.createElement('a');
+        link.download = `TM_STORE_MOCKUP_${Date.now()}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Descargando imagen PNG en alta calidad...');
+      } catch (err) {
+        showToast('No se pudo exportar el PNG. Revisa el origen de las imágenes.');
+      }
     };
 
     // Borrado de elemento seleccionado
@@ -1132,7 +1556,7 @@
       if (act && !act.isGarment && act !== bgLayer) {
         canvas.remove(act);
         canvas.discardActiveObject();
-        canvas.renderAll();
+        canvas.requestRenderAll();
         showToast('Elemento eliminado');
       }
     };
@@ -1145,24 +1569,37 @@
     });
 
     // Eventos de selección
-    canvas.on('selection:created', () => {
+    const syncDeleteBtnState = () => {
       const btn = document.getElementById('btnDelete');
-      btn.disabled = false;
-      btn.style.opacity = '1';
-    });
-    canvas.on('selection:cleared', () => {
-      const btn = document.getElementById('btnDelete');
-      btn.disabled = true;
-      btn.style.opacity = '0.4';
-    });
-
-    window.addEventListener('resize', resizeCanvasToFit);
-
-    window.onload = () => {
-      initUI();
-      changeBaseProduct(PRODUCT_DB[0].id);
-      setTimeout(resizeCanvasToFit, 150);
+      const act = canvas.getActiveObject();
+      const canDelete = Boolean(act && !act.isGarment && act !== bgLayer);
+      btn.disabled = !canDelete;
+      btn.style.opacity = canDelete ? '1' : '0.4';
     };
+
+    canvas.on('selection:created', syncDeleteBtnState);
+    canvas.on('selection:updated', syncDeleteBtnState);
+    canvas.on('selection:cleared', syncDeleteBtnState);
+
+    // Observador de redimensionamiento para cambios de ventana, rotación en iPhone/Android y split-view en Mac
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => scheduleResizeCanvasToFit());
+      ro.observe(document.getElementById('studioViewport'));
+    }
+    window.addEventListener('resize', scheduleResizeCanvasToFit, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(scheduleResizeCanvasToFit, 120);
+    }, { passive: true });
+
+    // Inicialización inmediata al cargar la página
+    window.addEventListener('DOMContentLoaded', async () => {
+      initUI();
+      resizeCanvasToFit();
+      await changeBaseProduct(PRODUCT_DB[0].id);
+      canvas.renderAll();
+      scheduleResizeCanvasToFit();
+      setTimeout(resizeCanvasToFit, 260);
+    });
   </script>
 </body>
 </html>
